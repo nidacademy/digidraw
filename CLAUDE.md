@@ -38,6 +38,12 @@ There is no test suite. To check UI changes, run the app and drive it in a brows
 
 This depends on Excalidraw's internal class names, so re-check it after upgrading the package.
 
+**Brand** (Nid Academy). The brand tokens live in `app/globals.css` under `@theme`:
+- `brand-50…900` copper orange, `cream`/`paper`/`sand` light surfaces, `ink`/`ink-soft` text, `night`/`night-2`/`night-3`/`night-line` dark surfaces.
+- The font is Archivo (`next/font` in `app/layout.tsx`, as `--font-sans`).
+- `components/BrandMark.tsx` is a clean vector redraw of `public/brand/logo.svg`. That file is an auto-traced bitmap; `public/brand/mark.svg` and `app/icon.svg` are the clean copies.
+- The home screen and the sidebar use these tokens. The other screens and the editor skin still use zinc/indigo.
+
 **Editor skin** (`components/editor-theme.css`). This file restyles Excalidraw's UI (toolbar, properties panel, menus) to match the dashboard: zinc surfaces, indigo accent, system font.
 - It overrides Excalidraw's CSS variables, with a few class rules on top, all scoped to `.archdraw-editor`.
 - It must be imported after `@excalidraw/excalidraw/index.css` in `ArchEditor.tsx`. Several rules tie on specificity with Excalidraw's own, so import order decides which wins.

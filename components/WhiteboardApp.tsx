@@ -168,7 +168,7 @@ export default function WhiteboardApp() {
   };
 
   return (
-    <div className={`w-screen h-screen overflow-hidden flex ${isDarkMode ? 'dark bg-zinc-950 text-zinc-100' : 'bg-zinc-50 text-zinc-900'}`}>
+    <div className={`w-screen h-screen overflow-hidden flex ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
       {showSidebar && (
         <Sidebar
           currentScreen={currentScreen}
@@ -189,7 +189,7 @@ export default function WhiteboardApp() {
         )}
 
         {currentScreen === 'home' && (
-          <DashboardScreen projects={projects} onNavigate={handleNavigate} {...boardListProps} />
+          <DashboardScreen projects={projects} onNavigate={handleNavigate} onUseTemplate={handleUseTemplate} {...boardListProps} />
         )}
 
         {currentScreen === 'boards' && (

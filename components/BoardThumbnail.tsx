@@ -50,8 +50,8 @@ export default function BoardThumbnail({ project, isDarkMode, className = '' }: 
 
   return (
     <div
-      className={`relative w-full h-28 rounded-xl overflow-hidden border ${
-        isDarkMode ? 'bg-zinc-950/60 border-zinc-800' : 'bg-zinc-50 border-zinc-100'
+      className={`relative w-full h-36 rounded-xl overflow-hidden border ${
+        isDarkMode ? 'bg-night border-night-line' : 'bg-cream/60 border-sand-line/70'
       } ${className}`}
     >
       <div
