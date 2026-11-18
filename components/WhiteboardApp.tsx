@@ -44,6 +44,8 @@ export default function WhiteboardApp() {
   const [projects, setProjects] = useState<WhiteboardProject[]>(getStoredProjects);
   const [currentBoardId, setCurrentBoardId] = useState<string>(getStoredCurrentBoardId);
   const [currentScreen, setCurrentScreen] = useState<ScreenType>(() => {
+    // Returning from libraries.excalidraw.com with a library to import: open the editor.
+    if (typeof window !== 'undefined' && window.location.hash.includes('addLibrary=')) return 'editor';
     const s = getStoredCurrentScreen() as ScreenType;
     return s === 'presentation' ? 'editor' : s;
   });

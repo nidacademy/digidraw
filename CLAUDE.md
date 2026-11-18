@@ -53,8 +53,14 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 **Persistence** (`lib/storage.ts`):
 - Boards are stored in localStorage under `archdraw_boards_v4`. A board holds Excalidraw elements (non-deleted only) and a small `appState`: scroll, zoom, background and grid.
 - Images are stored in IndexedDB (`archdraw-files`), keyed by Excalidraw FileId.
-- The shape library is stored under `archdraw_library_v1`.
+- The shape library is stored in the same IndexedDB database, in the `kv` store under the key `library`. See the Shape library section.
 - `saveStoredProjects` returns false when the browser storage quota is exceeded, and the UI shows a banner.
+
+**Shape library** (`lib/libraryStore.ts`, `components/LibraryRecommendations.tsx`). `ArchEditor` calls Excalidraw's `useHandleLibrary` with an IndexedDB adapter. Community icon packs can be several MB, so the library can't live in localStorage.
+- On first run the library is seeded with `buildArchLibrary()`. A library saved by earlier versions under the localStorage key `archdraw_library_v1` is moved over once.
+- The hook also imports libraries sent back from libraries.excalidraw.com. "Add to Excalidraw" there redirects to `<app>#addLibrary=<url>&token=…`, and `WhiteboardApp` opens the editor when that hash is present.
+- Only `*.excalidraw.com` library URLs are accepted (`isAllowedLibraryUrl`).
+- The ✨ tab in the Library sidebar lists curated packs from `lib/recommendedLibraries.ts`. They are fetched from the catalog on click, not bundled. The catalog is MIT (github.com/excalidraw/excalidraw-libraries).
 
 **Legacy data.** Boards saved before Excalidraw was added (key `archdraw_boards_v3`, a custom element model) are converted on first load by `lib/legacyMigration.ts`. Backup files restored in Settings go through `normalizeProjects`, so old backups still import.
 

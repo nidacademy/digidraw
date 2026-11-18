@@ -10,6 +10,9 @@ import {
   getNonDeletedElements,
   hashElementsVersion,
   restoreElements,
+  DefaultSidebar,
+  Sidebar,
+  useHandleLibrary,
 } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 // Must come after Excalidraw's stylesheet so the ArchDraw skin wins.
@@ -19,7 +22,6 @@ import type {
   BinaryFiles,
   ExcalidrawImperativeAPI,
   ExcalidrawInitialDataState,
-  LibraryItems,
 } from '@excalidraw/excalidraw/types';
 import type { ExcalidrawElement, OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import {
@@ -38,8 +40,10 @@ import {
 } from 'lucide-react';
 import type { SavedAppState, WhiteboardProject } from '@/types/whiteboard';
 import type { DiagramSpec } from '@/lib/diagramSpec';
-import { buildArchLibrary, diagramToElements } from '@/lib/archShapes';
-import { getStoredLibrary, loadFiles, saveFiles, saveStoredLibrary } from '@/lib/storage';
+import { diagramToElements } from '@/lib/archShapes';
+import { loadFiles, saveFiles } from '@/lib/storage';
+import { isAllowedLibraryUrl, libraryAdapter, libraryMigrationAdapter } from '@/lib/libraryStore';
+import LibraryRecommendations from '@/components/LibraryRecommendations';
 import AiDiagramModal from '@/components/AiDiagramModal';
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 
@@ -121,7 +125,6 @@ export default function ArchEditor({
     return {
       elements: project.elements,
       files,
-      libraryItems: getStoredLibrary() ?? buildArchLibrary(),
       scrollToContent: !hasView,
       appState: {
         viewBackgroundColor: a.viewBackgroundColor ?? '#ffffff',
@@ -212,7 +215,14 @@ export default function ArchEditor({
     };
   }, [api]);
 
-  const handleLibraryChange = useCallback((items: LibraryItems) => saveStoredLibrary(items), []);
+  // Shape library: persisted in IndexedDB, and imports libraries sent back from
+  // libraries.excalidraw.com ("Add to Excalidraw" → #addLibrary=… in the URL).
+  useHandleLibrary({
+    excalidrawAPI: api,
+    adapter: libraryAdapter,
+    migrationAdapter: libraryMigrationAdapter,
+    validateLibraryUrl: isAllowedLibraryUrl,
+  });
 
   /* ----------------------------- AI insert ----------------------------- */
 
@@ -411,7 +421,7 @@ export default function ArchEditor({
           excalidrawAPI={setApi}
           initialData={initialData}
           onChange={handleChange}
-          onLibraryChange={handleLibraryChange}
+          libraryReturnUrl={typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined}
           theme={isDarkMode ? 'dark' : 'light'}
           name={project.title}
           viewModeEnabled={presenting}
@@ -470,6 +480,17 @@ export default function ArchEditor({
               </WelcomeScreen.Center.Menu>
             </WelcomeScreen.Center>
           </WelcomeScreen>
+
+          <DefaultSidebar>
+            <DefaultSidebar.TabTriggers>
+              <Sidebar.TabTrigger tab="recommended" title="Get more shape libraries">
+                <Sparkles className="w-4 h-4" />
+              </Sidebar.TabTrigger>
+            </DefaultSidebar.TabTriggers>
+            <Sidebar.Tab tab="recommended">
+              <LibraryRecommendations api={api} isDarkMode={isDarkMode} onBeforeBrowse={flushSave} />
+            </Sidebar.Tab>
+          </DefaultSidebar>
         </Excalidraw>
 
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />

@@ -290,3 +290,28 @@
 .archdraw-editor .layer-ui__wrapper .FixedSideContainer_side_top {
   z-index: 10;
 }
+
+/* ------------------------------------------------------------------ */
+/* Library sidebar                                                     */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .excalidraw .library-menu-items-container__header {
+  font-family: var(--ui-font);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ad-label);
+}
+
+.archdraw-editor .excalidraw .library-menu-browse-button {
+  background-color: var(--ad-accent);
+  color: var(--ad-on-accent);
+  font-family: var(--ui-font);
+  font-weight: 600;
+  border-radius: 0.75rem;
+}
+
+.archdraw-editor .excalidraw .library-menu-browse-button:hover {
+  background-color: var(--ad-accent-hover);
+}

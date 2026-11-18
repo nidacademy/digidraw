@@ -1,4 +1,4 @@
-import type { BinaryFileData, BinaryFiles, LibraryItems } from '@excalidraw/excalidraw/types';
+import type { BinaryFileData, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
 import { diagramToElements } from '@/lib/archShapes';
@@ -8,7 +8,6 @@ const STORAGE_KEY = 'archdraw_boards_v4';
 const LEGACY_STORAGE_KEY = 'archdraw_boards_v3';
 const CURRENT_BOARD_KEY = 'archdraw_current_board_id_v3';
 const CURRENT_SCREEN_KEY = 'archdraw_current_screen_v3';
-const LIBRARY_KEY = 'archdraw_library_v1';
 
 export const newProjectId = () => 'proj-' + Math.random().toString(36).slice(2, 11);
 
@@ -84,28 +83,24 @@ export const saveStoredCurrentBoardId = (id: string) => setItem(CURRENT_BOARD_KE
 export const getStoredCurrentScreen = () => getItem(CURRENT_SCREEN_KEY, 'home');
 export const saveStoredCurrentScreen = (screen: string) => setItem(CURRENT_SCREEN_KEY, screen);
 
-export function getStoredLibrary(): LibraryItems | null {
-  try {
-    const raw = getItem(LIBRARY_KEY, '');
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-export const saveStoredLibrary = (items: LibraryItems) => setItem(LIBRARY_KEY, JSON.stringify(items));
-
 /* ------------------------------------------------------------------ */
-/* Images pasted into boards are kept in IndexedDB (too big for        */
-/* localStorage). Keyed by Excalidraw FileId, shared across boards.    */
+/* IndexedDB, for data too big for localStorage:                       */
+/*  - `files`: images pasted into boards, keyed by Excalidraw FileId    */
+/*  - `kv`: misc. blobs such as the shape library (lib/libraryStore.ts) */
 /* ------------------------------------------------------------------ */
 
 const DB_NAME = 'archdraw-files';
 const STORE = 'files';
+const KV_STORE = 'kv';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      if (!db.objectStoreNames.contains(KV_STORE)) db.createObjectStore(KV_STORE);
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -148,5 +143,32 @@ export async function saveFiles(files: BinaryFileData[]): Promise<void> {
     db.close();
   } catch (e) {
     console.error('Failed to save images:', e);
+  }
+}
+
+export async function idbGet<T>(key: string): Promise<T | undefined> {
+  const db = await openDb();
+  try {
+    return await new Promise<T | undefined>((resolve, reject) => {
+      const req = db.transaction(KV_STORE, 'readonly').objectStore(KV_STORE).get(key);
+      req.onsuccess = () => resolve(req.result as T | undefined);
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function idbSet(key: string, value: unknown): Promise<void> {
+  const db = await openDb();
+  try {
+    const tx = db.transaction(KV_STORE, 'readwrite');
+    tx.objectStore(KV_STORE).put(value, key);
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
   }
 }
