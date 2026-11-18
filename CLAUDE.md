@@ -30,6 +30,14 @@ There is no test suite. To check UI changes, run the app and drive it in a brows
 - Presentation mode turns on `viewModeEnabled` and `zenModeEnabled`. Frames on the board become slides, ordered top-to-bottom then left-to-right. Arrow keys, Space, `L` (laser) and Esc are handled with a capture-phase listener so Excalidraw doesn't receive them.
 - Text created outside the editor is measured before Excalidraw's font loads. An effect listens for `document.fonts` `loadingdone` and re-measures via `restoreElements(..., { refreshDimensions: true })`. Without it, labels are clipped.
 
+**Movable toolbar** (`components/ToolbarDragHandle.tsx`). Excalidraw has no API for moving its toolbar, so ArchDraw does it from outside:
+- A grip of our own sits next to Excalidraw's `.App-menu_top .App-toolbar` and sets `--tb-x`/`--tb-y` on the `.archdraw-editor` wrapper.
+- A CSS transform in `app/globals.css` applies those variables, so Excalidraw never re-renders during a drag.
+- The offset is clamped to the canvas, saved in localStorage, and reset by double-clicking the grip.
+- `globals.css` also puts the top UI layer above Excalidraw's bottom bar, so the toolbar stays clickable when moved to the bottom.
+
+This depends on Excalidraw's internal class names, so re-check it after upgrading the package.
+
 **One diagram format for templates and AI.** `lib/diagramSpec.ts` defines `DiagramSpec` (`nodes` with a `kind`, plus `edges`) and `sanitizeDiagramSpec`. It has no Excalidraw imports, so the API route can use it. `lib/archShapes.ts` converts a spec into Excalidraw elements:
 - `KIND_STYLES` sets shape and colour per node kind.
 - `layoutDiagram` places nodes that have no x/y using a left-to-right layered layout.

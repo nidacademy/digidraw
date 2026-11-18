@@ -39,6 +39,7 @@ import type { DiagramSpec } from '@/lib/diagramSpec';
 import { buildArchLibrary, diagramToElements } from '@/lib/archShapes';
 import { getStoredLibrary, loadFiles, saveFiles, saveStoredLibrary } from '@/lib/storage';
 import AiDiagramModal from '@/components/AiDiagramModal';
+import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 
 export interface SavePayload {
   elements: ExcalidrawElement[];
@@ -83,6 +84,7 @@ export default function ArchEditor({
   onExitPresentation,
 }: ArchEditorProps) {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
+  const canvasAreaRef = useRef<HTMLDivElement>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [title, setTitle] = useState(project.title);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
@@ -402,7 +404,7 @@ export default function ArchEditor({
         </header>
       )}
 
-      <div className="flex-1 min-h-0 relative">
+      <div ref={canvasAreaRef} className="archdraw-editor flex-1 min-h-0 relative">
         <Excalidraw
           excalidrawAPI={setApi}
           initialData={initialData}
@@ -464,6 +466,8 @@ export default function ArchEditor({
             </WelcomeScreen.Center>
           </WelcomeScreen>
         </Excalidraw>
+
+        <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
 
         {presenting && (
           <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 px-2 py-1.5 rounded-full bg-zinc-900/95 text-zinc-100 border border-zinc-700 shadow-2xl backdrop-blur">
