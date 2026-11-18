@@ -56,11 +56,12 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 - The shape library is stored in the same IndexedDB database, in the `kv` store under the key `library`. See the Shape library section.
 - `saveStoredProjects` returns false when the browser storage quota is exceeded, and the UI shows a banner.
 
-**Shape library** (`lib/libraryStore.ts`, `components/LibraryRecommendations.tsx`). `ArchEditor` calls Excalidraw's `useHandleLibrary` with an IndexedDB adapter. Community icon packs can be several MB, so the library can't live in localStorage.
-- On first run the library is seeded with `buildArchLibrary()`. A library saved by earlier versions under the localStorage key `archdraw_library_v1` is moved over once.
-- The hook also imports libraries sent back from libraries.excalidraw.com. "Add to Excalidraw" there redirects to `<app>#addLibrary=<url>&token=…`, and `WhiteboardApp` opens the editor when that hash is present.
-- Only `*.excalidraw.com` library URLs are accepted (`isAllowedLibraryUrl`).
-- The ✨ tab in the Library sidebar lists curated packs from `lib/recommendedLibraries.ts`. They are fetched from the catalog on click, not bundled. The catalog is MIT (github.com/excalidraw/excalidraw-libraries).
+**Shape library** (`lib/libraryStore.ts`, `lib/libraryPacks.ts`, `components/ArchLibrary.tsx`, `components/LibraryRecommendations.tsx`). `ArchEditor` calls Excalidraw's `useHandleLibrary` with an IndexedDB adapter. Community icon packs can be several MB, so the library can't live in localStorage.
+- The items are stored in one flat Excalidraw library (IndexedDB `kv` key `library`). On first run it is seeded with `buildArchLibrary()`. A library under the old localStorage key `archdraw_library_v1` is moved over once.
+- **Packs** group that flat list into sections. `libraryPacks.ts` stores `{id, name, author, itemIds}` per installed library under the `kv` key `libraryPacks`. Items that belong to no pack show under "My shapes". `addPack` / `removePack` / `removeItem` keep the library and the packs in sync.
+- ArchDraw's own Library tab (`ArchLibrary.tsx`, tab id `LIBRARY_TAB`) replaces Excalidraw's flat tab. That tab's trigger is hidden in CSS, and `DefaultSidebar onStateChange` redirects anything that opens tab `library` to ours. Tiles insert on click (`lib/libraryInsert.ts` clones with fresh ids) or drag onto the canvas (`MIME_TYPES.excalidrawlib`).
+- The catalog sends "Add to Excalidraw" back as `#addLibrary=<url>`. `libraryPacks.ts` claims that hash at module load and on `hashchange` (capture phase, before Excalidraw's own handler), so the library is installed as its own pack. `WhiteboardApp` opens the editor when an import is pending. Only `*.excalidraw.com` URLs are accepted (`isAllowedLibraryUrl`).
+- The ✨ tab lists curated packs from `lib/recommendedLibraries.ts`, fetched on click, not bundled. The catalog is MIT (github.com/excalidraw/excalidraw-libraries).
 
 **Legacy data.** Boards saved before Excalidraw was added (key `archdraw_boards_v3`, a custom element model) are converted on first load by `lib/legacyMigration.ts`. Backup files restored in Settings go through `normalizeProjects`, so old backups still import.
 

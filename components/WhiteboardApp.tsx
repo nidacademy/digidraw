@@ -12,6 +12,7 @@ import {
   projectFromTemplate,
 } from '@/lib/storage';
 import type { BoardTemplate } from '@/lib/templates';
+import { hasPendingLibraryImport } from '@/lib/libraryPacks';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import Sidebar, { ScreenType } from '@/components/Sidebar';
 import DashboardScreen from '@/components/screens/DashboardScreen';
@@ -45,7 +46,7 @@ export default function WhiteboardApp() {
   const [currentBoardId, setCurrentBoardId] = useState<string>(getStoredCurrentBoardId);
   const [currentScreen, setCurrentScreen] = useState<ScreenType>(() => {
     // Returning from libraries.excalidraw.com with a library to import: open the editor.
-    if (typeof window !== 'undefined' && window.location.hash.includes('addLibrary=')) return 'editor';
+    if (hasPendingLibraryImport()) return 'editor';
     const s = getStoredCurrentScreen() as ScreenType;
     return s === 'presentation' ? 'editor' : s;
   });

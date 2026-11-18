@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import { Check, ExternalLink, Loader2, Plus } from 'lucide-react';
 import {
@@ -9,24 +9,7 @@ import {
   libraryFileUrl,
   type RecommendedLibrary,
 } from '@/lib/recommendedLibraries';
-
-const INSTALLED_KEY = 'archdraw_installed_libraries_v1';
-
-function readInstalled(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(INSTALLED_KEY) || '[]'));
-  } catch {
-    return new Set();
-  }
-}
-
-function writeInstalled(set: Set<string>) {
-  try {
-    localStorage.setItem(INSTALLED_KEY, JSON.stringify([...set]));
-  } catch {
-    /* ignore */
-  }
-}
+import { addPack, getPacks, loadPacks, subscribePacks } from '@/lib/libraryPacks';
 
 /** URL of the catalog that sends "Add to library" back to this app (see useHandleLibrary). */
 export function libraryBrowseUrl(api: ExcalidrawImperativeAPI, theme: 'light' | 'dark') {
@@ -43,9 +26,14 @@ interface Props {
 
 /** "Recommended" tab of the Library sidebar: one-click install of curated community libraries. */
 export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse }: Props) {
-  const [installed, setInstalled] = useState<Set<string>>(readInstalled);
+  const packs = useSyncExternalStore(subscribePacks, getPacks, getPacks);
+  const installed = new Set(packs.map(p => p.id));
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void loadPacks();
+  }, []);
 
   const add = async (lib: RecommendedLibrary) => {
     if (!api || busy) return;
@@ -54,15 +42,8 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
     try {
       const res = await fetch(libraryFileUrl(lib.source));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      await api.updateLibrary({
-        libraryItems: await res.blob(),
-        merge: true,
-        defaultStatus: 'published',
-        openLibraryMenu: true, // jump to the Library tab so the new shapes are visible
-      });
-      const next = new Set(installed).add(lib.source);
-      setInstalled(next);
-      writeInstalled(next);
+      // Saved to the personal library as its own section; opens the Library tab.
+      await addPack(api, { id: lib.source, name: lib.name, author: lib.author }, await res.blob());
     } catch (e) {
       console.error('Failed to add library', e);
       setError(`Couldn't add "${lib.name}". Check your connection and try again.`);
@@ -83,8 +64,8 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
   return (
     <div className="h-full overflow-y-auto px-3 pb-6 pt-1" style={{ fontFamily: 'var(--ui-font)' }}>
       <p className={`text-xs leading-relaxed mb-3 ${muted}`}>
-        Shape packs from the Excalidraw community. Added shapes appear in the Library tab and are saved in this
-        browser.
+        Shape packs from the Excalidraw community. Each one you add gets its own section in your Library and is
+        saved in this browser.
       </p>
 
       {error && (
@@ -114,7 +95,7 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
                   <button
                     onClick={() => add(lib)}
                     disabled={!api || !!busy}
-                    title={isInstalled ? 'Add again (merges, skips duplicates)' : 'Add to library'}
+                    title={isInstalled ? 'In your library (click to re-sync)' : 'Add to my library'}
                     aria-label={`Add ${lib.name}`}
                     className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50 ${
                       isInstalled

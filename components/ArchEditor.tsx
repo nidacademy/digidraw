@@ -26,6 +26,7 @@ import type {
 import type { ExcalidrawElement, OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import {
   ArrowLeft,
+  Library as LibraryIcon,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -44,6 +45,16 @@ import { diagramToElements } from '@/lib/archShapes';
 import { loadFiles, saveFiles } from '@/lib/storage';
 import { isAllowedLibraryUrl, libraryAdapter, libraryMigrationAdapter } from '@/lib/libraryStore';
 import LibraryRecommendations from '@/components/LibraryRecommendations';
+import ArchLibrary from '@/components/ArchLibrary';
+import {
+  LIBRARY_TAB,
+  addPack,
+  describeLibraryUrl,
+  loadPacks,
+  openLibraryTab,
+  onPendingLibraryImport,
+  takePendingLibraryImport,
+} from '@/lib/libraryPacks';
 import AiDiagramModal from '@/components/AiDiagramModal';
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 
@@ -223,6 +234,30 @@ export default function ArchEditor({
     migrationAdapter: libraryMigrationAdapter,
     validateLibraryUrl: isAllowedLibraryUrl,
   });
+
+  // A library sent back from the catalog is installed as its own pack.
+  // (lib/libraryPacks.ts claims the #addLibrary hash before Excalidraw sees it.)
+  useEffect(() => {
+    if (!api) return;
+    const run = async () => {
+      const url = takePendingLibraryImport();
+      if (!url) return;
+      await loadPacks();
+      if (!isAllowedLibraryUrl(url)) return;
+      const meta = describeLibraryUrl(url);
+      if (!window.confirm(`Add "${meta.name}" to your library?`)) return;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        await addPack(api, { id: meta.source, name: meta.name, author: meta.author }, await res.blob());
+      } catch (e) {
+        console.error('Failed to import library', e);
+        window.alert(`Couldn't add "${meta.name}". Please try again.`);
+      }
+    };
+    void run();
+    return onPendingLibraryImport(() => void run());
+  }, [api]);
 
   /* ----------------------------- AI insert ----------------------------- */
 
@@ -481,12 +516,24 @@ export default function ArchEditor({
             </WelcomeScreen.Center>
           </WelcomeScreen>
 
-          <DefaultSidebar>
+          <DefaultSidebar
+            // ArchDraw's grouped library replaces Excalidraw's flat one: anything that
+            // opens the built-in "library" tab (Library button, "Add to library") lands here.
+            onStateChange={state => {
+              if (api && state?.tab === 'library') openLibraryTab(api);
+            }}
+          >
             <DefaultSidebar.TabTriggers>
+              <Sidebar.TabTrigger tab={LIBRARY_TAB} title="My library">
+                <LibraryIcon className="w-4 h-4" />
+              </Sidebar.TabTrigger>
               <Sidebar.TabTrigger tab="recommended" title="Get more shape libraries">
                 <Sparkles className="w-4 h-4" />
               </Sidebar.TabTrigger>
             </DefaultSidebar.TabTriggers>
+            <Sidebar.Tab tab={LIBRARY_TAB}>
+              <ArchLibrary api={api} isDarkMode={isDarkMode} />
+            </Sidebar.Tab>
             <Sidebar.Tab tab="recommended">
               <LibraryRecommendations api={api} isDarkMode={isDarkMode} onBeforeBrowse={flushSave} />
             </Sidebar.Tab>

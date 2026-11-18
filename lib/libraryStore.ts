@@ -1,27 +1,48 @@
 import type { LibraryMigrationAdapter, LibraryPersistenceAdapter } from '@excalidraw/excalidraw/data/library';
+import type { LibraryItems } from '@excalidraw/excalidraw/types';
 import { buildArchLibrary } from '@/lib/archShapes';
 import { idbGet, idbSet } from '@/lib/storage';
 
 /**
- * Persistence for the shape library (Library sidebar), used with Excalidraw's
- * `useHandleLibrary`. Stored in IndexedDB because community icon libraries
- * can be several MB, far more than localStorage allows next to the boards.
+ * Persistence for the shape library, used with Excalidraw's `useHandleLibrary`.
+ * Stored in IndexedDB because community icon packs can be several MB, far
+ * more than localStorage allows next to the boards.
+ *
+ * Also exposes the current items as a tiny external store so ArchDraw's own
+ * Library tab (components/ArchLibrary.tsx) can render them grouped by pack.
  */
 
 const IDB_KEY = 'library';
 const LEGACY_LOCALSTORAGE_KEY = 'archdraw_library_v1';
 
-type Stored = { libraryItems: unknown[] };
+let currentItems: LibraryItems = [];
+const listeners = new Set<() => void>();
+
+function emit(items: LibraryItems) {
+  currentItems = items;
+  listeners.forEach(fn => fn());
+}
+
+export const getLibraryItems = () => currentItems;
+
+export function subscribeLibrary(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
 
 export const libraryAdapter: LibraryPersistenceAdapter = {
-  async load() {
-    const stored = await idbGet<Stored>(IDB_KEY);
+  async load({ source }) {
+    const stored = await idbGet<{ libraryItems: LibraryItems }>(IDB_KEY);
     // First run: start with ArchDraw's own architecture shapes.
-    if (!stored) return { libraryItems: buildArchLibrary() };
-    return stored as { libraryItems: ReturnType<typeof buildArchLibrary> };
+    const data = stored ?? { libraryItems: buildArchLibrary() };
+    if (source === 'load') emit(data.libraryItems);
+    return data;
   },
   async save(data) {
     await idbSet(IDB_KEY, { libraryItems: data.libraryItems });
+    emit(data.libraryItems);
   },
 };
 
@@ -44,7 +65,7 @@ export const libraryMigrationAdapter: LibraryMigrationAdapter = {
   },
 };
 
-/** Libraries from libraries.excalidraw.com that may be installed from the app. */
+/** Only libraries hosted on excalidraw.com may be installed from a URL. */
 export const isAllowedLibraryUrl = (url: string) => {
   try {
     const { protocol, hostname } = new URL(url);

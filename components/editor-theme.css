@@ -315,3 +315,8 @@
 .archdraw-editor .excalidraw .library-menu-browse-button:hover {
   background-color: var(--ad-accent-hover);
 }
+
+/* Excalidraw's flat library tab is replaced by ArchDraw's grouped one (components/ArchLibrary.tsx). */
+.archdraw-editor .excalidraw .sidebar-tab-trigger[id$='-trigger-library'] {
+  display: none;
+}
