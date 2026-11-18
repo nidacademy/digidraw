@@ -32,11 +32,16 @@ There is no test suite. To check UI changes, run the app and drive it in a brows
 
 **Movable toolbar** (`components/ToolbarDragHandle.tsx`). Excalidraw has no API for moving its toolbar, so ArchDraw does it from outside:
 - A grip of our own sits next to Excalidraw's `.App-menu_top .App-toolbar` and sets `--tb-x`/`--tb-y` on the `.archdraw-editor` wrapper.
-- A CSS transform in `app/globals.css` applies those variables, so Excalidraw never re-renders during a drag.
+- A CSS transform in `components/editor-theme.css` applies those variables, so Excalidraw never re-renders during a drag.
 - The offset is clamped to the canvas, saved in localStorage, and reset by double-clicking the grip.
-- `globals.css` also puts the top UI layer above Excalidraw's bottom bar, so the toolbar stays clickable when moved to the bottom.
+- `editor-theme.css` also puts the top UI layer above Excalidraw's bottom bar, so the toolbar stays clickable when moved to the bottom.
 
 This depends on Excalidraw's internal class names, so re-check it after upgrading the package.
+
+**Editor skin** (`components/editor-theme.css`). This file restyles Excalidraw's UI (toolbar, properties panel, menus) to match the dashboard: zinc surfaces, indigo accent, system font.
+- It overrides Excalidraw's CSS variables, with a few class rules on top, all scoped to `.archdraw-editor`.
+- It must be imported after `@excalidraw/excalidraw/index.css` in `ArchEditor.tsx`. Several rules tie on specificity with Excalidraw's own, so import order decides which wins.
+- Change the look through the `--ad-*` tokens at the top of the file, in both the light block and the `.theme--dark` block.
 
 **One diagram format for templates and AI.** `lib/diagramSpec.ts` defines `DiagramSpec` (`nodes` with a `kind`, plus `edges`) and `sanitizeDiagramSpec`. It has no Excalidraw imports, so the API route can use it. `lib/archShapes.ts` converts a spec into Excalidraw elements:
 - `KIND_STYLES` sets shape and colour per node kind.

@@ -1,10 +1,1 @@
 @import "tailwindcss";
-
-/* Movable Excalidraw toolbar: offset set by components/ToolbarDragHandle.tsx */
-.archdraw-editor .App-menu_top .App-toolbar {
-  transform: translate(var(--tb-x, 0px), var(--tb-y, 0px));
-}
-/* Keep the (possibly moved) toolbar above Excalidraw's bottom bar so it stays clickable. */
-.archdraw-editor .layer-ui__wrapper .FixedSideContainer_side_top {
-  z-index: 10;
-}

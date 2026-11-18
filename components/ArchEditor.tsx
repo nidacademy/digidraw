@@ -12,6 +12,8 @@ import {
   restoreElements,
 } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
+// Must come after Excalidraw's stylesheet so the ArchDraw skin wins.
+import './editor-theme.css';
 import type {
   AppState,
   BinaryFiles,

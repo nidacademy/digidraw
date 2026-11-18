@@ -1,0 +1,292 @@
+/*
+ * ArchDraw skin for the Excalidraw editor UI.
+ *
+ * Imported by ArchEditor.tsx *after* Excalidraw's own stylesheet, and scoped to
+ * `.archdraw-editor`, so these rules win without !important. Most of the look
+ * comes from Excalidraw's CSS variables; the rest targets its class names
+ * (re-check after upgrading @excalidraw/excalidraw).
+ *
+ * Palette mirrors the dashboard: Tailwind zinc surfaces + indigo accent.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Tokens                                                              */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .excalidraw {
+  --ad-surface: #ffffff;          /* panels */
+  --ad-border: #e4e4e7;           /* zinc-200 */
+  --ad-divider: #f4f4f5;          /* zinc-100 */
+  --ad-btn: #f4f4f5;              /* zinc-100 */
+  --ad-btn-hover: #e4e4e7;        /* zinc-200 */
+  --ad-icon: #3f3f46;             /* zinc-700 */
+  --ad-label: #71717a;            /* zinc-500 */
+  --ad-accent: #4f46e5;           /* indigo-600 */
+  --ad-accent-hover: #4338ca;     /* indigo-700 */
+  --ad-accent-soft: #e0e7ff;      /* indigo-100 */
+  --ad-on-accent: #ffffff;
+  --ad-ring: #6366f1;             /* indigo-500 */
+  --ad-swatch-border: rgba(0, 0, 0, 0.12);
+  --ad-track: #e4e4e7;
+  --ad-shadow: 0 10px 30px -12px rgba(24, 24, 27, 0.25), 0 2px 6px -2px rgba(24, 24, 27, 0.08);
+
+  /* Excalidraw variables mapped onto the tokens */
+  --ui-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --island-bg-color: var(--ad-surface);
+  --popup-bg-color: var(--ad-surface);
+  --sidebar-bg-color: var(--ad-surface);
+  --sidebar-border-color: var(--ad-border);
+  --default-border-color: var(--ad-border);
+  --shadow-island: var(--ad-shadow);
+  --border-radius-md: 0.5rem;
+  --border-radius-lg: 0.625rem;
+  --color-primary: var(--ad-accent);
+  --color-primary-darker: var(--ad-accent-hover);
+  --color-primary-darkest: var(--ad-accent-hover);
+  --color-primary-hover: var(--ad-accent-hover);
+  --color-primary-light: var(--ad-accent-soft);
+  --color-brand-hover: var(--ad-accent-hover);
+  --color-brand-active: var(--ad-accent);
+  --color-surface-high: var(--ad-btn-hover);
+  --color-surface-mid: var(--ad-btn);
+  --color-surface-low: var(--ad-btn);
+  --color-surface-primary-container: var(--ad-accent);
+  --color-on-primary-container: var(--ad-on-accent);
+  --button-hover-bg: var(--ad-btn-hover);
+  --color-slider-thumb: var(--ad-accent);
+  --color-slider-track: var(--ad-track);
+  --input-border-color: var(--ad-border);
+}
+
+.archdraw-editor .excalidraw.theme--dark {
+  --ad-surface: #18181b;          /* zinc-900 */
+  --ad-border: #27272a;           /* zinc-800 */
+  --ad-divider: #27272a;
+  --ad-btn: #27272a;              /* zinc-800 */
+  --ad-btn-hover: #3f3f46;        /* zinc-700 */
+  --ad-icon: #d4d4d8;             /* zinc-300 */
+  --ad-label: #a1a1aa;            /* zinc-400 */
+  --ad-accent: #4f46e5;
+  --ad-accent-hover: #6366f1;
+  --ad-accent-soft: #312e81;      /* indigo-900 */
+  --ad-on-accent: #ffffff;
+  --ad-ring: #818cf8;             /* indigo-400 */
+  --ad-swatch-border: rgba(255, 255, 255, 0.14);
+  --ad-track: #3f3f46;
+  --ad-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.2);
+
+  --island-bg-color: var(--ad-surface);
+  --popup-bg-color: var(--ad-surface);
+  --sidebar-bg-color: var(--ad-surface);
+  --color-surface-high: var(--ad-btn-hover);
+  --color-surface-mid: var(--ad-btn);
+  --color-surface-low: var(--ad-btn);
+  --color-surface-lowest: #09090b;
+  --color-on-surface: #e4e4e7;
+  --color-primary: #818cf8;
+  --color-primary-darker: #a5b4fc;
+  --color-primary-darkest: #a5b4fc;
+  --color-primary-hover: #a5b4fc;
+  --color-primary-light: var(--ad-accent-soft);
+  --color-brand-hover: #a5b4fc;
+  --color-brand-active: #818cf8;
+  --color-surface-primary-container: var(--ad-accent);
+  --color-on-primary-container: var(--ad-on-accent);
+  --input-bg-color: #09090b;
+  --input-border-color: var(--ad-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Floating surfaces (toolbar, properties panel, zoom bar, menus)      */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .excalidraw .App-menu .Island,
+.archdraw-editor .excalidraw .dropdown-menu-container {
+  border: 1px solid var(--ad-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Properties panel                                                    */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .excalidraw .App-menu__left {
+  width: 14rem;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+
+.archdraw-editor .excalidraw .App-menu__left .panelColumn {
+  row-gap: 0;
+}
+
+/* Each section separated by a hairline, like the dashboard cards */
+.archdraw-editor .excalidraw .App-menu__left .panelColumn > * + * {
+  border-top: 1px solid var(--ad-divider);
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+}
+
+/* Section labels: small uppercase, same as "QUICK SUGGESTIONS" in the AI dialog */
+.archdraw-editor .excalidraw .panelColumn h3,
+.archdraw-editor .excalidraw .panelColumn legend,
+.archdraw-editor .excalidraw .panelColumn .control-label {
+  font-family: var(--ui-font);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ad-label);
+  margin-bottom: 0.5rem;
+}
+
+/* Fieldset legends normally sit *on* the top border (the divider would cut
+   through the label). Floating the legend turns it into ordinary content. */
+.archdraw-editor .excalidraw .panelColumn legend {
+  float: left;
+  width: 100%;
+}
+
+.archdraw-editor .excalidraw .panelColumn fieldset > :not(legend) {
+  clear: both;
+}
+
+/* Toggle buttons (stroke width, style, sloppiness, edges, layers, ...) */
+.archdraw-editor .excalidraw .panelColumn .buttonList {
+  gap: 0.375rem;
+}
+
+.archdraw-editor .excalidraw .panelColumn .buttonList label,
+.archdraw-editor .excalidraw .panelColumn .buttonList button,
+.archdraw-editor .excalidraw .panelColumn .buttonList .zIndexButton {
+  --button-width: 2.25rem;
+  --button-height: 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  background-color: var(--ad-btn);
+  color: var(--ad-icon);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.archdraw-editor .excalidraw .panelColumn .buttonList label svg,
+.archdraw-editor .excalidraw .panelColumn .buttonList button svg,
+.archdraw-editor .excalidraw .panelColumn .buttonList .zIndexButton svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ad-icon);
+}
+
+.archdraw-editor .excalidraw .panelColumn .buttonList label:hover,
+.archdraw-editor .excalidraw .panelColumn .buttonList button:hover,
+.archdraw-editor .excalidraw .panelColumn .buttonList .zIndexButton:hover {
+  background-color: var(--ad-btn-hover);
+}
+
+.archdraw-editor .excalidraw .panelColumn .buttonList label.active,
+.archdraw-editor .excalidraw .panelColumn .buttonList button.active,
+.archdraw-editor .excalidraw .panelColumn .buttonList label.active:hover,
+.archdraw-editor .excalidraw .panelColumn .buttonList button.active:hover {
+  background-color: var(--ad-accent);
+  border-color: var(--ad-accent);
+  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.6);
+}
+
+.archdraw-editor .excalidraw .panelColumn .buttonList label.active svg,
+.archdraw-editor .excalidraw .panelColumn .buttonList button.active svg {
+  color: var(--ad-on-accent);
+}
+
+/* Colour swatches: round presets, rounded-square "current colour" */
+.archdraw-editor .excalidraw .color-picker__top-picks {
+  gap: 0.375rem;
+  justify-content: flex-start;
+}
+
+.archdraw-editor .excalidraw .color-picker__button {
+  --radius: 9999px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--ad-swatch-border);
+  border-radius: 9999px;
+  transition: transform 0.12s;
+}
+
+.archdraw-editor .excalidraw .color-picker__button:hover {
+  transform: scale(1.1);
+}
+
+.archdraw-editor .excalidraw .color-picker__button .color-picker__button-outline {
+  border-radius: 9999px;
+}
+
+.archdraw-editor .excalidraw .color-picker__button.active .color-picker__button-outline {
+  inset: -4px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--ad-ring);
+  filter: none; /* Excalidraw inverts this in dark mode; keep our indigo ring */
+}
+
+.archdraw-editor .excalidraw .color-picker__button.active-color {
+  --radius: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+
+.archdraw-editor .excalidraw .color-picker__button.active-color .color-picker__button-outline {
+  border-radius: 0.5rem;
+}
+
+/* Opacity slider: indigo thumb with a white ring */
+.archdraw-editor .excalidraw .range-input {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+.archdraw-editor .excalidraw .range-input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--ad-accent);
+  box-shadow: 0 0 0 3px var(--ad-surface), 0 0 0 4px var(--ad-accent);
+}
+
+.archdraw-editor .excalidraw .range-input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--ad-accent);
+  box-shadow: 0 0 0 3px var(--ad-surface), 0 0 0 4px var(--ad-accent);
+}
+
+.archdraw-editor .excalidraw .range-wrapper,
+.archdraw-editor .excalidraw .range-wrapper * {
+  font-family: var(--ui-font);
+  color: var(--ad-label);
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar                                                             */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .excalidraw .App-toolbar {
+  border-radius: 0.875rem;
+}
+
+.archdraw-editor .excalidraw .ToolIcon .ToolIcon_type_radio:checked + .ToolIcon__icon,
+.archdraw-editor .excalidraw .ToolIcon .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
+  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.6);
+}
+
+/* ------------------------------------------------------------------ */
+/* Movable toolbar (offset set by components/ToolbarDragHandle.tsx)    */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .App-menu_top .App-toolbar {
+  transform: translate(var(--tb-x, 0px), var(--tb-y, 0px));
+}
+
+/* Keep the (possibly moved) toolbar above Excalidraw's bottom bar so it stays clickable. */
+.archdraw-editor .layer-ui__wrapper .FixedSideContainer_side_top {
+  z-index: 10;
+}

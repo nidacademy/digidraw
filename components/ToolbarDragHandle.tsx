@@ -175,12 +175,12 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onDoubleClick={reset}
-      className={`absolute z-[5] flex items-center justify-center rounded-lg touch-none select-none transition-colors ${
+      className={`absolute z-[5] flex items-center justify-center rounded-[0.875rem] touch-none select-none transition-colors ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${
         isDarkMode
-          ? 'bg-[#232329] text-zinc-400 hover:text-zinc-100 shadow-[0_0_0_1px_#2e2d39]'
-          : 'bg-white text-zinc-400 hover:text-zinc-700 shadow-[0_0_0_1px_#e9ecef,0_1px_3px_rgba(0,0,0,0.08)]'
+          ? 'bg-zinc-900 text-zinc-500 hover:text-zinc-100 border border-zinc-800 shadow-lg'
+          : 'bg-white text-zinc-400 hover:text-zinc-700 border border-zinc-200 shadow-md'
       }`}
       style={{ left: grip.left, top: grip.top, width: GRIP_W, height: grip.height }}
     >
