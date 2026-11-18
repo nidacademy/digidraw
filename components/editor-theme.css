@@ -322,8 +322,8 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Presentation: controls fade out until the pointer comes near        */
-/* (see controlsShown in ArchEditor.tsx)                               */
+/* Presentation: controls hidden until the toggle button shows them  */
+/* (see controlsShown in ArchEditor.tsx)                              */
 /* ------------------------------------------------------------------ */
 
 .archdraw-editor .excalidraw .main-menu-trigger,

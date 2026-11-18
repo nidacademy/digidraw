@@ -26,6 +26,8 @@ import type {
 import type { ExcalidrawElement, OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import {
   ArrowLeft,
+  EyeOff,
+  SlidersHorizontal,
   Library as LibraryIcon,
   ChevronLeft,
   ChevronRight,
@@ -60,11 +62,6 @@ import AiDiagramModal from '@/components/AiDiagramModal';
 /** AI diagram generation is switched off for now. Set to true to bring back the button, menu items and dialog. */
 const AI_ENABLED = false;
 
-/** Presentation controls: how long they stay after the pointer leaves, and how close counts as "near". */
-const CONTROLS_HIDE_MS = 4000;
-const CONTROLS_HOVER_PAD = 40;
-/** Must match the `.ad-controls-hidden` rules in editor-theme.css. */
-const PRESENT_CONTROLS = '.main-menu-trigger, .layer-ui__wrapper__footer-left, [data-present-control]';
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 
 export interface SavePayload {
@@ -325,64 +322,9 @@ export default function ArchEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presenting, api]);
 
-  /* Presentation controls (menu, zoom, slide bar, tip) stay hidden while presenting.
-   * They fade in when the pointer comes near one of them, and fade out again
-   * CONTROLS_HIDE_MS after it leaves. They start hidden. */
+  /* Presentation controls (menu, zoom, slide bar, tip) are hidden while presenting.
+   * The toggle button in the bottom-right corner shows and hides them. */
   const [controlsShown, setControlsShown] = useState(false);
-  useEffect(() => {
-    const el = canvasAreaRef.current;
-    if (!presenting || !el) return;
-    let timer: number | null = null;
-    const cancelHide = () => {
-      if (timer !== null) window.clearTimeout(timer);
-      timer = null;
-    };
-    const scheduleHide = () => {
-      if (timer !== null) return;
-      timer = window.setTimeout(() => {
-        timer = null;
-        setControlsShown(false);
-      }, CONTROLS_HIDE_MS);
-    };
-    const nearControl = (x: number, y: number) =>
-      // The main menu is open: keep everything visible while it is used.
-      !!el.querySelector('.dropdown-menu') ||
-      [...el.querySelectorAll(PRESENT_CONTROLS)].some(c => {
-        const r = c.getBoundingClientRect();
-        return (
-          r.width > 0 &&
-          x >= r.left - CONTROLS_HOVER_PAD &&
-          x <= r.right + CONTROLS_HOVER_PAD &&
-          y >= r.top - CONTROLS_HOVER_PAD &&
-          y <= r.bottom + CONTROLS_HOVER_PAD
-        );
-      });
-    const onMove = (e: PointerEvent) => {
-      if (nearControl(e.clientX, e.clientY)) {
-        cancelHide();
-        setControlsShown(true);
-      } else {
-        scheduleHide();
-      }
-    };
-    // Touch screens have no hover: a tap shows the controls for a few seconds.
-    const onDown = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') {
-        cancelHide();
-        setControlsShown(true);
-        scheduleHide();
-      }
-    };
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerdown', onDown);
-    el.addEventListener('pointerleave', scheduleHide);
-    return () => {
-      cancelHide();
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerdown', onDown);
-      el.removeEventListener('pointerleave', scheduleHide);
-    };
-  }, [presenting]);
 
   const startPresentation = useCallback(() => {
     flushSave();
@@ -644,6 +586,21 @@ export default function ArchEditor({
               Exit
             </button>
           </div>
+        )}
+        {presenting && (
+          <button
+            onClick={() => setControlsShown(v => !v)}
+            title={controlsShown ? 'Hide controls' : 'Show controls'}
+            aria-label={controlsShown ? 'Hide presentation controls' : 'Show presentation controls'}
+            aria-pressed={controlsShown}
+            className={`absolute bottom-5 right-5 z-[61] w-11 h-11 rounded-full flex items-center justify-center border shadow-2xl backdrop-blur transition-all ${
+              controlsShown
+                ? 'bg-brand-600 border-brand-500 text-white hover:bg-brand-700'
+                : 'bg-zinc-900/80 border-zinc-700 text-zinc-300 opacity-60 hover:opacity-100 hover:text-white'
+            }`}
+          >
+            {controlsShown ? <EyeOff className="w-[18px] h-[18px]" /> : <SlidersHorizontal className="w-[18px] h-[18px]" />}
+          </button>
         )}
         {presenting && !slides.length && (
           <div data-present-control className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-zinc-900/90 text-zinc-300 text-[11px] border border-zinc-700">
