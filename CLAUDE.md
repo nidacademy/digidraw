@@ -48,7 +48,7 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 - `layoutDiagram` places nodes that have no x/y using a left-to-right layered layout.
 - Arrows are created with `start`/`end` ids, so they stay attached to their shapes when moved. Two-way edges are offset so they don't overlap.
 
-`buildArchLibrary()` builds the shape library from the same styles. Templates (`lib/templates.ts`) are `DiagramSpec`s. The AI route (`app/api/ai/diagram/route.ts`) asks `gemini-2.5-flash` for a spec under a JSON `responseSchema` and leaves layout to the app. To add a node kind, update `NODE_KINDS`, `KIND_STYLES` and the route's system prompt.
+`buildArchLibrary()` builds the shape library from the same styles. Templates (`lib/templates.ts`) are `DiagramSpec`s. The AI route (`app/api/ai/diagram/route.ts`) asks `gemini-2.5-flash` for a spec under a JSON `responseSchema` and leaves layout to the app. To add a node kind, update `NODE_KINDS`, `KIND_STYLES` and the route's system prompt. The AI UI is currently hidden: `AI_ENABLED = false` in `ArchEditor.tsx` gates the AI Diagram button, menu items and dialog. The route and modal code are kept.
 
 **Persistence** (`lib/storage.ts`):
 - Boards are stored in localStorage under `archdraw_boards_v4`. A board holds Excalidraw elements (non-deleted only) and a small `appState`: scroll, zoom, background and grid.

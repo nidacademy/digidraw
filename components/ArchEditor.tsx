@@ -56,6 +56,9 @@ import {
   takePendingLibraryImport,
 } from '@/lib/libraryPacks';
 import AiDiagramModal from '@/components/AiDiagramModal';
+
+/** AI diagram generation is switched off for now. Set to true to bring back the button, menu items and dialog. */
+const AI_ENABLED = false;
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 
 export interface SavePayload {
@@ -392,11 +395,13 @@ export default function ArchEditor({
             <Minimize2 className="w-4 h-4" />
           </button>
         )}
-        <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
-          className="h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-sm">
-          <Sparkles className="w-4 h-4" />
-          <span className="hidden sm:inline">AI Diagram</span>
-        </button>
+        {AI_ENABLED && (
+          <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
+            className="h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-sm">
+            <Sparkles className="w-4 h-4" />
+            <span className="hidden sm:inline">AI Diagram</span>
+          </button>
+        )}
         <button onClick={startPresentation} title="Present (frames become slides)"
           className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${pill}`}>
           <Play className="w-4 h-4" />
@@ -469,9 +474,11 @@ export default function ArchEditor({
             <MainMenu.Item icon={<ArrowLeft />} onSelect={() => { flushSave(); onBack(); }}>
               Back to boards
             </MainMenu.Item>
-            <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
-              Generate with AI
-            </MainMenu.Item>
+            {AI_ENABLED && (
+              <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
+                Generate with AI
+              </MainMenu.Item>
+            )}
             <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
               Present
             </MainMenu.Item>
@@ -502,14 +509,16 @@ export default function ArchEditor({
                 <span className="font-extrabold tracking-tight text-3xl">ArchDraw Studio</span>
               </WelcomeScreen.Center.Logo>
               <WelcomeScreen.Center.Heading>
-                Sketch your system, or describe it and let AI draw it.
+                {AI_ENABLED ? 'Sketch your system, or describe it and let AI draw it.' : 'Sketch your system architecture.'}
                 <br />
                 Shape library has servers, databases, queues and more.
               </WelcomeScreen.Center.Heading>
               <WelcomeScreen.Center.Menu>
-                <WelcomeScreen.Center.MenuItem icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
-                  Generate with AI
-                </WelcomeScreen.Center.MenuItem>
+                {AI_ENABLED && (
+                  <WelcomeScreen.Center.MenuItem icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
+                    Generate with AI
+                  </WelcomeScreen.Center.MenuItem>
+                )}
                 <WelcomeScreen.Center.MenuItemLoadScene />
                 <WelcomeScreen.Center.MenuItemHelp />
               </WelcomeScreen.Center.Menu>
@@ -574,12 +583,14 @@ export default function ArchEditor({
         )}
       </div>
 
-      <AiDiagramModal
-        isOpen={aiOpen}
-        onClose={() => setAiOpen(false)}
-        onDiagram={insertDiagram}
-        isDarkMode={isDarkMode}
-      />
+      {AI_ENABLED && (
+        <AiDiagramModal
+          isOpen={aiOpen}
+          onClose={() => setAiOpen(false)}
+          onDiagram={insertDiagram}
+          isDarkMode={isDarkMode}
+        />
+      )}
     </div>
   );
 }
