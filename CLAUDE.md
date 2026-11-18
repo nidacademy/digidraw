@@ -4,40 +4,47 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ArchDraw Studio: an Excalidraw-inspired whiteboard for architecture and software diagrams, with AI diagram generation through Gemini. It was generated as a Google AI Studio applet (Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict).
+ArchDraw Studio is a whiteboard for software architecture diagrams, with AI diagram generation through Gemini and a presentation mode. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18). ArchDraw supplies the app around it: dashboard, boards, templates, the architecture shape library, AI generation and presenting. The project started as a Google AI Studio applet (Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict).
 
 ## Commands
 
-- `npm install`, then put `GEMINI_API_KEY` in `.env.local` (see `.env.example`). The key is only needed for the AI diagram feature.
+- `npm install`, then put `GEMINI_API_KEY` in `.env.local` (see `.env.example`). The key is only needed for AI generation; without it the route returns a readable error.
 - `npm run dev`: start the dev server
-- `npm run build`: production build (`output: 'standalone'`). It fails on TypeScript errors but ignores ESLint (`eslint.ignoreDuringBuilds`).
-- `npm run lint`: ESLint 9 flat config (`eslint.config.mjs`, extends `eslint-config-next`)
+- `npm run build`: production build (`output: 'standalone'`). It fails on TypeScript errors but ignores ESLint.
+- `npm run lint`: ESLint 9 flat config. It includes the React-compiler rules, so calling `setState` synchronously inside `useEffect` or writing refs during render is an error.
 - `npx tsc --noEmit`: type-check only
 
-There is no test suite.
+There is no test suite. To check UI changes, run the app and drive it in a browser.
 
-`next.config.ts` turns off webpack file watching when `DISABLE_HMR=true` (AI Studio sets this). Leave that block alone. If hot reload stops working locally, make sure that variable is not set.
+`next.config.ts` turns off webpack file watching when `DISABLE_HMR=true` (AI Studio sets this). Leave that block alone.
 
 ## Architecture
 
-**Client-only single-page app.** `app/page.tsx` loads `components/WhiteboardApp.tsx` with `dynamic(..., { ssr: false })`. Everything runs in the browser and there is no routing: `currentScreen` state (`home | boards | favorites | templates | settings | editor | presentation`, the `ScreenType` exported from `Sidebar.tsx`) decides which screen renders.
+**Client-only SPA.** `app/page.tsx` loads `components/WhiteboardApp.tsx` with `ssr: false`, because Excalidraw needs `window`. A `currentScreen` state value (`ScreenType` in `Sidebar.tsx`) picks the screen to render; there is no routing. `editor` and `presentation` render the same `ArchEditor` instance, so switching between them does not remount the canvas.
 
-**WhiteboardApp is the single source of truth.** It holds all projects, the current board id, tool and selection state, modal flags, toolbar configuration, and undo/redo stacks, and passes data and callbacks down as props. There is no context or external store. Every element edit goes through `updateCurrentProjectElements(newElements, newViewState?)`, which:
-1. pushes the previous `elements` array onto `undoStack` and clears `redoStack` (undo snapshots whole element arrays, per board session);
-2. writes the updated project list to state and to localStorage.
+**WhiteboardApp** owns the project list and persists it through `updateProjects(fn)`. It renders `<ArchEditor key={project.id}>`, and the key makes the editor remount whenever the board changes.
 
-Pan and zoom also go through this function because they live in `project.viewState`, so zoom changes create undo entries too.
+**ArchEditor** (`components/ArchEditor.tsx`) wraps `<Excalidraw>` as an uncontrolled component:
+- `initialData` is read once per mount. To change the scene afterwards, use the imperative API (`api.updateScene`, `api.scrollToContent`); props won't do it.
+- `onChange` autosaves after a 400 ms debounce. It compares `hashElementsVersion` and a view signature to skip no-op saves, ignores the first change after load, and only bumps `updatedAt` when content changed. Pending saves are flushed on unmount and before presenting.
+- Presentation mode turns on `viewModeEnabled` and `zenModeEnabled`. Frames on the board become slides, ordered top-to-bottom then left-to-right. Arrow keys, Space, `L` (laser) and Esc are handled with a capture-phase listener so Excalidraw doesn't receive them.
+- Text created outside the editor is measured before Excalidraw's font loads. An effect listens for `document.fonts` `loadingdone` and re-measures via `restoreElements(..., { refreshDimensions: true })`. Without it, labels are clipped.
 
-**Persistence is localStorage only** (`lib/storage.ts`). The versioned keys are `archdraw_boards_v3`, `archdraw_current_board_id_v3` and `archdraw_current_screen_v3`; `WhiteboardApp.tsx` adds `archdraw_toolbar_configs_v4` and `archdraw_draw_explain_mode_v2`. On first load, storage is seeded from `TEMPLATES` (ids `proj-1`…). If you change the shape of stored data, bump the key suffix rather than migrating.
+**One diagram format for templates and AI.** `lib/diagramSpec.ts` defines `DiagramSpec` (`nodes` with a `kind`, plus `edges`) and `sanitizeDiagramSpec`. It has no Excalidraw imports, so the API route can use it. `lib/archShapes.ts` converts a spec into Excalidraw elements:
+- `KIND_STYLES` sets shape and colour per node kind.
+- `layoutDiagram` places nodes that have no x/y using a left-to-right layered layout.
+- Arrows are created with `start`/`end` ids, so they stay attached to their shapes when moved. Two-way edges are offset so they don't overlap.
 
-**Data model** (`types/whiteboard.ts`): a `WhiteboardProject` holds `WhiteboardElement[]` and a `viewState`. An element's `type` is a `ToolType`, so tools and element kinds share one union. Architecture shapes are `server | db | cloud | client | api`. Freehand, line and arrow elements store `points` relative to the element's `x/y`; `lib/geometry.ts` uses this to compute bounds and run hit-tests.
+`buildArchLibrary()` builds the shape library from the same styles. Templates (`lib/templates.ts`) are `DiagramSpec`s. The AI route (`app/api/ai/diagram/route.ts`) asks `gemini-2.5-flash` for a spec under a JSON `responseSchema` and leaves layout to the app. To add a node kind, update `NODE_KINDS`, `KIND_STYLES` and the route's system prompt.
 
-**Rendering** (`components/Canvas.tsx`): elements are absolutely positioned DOM `div`s inside a transformed layer (pan and zoom are applied via CSS transform). Draft pencil paths are drawn in an inline SVG. The app does not use `<canvas>` or rough.js, even though elements carry `roughness`, `seed` and `fillStyle` fields. Ctrl/Cmd+wheel zooms (clamped to 0.1–5) and a plain wheel pans. In presentation mode the laser pointer trail fades after 800ms.
+**Persistence** (`lib/storage.ts`):
+- Boards are stored in localStorage under `archdraw_boards_v4`. A board holds Excalidraw elements (non-deleted only) and a small `appState`: scroll, zoom, background and grid.
+- Images are stored in IndexedDB (`archdraw-files`), keyed by Excalidraw FileId.
+- The shape library is stored under `archdraw_library_v1`.
+- `saveStoredProjects` returns false when the browser storage quota is exceeded, and the UI shows a banner.
 
-**Editor modes:** when `drawAndExplainMode` is on, the editor hides the sidebar and the full `Navbar` for a minimal layout. Many UI branches check it.
+**Legacy data.** Boards saved before Excalidraw was added (key `archdraw_boards_v3`, a custom element model) are converted on first load by `lib/legacyMigration.ts`. Backup files restored in Settings go through `normalizeProjects`, so old backups still import.
 
-**AI generation:** `AiDiagramModal` POSTs `{ prompt }` to `app/api/ai/diagram/route.ts`. That route calls `gemini-2.5-flash` with a system prompt that defines the exact JSON shape (`{ elements, connectors }`). The modal then fills in the missing element fields and adds the elements to the board. If you change the element schema, update the system prompt in that route and the normalization in the modal to match.
+**Typings caveat.** Excalidraw's `index.d.ts` re-exports from `@excalidraw/utils/*`, which does not resolve, so `exportToSvg` and similar exports are typed `any`. Annotate their results yourself. Deep type imports work through the package's `./*` export map, for example `@excalidraw/excalidraw/element/types`, `/types` and `/data/transform`.
 
-**Export** (`ExportModal.tsx`) builds an SVG string by hand from the elements and rasterizes it through a 2D canvas to produce a PNG.
-
-Use the `@/*` path alias for imports from the repo root. `lib/utils.ts` exports `cn()` (clsx + tailwind-merge).
+Use the `@/*` path alias for imports from the repo root.

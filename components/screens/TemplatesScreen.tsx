@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { TEMPLATES } from '@/lib/storage';
+import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
 import { LayoutTemplate, Sparkles, ArrowRight, Copy } from 'lucide-react';
 
 interface TemplatesScreenProps {
-  onUseTemplate: (template: any) => void;
+  onUseTemplate: (template: BoardTemplate) => void;
   isDarkMode: boolean;
 }
 
@@ -79,14 +79,14 @@ export default function TemplatesScreen({ onUseTemplate, isDarkMode }: Templates
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-500">
                     {template.category}
                   </span>
-                  <span className="text-xs text-zinc-400">{template.elements.length} elements</span>
+                  <span className="text-xs text-zinc-400">{template.spec.nodes.length} components</span>
                 </div>
 
                 <h3 className="font-bold text-base mb-2 group-hover:text-indigo-500 transition-colors">
                   {template.title}
                 </h3>
                 <p className="text-xs text-zinc-400 mb-6">
-                  Professionally structured architecture diagram ready for customization and team presentations.
+                  {template.description}
                 </p>
               </div>
 

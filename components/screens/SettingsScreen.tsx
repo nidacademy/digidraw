@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Settings, Moon, Sun, Download, Upload, Shield, Command, RefreshCw } from 'lucide-react';
 import { WhiteboardProject } from '@/types/whiteboard';
+import { normalizeProjects } from '@/lib/legacyMigration';
 
 interface SettingsScreenProps {
   isDarkMode: boolean;
@@ -21,13 +22,14 @@ export default function SettingsScreen({
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
 
   const handleExportBackup = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projects, null, 2));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(projects, null, 2)], { type: 'application/json' }));
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("href", url);
     downloadAnchor.setAttribute("download", `archdraw-backup-${new Date().toISOString().split('T')[0]}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     setBackupStatus('Backup exported successfully!');
     setTimeout(() => setBackupStatus(null), 3000);
   };
@@ -39,8 +41,9 @@ export default function SettingsScreen({
       fileReader.onload = (event) => {
         try {
           const parsed = JSON.parse(event.target?.result as string);
-          if (Array.isArray(parsed)) {
-            onRestoreProjects(parsed);
+          const restored = Array.isArray(parsed) ? normalizeProjects(parsed) : [];
+          if (restored.length > 0) {
+            onRestoreProjects(restored);
             setBackupStatus('Backup restored successfully!');
             setTimeout(() => setBackupStatus(null), 3000);
           } else {

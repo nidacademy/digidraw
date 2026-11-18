@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import { Sparkles, X, Loader2, ArrowRight } from 'lucide-react';
-import { WhiteboardElement } from '@/types/whiteboard';
+import { DiagramSpec, sanitizeDiagramSpec } from '@/lib/diagramSpec';
 
 interface AiDiagramModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddElements: (elements: WhiteboardElement[]) => void;
+  onDiagram: (spec: DiagramSpec) => void;
   isDarkMode: boolean;
 }
 
@@ -19,7 +19,7 @@ const PRESET_PROMPTS = [
   'Real-time Chat App WebSocket Architecture'
 ];
 
-export default function AiDiagramModal({ isOpen, onClose, onAddElements, isDarkMode }: AiDiagramModalProps) {
+export default function AiDiagramModal({ isOpen, onClose, onDiagram, isDarkMode }: AiDiagramModalProps) {
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,62 +45,14 @@ export default function AiDiagramModal({ isOpen, onClose, onAddElements, isDarkM
         throw new Error(data.error || 'Failed to generate diagram');
       }
 
-      const newElements: WhiteboardElement[] = [];
-
-      if (data.elements && Array.isArray(data.elements)) {
-        data.elements.forEach((el: any) => {
-          newElements.push({
-            id: 'ai-' + Math.random().toString(36).substr(2, 9),
-            type: el.type || 'server',
-            x: el.x || 100,
-            y: el.y || 100,
-            width: el.width || 140,
-            height: el.height || 90,
-            angle: 0,
-            strokeColor: el.strokeColor || '#6366f1',
-            backgroundColor: el.backgroundColor || (isDarkMode ? '#1e1b4b' : '#ede9fe'),
-            fillStyle: 'solid',
-            strokeWidth: 'bold',
-            strokeStyle: 'solid',
-            roughness: 1,
-            opacity: 100,
-            text: el.text || 'AI Node',
-            fontSize: 14,
-            fontFamily: 'hand',
-            seed: Math.floor(Math.random() * 100000),
-          });
-        });
-      }
-
-      if (data.connectors && Array.isArray(data.connectors)) {
-        data.connectors.forEach((conn: any) => {
-          newElements.push({
-            id: 'ai-conn-' + Math.random().toString(36).substr(2, 9),
-            type: 'arrow',
-            x: conn.x || 100,
-            y: conn.y || 100,
-            width: conn.width || 100,
-            height: conn.height || 0,
-            angle: 0,
-            strokeColor: conn.strokeColor || '#64748b',
-            backgroundColor: 'transparent',
-            fillStyle: 'transparent',
-            strokeWidth: 'thin',
-            strokeStyle: 'solid',
-            roughness: 1,
-            opacity: 100,
-            seed: Math.floor(Math.random() * 100000),
-            points: conn.points || [{ x: 0, y: 0 }, { x: 100, y: 0 }],
-          });
-        });
-      }
-
-      if (newElements.length > 0) {
-        onAddElements(newElements);
-        onClose();
-      } else {
+      const spec = sanitizeDiagramSpec(data);
+      if (spec.nodes.length === 0) {
         setError('No elements generated. Try a different prompt.');
+        return;
       }
+      onDiagram(spec);
+      setPrompt('');
+      onClose();
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Error generating diagram');
@@ -110,7 +62,7 @@ export default function AiDiagramModal({ isOpen, onClose, onAddElements, isDarkM
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
       <div className={`w-full max-w-lg rounded-2xl shadow-2xl border p-6 relative ${
         isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
       }`}>

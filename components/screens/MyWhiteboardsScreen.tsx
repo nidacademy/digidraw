@@ -1,5 +1,6 @@
 'use client';
 
+import BoardThumbnail from '@/components/BoardThumbnail';
 import React, { useState } from 'react';
 import { WhiteboardProject } from '@/types/whiteboard';
 import { 
@@ -103,6 +104,7 @@ export default function MyWhiteboardsScreen({
                   : 'bg-white border-zinc-200 hover:border-indigo-500/50'
               }`}
             >
+              <BoardThumbnail project={proj} isDarkMode={isDarkMode} className="mb-3" />
               <div>
                 <div className="flex items-start justify-between mb-3">
                   <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-500">
@@ -182,7 +184,7 @@ export default function MyWhiteboardsScreen({
               </div>
 
               <div className="flex items-center justify-between text-xs text-zinc-400 pt-4 border-t border-inherit mt-4">
-                <span>{proj.elements.length} elements</span>
+                <span>{proj.elements.length} {proj.elements.length === 1 ? 'element' : 'elements'}</span>
                 <span className="flex items-center space-x-1">
                   <Clock className="w-3 h-3" />
                   <span>{new Date(proj.updatedAt).toLocaleDateString()}</span>
