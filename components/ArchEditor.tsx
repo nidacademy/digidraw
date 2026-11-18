@@ -397,7 +397,7 @@ export default function ArchEditor({
             className="p-2 rounded-lg text-zinc-400 hover:text-inherit hover:bg-zinc-500/10">
             {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
-          <button onClick={onToggleFocus} title="Focus mode (hide all chrome)"
+          <button onClick={onToggleFocus} title="Focus mode (hide the header bar)"
             className="p-2 rounded-lg text-zinc-400 hover:text-inherit hover:bg-zinc-500/10">
             <Maximize2 className="w-4 h-4" />
           </button>
@@ -413,7 +413,7 @@ export default function ArchEditor({
           theme={isDarkMode ? 'dark' : 'light'}
           name={project.title}
           viewModeEnabled={presenting}
-          zenModeEnabled={presenting || focusMode}
+          zenModeEnabled={presenting}
           aiEnabled={false}
           renderTopRightUI={renderTopRightUI}
           UIOptions={{ canvasActions: { toggleTheme: false } }}
@@ -427,6 +427,9 @@ export default function ArchEditor({
             </MainMenu.Item>
             <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
               Present
+            </MainMenu.Item>
+            <MainMenu.Item icon={focusMode ? <Minimize2 /> : <Maximize2 />} onSelect={onToggleFocus}>
+              {focusMode ? 'Exit focus mode' : 'Focus mode'}
             </MainMenu.Item>
             <MainMenu.Separator />
             <MainMenu.DefaultItems.LoadScene />
