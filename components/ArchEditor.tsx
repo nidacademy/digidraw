@@ -327,8 +327,8 @@ export default function ArchEditor({
 
   /* Presentation controls (menu, zoom, slide bar, tip) stay hidden while presenting.
    * They fade in when the pointer comes near one of them, and fade out again
-   * CONTROLS_HIDE_MS after it leaves. They also show briefly when presenting starts. */
-  const [controlsShown, setControlsShown] = useState(true);
+   * CONTROLS_HIDE_MS after it leaves. They start hidden. */
+  const [controlsShown, setControlsShown] = useState(false);
   useEffect(() => {
     const el = canvasAreaRef.current;
     if (!presenting || !el) return;
@@ -373,7 +373,6 @@ export default function ArchEditor({
         scheduleHide();
       }
     };
-    scheduleHide();
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerleave', scheduleHide);
@@ -387,7 +386,7 @@ export default function ArchEditor({
 
   const startPresentation = useCallback(() => {
     flushSave();
-    setControlsShown(true);
+    setControlsShown(false);
     presentingRef.current = true;
     setSlides(api ? orderSlides(api.getSceneElements()) : []);
     setSlideIdx(0);
