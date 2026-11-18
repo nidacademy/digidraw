@@ -320,3 +320,21 @@
 .archdraw-editor .excalidraw .sidebar-tab-trigger[id$='-trigger-library'] {
   display: none;
 }
+
+/* ------------------------------------------------------------------ */
+/* Presentation: controls fade out until the pointer comes near        */
+/* (see controlsShown in ArchEditor.tsx)                               */
+/* ------------------------------------------------------------------ */
+
+.archdraw-editor .excalidraw .main-menu-trigger,
+.archdraw-editor .excalidraw .layer-ui__wrapper__footer-left,
+.archdraw-editor [data-present-control] {
+  transition: opacity 0.3s ease;
+}
+
+.archdraw-editor.ad-controls-hidden .excalidraw .main-menu-trigger,
+.archdraw-editor.ad-controls-hidden .excalidraw .layer-ui__wrapper__footer-left,
+.archdraw-editor.ad-controls-hidden [data-present-control] {
+  opacity: 0;
+  pointer-events: none;
+}

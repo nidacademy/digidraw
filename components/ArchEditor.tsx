@@ -59,6 +59,12 @@ import AiDiagramModal from '@/components/AiDiagramModal';
 
 /** AI diagram generation is switched off for now. Set to true to bring back the button, menu items and dialog. */
 const AI_ENABLED = false;
+
+/** Presentation controls: how long they stay after the pointer leaves, and how close counts as "near". */
+const CONTROLS_HIDE_MS = 4000;
+const CONTROLS_HOVER_PAD = 40;
+/** Must match the `.ad-controls-hidden` rules in editor-theme.css. */
+const PRESENT_CONTROLS = '.main-menu-trigger, .layer-ui__wrapper__footer-left, [data-present-control]';
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 
 export interface SavePayload {
@@ -319,8 +325,69 @@ export default function ArchEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presenting, api]);
 
+  /* Presentation controls (menu, zoom, slide bar, tip) stay hidden while presenting.
+   * They fade in when the pointer comes near one of them, and fade out again
+   * CONTROLS_HIDE_MS after it leaves. They also show briefly when presenting starts. */
+  const [controlsShown, setControlsShown] = useState(true);
+  useEffect(() => {
+    const el = canvasAreaRef.current;
+    if (!presenting || !el) return;
+    let timer: number | null = null;
+    const cancelHide = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+    };
+    const scheduleHide = () => {
+      if (timer !== null) return;
+      timer = window.setTimeout(() => {
+        timer = null;
+        setControlsShown(false);
+      }, CONTROLS_HIDE_MS);
+    };
+    const nearControl = (x: number, y: number) =>
+      // The main menu is open: keep everything visible while it is used.
+      !!el.querySelector('.dropdown-menu') ||
+      [...el.querySelectorAll(PRESENT_CONTROLS)].some(c => {
+        const r = c.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          x >= r.left - CONTROLS_HOVER_PAD &&
+          x <= r.right + CONTROLS_HOVER_PAD &&
+          y >= r.top - CONTROLS_HOVER_PAD &&
+          y <= r.bottom + CONTROLS_HOVER_PAD
+        );
+      });
+    const onMove = (e: PointerEvent) => {
+      if (nearControl(e.clientX, e.clientY)) {
+        cancelHide();
+        setControlsShown(true);
+      } else {
+        scheduleHide();
+      }
+    };
+    // Touch screens have no hover: a tap shows the controls for a few seconds.
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') {
+        cancelHide();
+        setControlsShown(true);
+        scheduleHide();
+      }
+    };
+    scheduleHide();
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointerleave', scheduleHide);
+    return () => {
+      cancelHide();
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointerleave', scheduleHide);
+    };
+  }, [presenting]);
+
   const startPresentation = useCallback(() => {
     flushSave();
+    setControlsShown(true);
     presentingRef.current = true;
     setSlides(api ? orderSlides(api.getSceneElements()) : []);
     setSlideIdx(0);
@@ -456,7 +523,10 @@ export default function ArchEditor({
         </header>
       )}
 
-      <div ref={canvasAreaRef} className="archdraw-editor flex-1 min-h-0 relative">
+      <div
+        ref={canvasAreaRef}
+        className={`archdraw-editor flex-1 min-h-0 relative ${presenting && !controlsShown ? 'ad-controls-hidden' : ''}`}
+      >
         <Excalidraw
           excalidrawAPI={setApi}
           initialData={initialData}
@@ -552,7 +622,7 @@ export default function ArchEditor({
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
 
         {presenting && (
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 px-2 py-1.5 rounded-full bg-zinc-900/95 text-zinc-100 border border-zinc-700 shadow-2xl backdrop-blur">
+          <div data-present-control className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 px-2 py-1.5 rounded-full bg-zinc-900/95 text-zinc-100 border border-zinc-700 shadow-2xl backdrop-blur">
             <button onClick={() => step(-1)} disabled={slideIdx === 0 || !slides.length}
               className="p-2 rounded-full hover:bg-zinc-800 disabled:opacity-30" title="Previous (←)">
               <ChevronLeft className="w-4 h-4" />
@@ -577,7 +647,7 @@ export default function ArchEditor({
           </div>
         )}
         {presenting && !slides.length && (
-          <div className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-zinc-900/90 text-zinc-300 text-[11px] border border-zinc-700">
+          <div data-present-control className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-zinc-900/90 text-zinc-300 text-[11px] border border-zinc-700">
             Tip: draw frames (press F) around sections to turn them into slides.
           </div>
         )}
