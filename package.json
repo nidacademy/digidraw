@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "desktop:dev": "ARCHDRAW_URL=http://localhost:3000 electron .",
     "desktop:build": "node scripts/build-desktop.mjs",
     "desktop:app": "node scripts/build-desktop.mjs --dir"
@@ -73,5 +74,16 @@
       "title": "ArchDraw Studio"
     },
     "afterPack": "scripts/after-pack.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "A whiteboard for software architecture and course lessons, with AI diagrams and a presentation mode.",
+  "author": "Nid Academy (https://www.nidacademy.org)",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/nidacademy/archdraw-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nidacademy/archdraw-studio.git"
   }
 }

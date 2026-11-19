@@ -1,0 +1,53 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Web app (browser)
+        - Mac app
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.1.0
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Editor / canvas
+        - Generate with AI
+        - Presentation
+        - Shape library
+        - Templates
+        - Boards, backup and storage
+        - Settings
+        - Other
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, console errors, browser
+      description: Never paste API keys.
