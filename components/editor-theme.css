@@ -6,6 +6,8 @@
  * comes from Excalidraw's CSS variables; the rest targets its class names
  * (re-check after upgrading @excalidraw/excalidraw).
  *
+ * Accent colours come from the brand tokens (--color-brand-*) in app/globals.css,
+ * which Settings → Customization can override at runtime (lib/appearance.ts).
  * Palette mirrors the Nid Academy brand tokens in app/globals.css:
  * paper/cream/sand surfaces (night-* in dark mode) + copper-orange accent.
  */
@@ -22,12 +24,12 @@
   --ad-btn-hover: #eadcc8;        /* sand */
   --ad-icon: #2f3035;             /* ink, softened */
   --ad-label: #62646a;            /* ink-soft */
-  --ad-accent: #c8650e;           /* brand-600 */
-  --ad-accent-hover: #a3500c;     /* brand-700 */
-  --ad-accent-soft: #fae5cc;      /* brand-100 */
+  --ad-accent: var(--color-brand-600, #c8650e);
+  --ad-accent-hover: var(--color-brand-700, #a3500c);
+  --ad-accent-soft: var(--color-brand-100, #fae5cc);
   --ad-on-accent: #ffffff;
-  --ad-ring: #dd7a1f;             /* brand-500 */
-  --ad-accent-glow: rgba(200, 101, 14, 0.5);
+  --ad-ring: var(--color-brand-500, #dd7a1f);
+  --ad-accent-glow: color-mix(in srgb, var(--ad-accent) 50%, transparent);
   --ad-swatch-border: rgba(23, 24, 27, 0.12);
   --ad-track: #eadcc8;
   --ad-shadow: 0 10px 30px -12px rgba(94, 48, 14, 0.22), 0 2px 6px -2px rgba(23, 24, 27, 0.08);
@@ -69,12 +71,12 @@
   --ad-btn-hover: #2c2d31;        /* night-line */
   --ad-icon: #d4d4d8;
   --ad-label: #a1a1aa;
-  --ad-accent: #c8650e;           /* brand-600 */
-  --ad-accent-hover: #dd7a1f;     /* brand-500 */
-  --ad-accent-soft: #5e300e;      /* brand-900 */
+  --ad-accent: var(--color-brand-600, #c8650e);
+  --ad-accent-hover: var(--color-brand-500, #dd7a1f);
+  --ad-accent-soft: var(--color-brand-900, #5e300e);
   --ad-on-accent: #ffffff;
-  --ad-ring: #e58e35;             /* brand-400 */
-  --ad-accent-glow: rgba(221, 122, 31, 0.45);
+  --ad-ring: var(--color-brand-400, #e58e35);
+  --ad-accent-glow: color-mix(in srgb, var(--color-brand-500, #dd7a1f) 45%, transparent);
   --ad-swatch-border: rgba(255, 255, 255, 0.14);
   --ad-track: #2c2d31;
   --ad-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.2);
@@ -87,18 +89,18 @@
   --color-surface-low: var(--ad-btn);
   --color-surface-lowest: #0e0e10; /* night */
   --color-on-surface: #e4e4e7;
-  --color-primary: #e58e35;       /* brand-400 */
+  --color-primary: var(--color-brand-400, #e58e35);
   --color-primary-darker: #ecaa62;
   --color-primary-darkest: #ecaa62;
   --color-primary-hover: #ecaa62;
   --color-primary-light: var(--ad-accent-soft);
-  --color-brand-hover: #ecaa62;
-  --color-brand-active: #e58e35;
+  --color-brand-hover: var(--color-brand-300, #ecaa62);
+  --color-brand-active: var(--color-brand-400, #e58e35);
   --color-surface-primary-container: var(--ad-accent);
   --color-on-primary-container: var(--ad-on-accent);
   --input-bg-color: #0e0e10;
   --input-border-color: var(--ad-border);
-  --color-selection: #e58e35;     /* brand-400 */
+  --color-selection: var(--color-brand-400, #e58e35);
 }
 
 /* ------------------------------------------------------------------ */
@@ -342,4 +344,32 @@
 .archdraw-editor.ad-controls-hidden [data-present-control] {
   opacity: 0;
   pointer-events: none;
+}
+
+/* Presenting with a drawing tool (right-click menu, see presentTool in ArchEditor.tsx):
+   view mode is off, so hide Excalidraw's own toolbar, properties and hints. */
+.archdraw-editor.ad-present-drawing .excalidraw .App-menu_top,
+.archdraw-editor.ad-present-drawing .excalidraw .App-menu__left,
+.archdraw-editor.ad-present-drawing .excalidraw .App-bottom-bar,
+.archdraw-editor.ad-present-drawing .excalidraw .HintViewer,
+.archdraw-editor.ad-present-drawing .excalidraw .disable-zen-mode,
+.archdraw-editor.ad-present-drawing .excalidraw .layer-ui__wrapper__footer-center,
+.archdraw-editor.ad-present-drawing .excalidraw .layer-ui__wrapper__footer-right {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Presenter tools rail slides in from the right (PresentToolsMenu.tsx). */
+@keyframes ad-rail-in {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.archdraw-editor .ad-present-rail > div:first-child {
+  animation: ad-rail-in 0.18s ease-out;
+}
+.archdraw-editor .ad-present-rail > div:first-child::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .archdraw-editor .ad-present-rail > div:first-child { animation: none; }
 }

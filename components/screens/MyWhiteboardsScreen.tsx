@@ -72,7 +72,7 @@ export default function MyWhiteboardsScreen({
     setExporting('all');
     try {
       const day = new Date().toISOString().split('T')[0];
-      const n = await exportBackup(filteredProjects, `archdraw-${filtered ? 'boards' : 'backup'}-${day}.json`);
+      const n = await exportBackup(filteredProjects, `skairo-${filtered ? 'boards' : 'backup'}-${day}.json`);
       const count = `${filteredProjects.length} ${filteredProjects.length === 1 ? 'board' : 'boards'}`;
       flash(true, `Exported ${count}${n ? ` and ${n} images` : ''}.`);
     } catch (e) {
@@ -104,7 +104,7 @@ export default function MyWhiteboardsScreen({
       <PageHeader
         isDarkMode={isDarkMode}
         icon={isFavorites ? <Heart className="w-5 h-5" /> : <FolderKanban className="w-5 h-5" />}
-        path={`~/archdraw/${slugify(title)}`}
+        path={`~/skairo/${slugify(title)}`}
         status="local · saved in browser"
         eyebrow={isFavorites ? 'pinned_boards' : 'workspace'}
         title={title}
@@ -155,7 +155,7 @@ export default function MyWhiteboardsScreen({
             count={filteredProjects.length}
             isDarkMode={isDarkMode}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredProjects.map(proj => (
               <div
                 key={proj.id}

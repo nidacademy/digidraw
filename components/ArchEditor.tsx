@@ -37,11 +37,15 @@ import {
   Maximize2,
   Minimize2,
   Moon,
+  PenLine,
   Play,
   Sparkles,
   Sun,
   X,
   Zap,
+  Undo2,
+  Trash2,
+  Check,
 } from 'lucide-react';
 import type { SavedAppState, WhiteboardProject } from '@/types/whiteboard';
 import type { DiagramSpec } from '@/lib/diagramSpec';
@@ -59,11 +63,16 @@ import {
   takePendingLibraryImport,
 } from '@/lib/libraryPacks';
 import AiDiagramModal from '@/components/AiDiagramModal';
+import AiPen from '@/components/AiPen';
 import LaserOverlay from '@/components/LaserOverlay';
+import SpotlightOverlay from '@/components/SpotlightOverlay';
+import PresentToolsMenu, { EXCALIDRAW_TOOL, INK_COLORS, isDrawTool, type PresentAction, type PresentTool } from '@/components/PresentToolsMenu';
 
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
-import BrandMark from '@/components/BrandMark';
+import AppLogo from '@/components/AppLogo';
+import { useAppearance } from '@/lib/appearance';
 import { realignNidRows } from '@/lib/nidStyle';
+import { fitScene } from '@/lib/textFit';
 
 export interface SavePayload {
   elements: ExcalidrawElement[];
@@ -123,13 +132,25 @@ export default function ArchEditor({
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const [aiOpen, setAiOpen] = useState(false);
+  /** AI Pen drag-a-box mode. */
+  const [penDrawing, setPenDrawing] = useState(false);
+  const { appName } = useAppearance();
   const [title, setTitle] = useState(project.title);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
 
   // Presentation state
   const [slides, setSlides] = useState<ExcalidrawElement[]>([]);
   const [slideIdx, setSlideIdx] = useState(0);
-  const [laserOn, setLaserOn] = useState(false);
+  /* Presenter tool (right-click menu): pointer, laser, spotlight, or a drawing tool.
+   * Drawing tools turn Excalidraw's view mode off; what is drawn is temporary:
+   * the scene is snapshotted before the first stroke and restored on exit. */
+  const [presentTool, setPresentTool] = useState<PresentTool>('pointer');
+  const [ink, setInk] = useState(INK_COLORS[0]);
+  const [presentMenu, setPresentMenu] = useState(false);
+  const [hasDrawings, setHasDrawings] = useState(false);
+  const drawSnapshot = useRef<{ elements: readonly ExcalidrawElement[]; hash: number; style: Partial<AppState> } | null>(null);
+  const laserOn = presentTool === 'laser';
+  const drawing = presenting && isDrawTool(presentTool);
   const savedFrameRendering = useRef<AppState['frameRendering'] | null>(null);
 
   // Autosave bookkeeping
@@ -248,6 +269,38 @@ export default function ArchEditor({
     };
   }, [api]);
 
+  // Wrapped (fixed-width) text boxes shrink to their content, keeping the width the
+  // user chose as the wrap width; the box being edited is widened back while typing.
+  // See lib/textFit.ts. Runs after changes settle, never during a drag or resize.
+  useEffect(() => {
+    if (!api) return;
+    const seen = new Map<string, number>();
+    let raf = 0;
+    const run = () => {
+      raf = 0;
+      const st = api.getAppState();
+      if (st.viewModeEnabled || st.isResizing || st.isRotating || st.selectedElementsAreBeingDragged || st.cursorButton === 'down') return;
+      const next = fitScene(api.getSceneElementsIncludingDeleted(), st.editingTextElement?.id ?? null, seen);
+      if (next) api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.NEVER });
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(run);
+    };
+    schedule();
+    const off = api.onChange(schedule);
+    // Fonts change text widths: measure again once they load.
+    const onFonts = () => {
+      seen.clear();
+      schedule();
+    };
+    document.fonts.addEventListener('loadingdone', onFonts);
+    return () => {
+      off();
+      cancelAnimationFrame(raf);
+      document.fonts.removeEventListener('loadingdone', onFonts);
+    };
+  }, [api]);
+
   // Shape library: persisted in IndexedDB, and imports libraries sent back from
   // libraries.excalidraw.com ("Add to Excalidraw" → #addLibrary=… in the URL).
   useHandleLibrary({
@@ -309,13 +362,31 @@ export default function ArchEditor({
 
   /* ---------------------------- Presentation --------------------------- */
 
+  /** Puts the board back as it was before the presenter drew on it. */
+  const restoreDrawings = useCallback(
+    (keepSnapshot = false) => {
+      const snap = drawSnapshot.current;
+      if (!api || !snap) return;
+      api.updateScene({
+        elements: snap.elements,
+        ...(keepSnapshot ? {} : { appState: snap.style as AppState }),
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+      api.history.clear();
+      if (!keepSnapshot) drawSnapshot.current = null;
+      setHasDrawings(false);
+    },
+    [api],
+  );
+
   const goToSlide = useCallback(
     (idx: number, list = slides) => {
       if (!api) return;
       const target = list[idx];
       const all = api.getSceneElements();
       if (!target && !all.length) return;
-      api.scrollToContent(target ?? all, { fitToViewport: true, viewportZoomFactor: 0.92, animate: true, duration: 400 });
+      // Centred at the current zoom (100% when the presentation starts), not fitted.
+      api.scrollToContent(target ?? all, { fitToViewport: false, animate: true, duration: 400 });
     },
     [api, slides],
   );
@@ -330,9 +401,11 @@ export default function ArchEditor({
         appState: { frameRendering: { ...fr, name: false, outline: false } },
         captureUpdate: CaptureUpdateAction.NEVER,
       });
-      // Wait a frame so view mode has applied before fitting.
+      // Presentations start at 100% zoom. Wait a frame so view mode has applied before centring.
+      api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
       requestAnimationFrame(() => goToSlide(0, list));
     } else if (savedFrameRendering.current) {
+      restoreDrawings();
       api.updateScene({
         appState: { frameRendering: savedFrameRendering.current },
         captureUpdate: CaptureUpdateAction.NEVER,
@@ -346,10 +419,10 @@ export default function ArchEditor({
   /* Presentation controls (menu, zoom, slide bar, tip) are hidden while presenting.
    * The toggle button in the bottom-right corner shows and hides them. */
   const [controlsShown, setControlsShown] = useState(false);
-  /* While presenting, the view is locked by default: mouse drags, wheel and pinch
-   * don't pan or zoom, so drawing over the slides with an external screen
-   * annotation tool doesn't move them. Slides change with the keys and buttons. */
-  const [viewLocked, setViewLocked] = useState(true);
+  /* The lock button (off when a presentation starts) locks the view: mouse drags,
+   * wheel and pinch don't pan or zoom, so drawing over the slides with an external
+   * screen annotation tool doesn't move them. Slides change with the keys and buttons. */
+  const [viewLocked, setViewLocked] = useState(false);
 
   const startPresentation = useCallback(() => {
     flushSave();
@@ -357,15 +430,19 @@ export default function ArchEditor({
     presentingRef.current = true;
     setSlides(api ? orderSlides(api.getSceneElements()) : []);
     setSlideIdx(0);
-    setLaserOn(false);
-    setViewLocked(true);
+    setPresentTool('pointer');
+    setPresentMenu(false);
+    setHasDrawings(false);
+    setViewLocked(false);
     onStartPresentation();
   }, [api, flushSave, onStartPresentation]);
 
   const exitPresentation = useCallback(() => {
-    setLaserOn(false);
+    restoreDrawings();
+    setPresentTool('pointer');
+    setPresentMenu(false);
     onExitPresentation();
-  }, [onExitPresentation]);
+  }, [onExitPresentation, restoreDrawings]);
 
   const step = useCallback(
     (dir: 1 | -1) => {
@@ -378,11 +455,201 @@ export default function ArchEditor({
   );
 
   // Our own laser (LaserOverlay): Excalidraw's laser pans the view in view mode.
-  const toggleLaser = useCallback(() => setLaserOn(v => !v), []);
+  const toggleLaser = useCallback(() => setPresentTool(t => (t === 'laser' ? 'pointer' : 'laser')), []);
+
+  // A drawing tool: snapshot the board once, set the ink, then pick Excalidraw's tool
+  // (a frame later, once view mode is off). The tool stays selected after each shape.
+  useEffect(() => {
+    if (!api || !drawing) return;
+    const exTool = EXCALIDRAW_TOOL[presentTool]!;
+    if (!drawSnapshot.current) {
+      const s = api.getAppState();
+      const elements = api.getSceneElementsIncludingDeleted();
+      drawSnapshot.current = {
+        elements,
+        hash: hashElementsVersion(elements),
+        style: {
+          currentItemStrokeColor: s.currentItemStrokeColor,
+          currentItemBackgroundColor: s.currentItemBackgroundColor,
+          currentItemStrokeWidth: s.currentItemStrokeWidth,
+          currentItemOpacity: s.currentItemOpacity,
+          currentItemRoughness: s.currentItemRoughness,
+        },
+      };
+    }
+    const highlight = presentTool === 'highlighter';
+    const raf = requestAnimationFrame(() => {
+      api.updateScene({
+        appState: {
+          currentItemStrokeColor: highlight ? '#ffd43b' : ink,
+          currentItemBackgroundColor: 'transparent',
+          currentItemStrokeWidth: highlight ? 4 : 2,
+          currentItemOpacity: highlight ? 45 : 100,
+          currentItemRoughness: 0,
+          selectedElementIds: {},
+        },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+      api.setActiveTool({ type: exTool, locked: true });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [api, drawing, presentTool, ink]);
+
+  /** Whether the scene differs from the board before the presenter drew (new strokes, or erased content). */
+  const drawingsLeft = useCallback((all: readonly ExcalidrawElement[]) => {
+    const snap = drawSnapshot.current;
+    if (!snap) return false;
+    const before = new Map(snap.elements.map(e => [e.id, e]));
+    return all.some(e => {
+      const o = before.get(e.id);
+      return o ? o.version !== e.version && o.isDeleted !== e.isDeleted : !e.isDeleted;
+    });
+  }, []);
+
+  // Undo / Clear (drawing bar, right-click menu) are available while something is drawn.
+  useEffect(() => {
+    if (!api || !presenting) return;
+    return api.onChange(elements => {
+      if (drawSnapshot.current && hashElementsVersion(elements) !== drawSnapshot.current.hash) setHasDrawings(drawingsLeft(elements));
+    });
+  }, [api, presenting, drawingsLeft]);
+
+  /** Removes the last thing drawn; with only erasures left, puts the board back. */
+  const undoDrawing = useCallback(() => {
+    const snap = drawSnapshot.current;
+    if (!api || !snap) return;
+    const before = new Set(snap.elements.map(e => e.id));
+    const all = api.getSceneElementsIncludingDeleted();
+    const added = all.filter(e => !e.isDeleted && !before.has(e.id));
+    if (!added.length) {
+      restoreDrawings(true);
+      return;
+    }
+    const last = added.reduce((a, b) => (b.updated > a.updated ? b : a));
+    // A shape and its text label go together.
+    const container = (e: ExcalidrawElement) => ('containerId' in e ? e.containerId : null);
+    const gone = new Set([last.id, ...added.filter(e => container(e) === last.id || container(last) === e.id).map(e => e.id)]);
+    api.updateScene({
+      elements: all.map(e =>
+        gone.has(e.id)
+          ? ({ ...e, isDeleted: true, version: e.version + 1, versionNonce: Math.floor(Math.random() * 2 ** 31), updated: Date.now() } as ExcalidrawElement)
+          : e,
+      ),
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  }, [api, restoreDrawings]);
+
+  /** Zoom by `factor` around a point of the canvas (screen px), or back to 100%. */
+  const zoomAt = useCallback(
+    (factor: number, clientX?: number, clientY?: number) => {
+      if (!api) return;
+      const s = api.getAppState();
+      const z = s.zoom.value;
+      const next = Math.min(30, Math.max(0.1, z * factor));
+      const cx = clientX !== undefined ? clientX - s.offsetLeft : s.width / 2;
+      const cy = clientY !== undefined ? clientY - s.offsetTop : s.height / 2;
+      api.updateScene({
+        appState: {
+          zoom: { value: next as AppState['zoom']['value'] },
+          scrollX: s.scrollX + cx / next - cx / z,
+          scrollY: s.scrollY + cy / next - cy / z,
+        },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+    },
+    [api],
+  );
+
+  /** Scroll over the laser: pan like Excalidraw (Shift = sideways), pinch or ⌘/Ctrl + scroll zooms. */
+  const wheelPan = useCallback(
+    (e: WheelEvent) => {
+      if (!api) return;
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        zoomAt(Math.min(1.25, Math.max(0.8, Math.exp(-e.deltaY * 0.01))), e.clientX, e.clientY);
+        return;
+      }
+      const s = api.getAppState();
+      const z = s.zoom.value;
+      let dx = e.deltaX;
+      let dy = e.deltaY;
+      if (e.shiftKey && !dx) {
+        dx = dy;
+        dy = 0;
+      }
+      api.updateScene({
+        appState: { scrollX: s.scrollX - dx / z, scrollY: s.scrollY - dy / z },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+    },
+    [api, zoomAt],
+  );
+
+  const runPresentAction = (a: PresentAction) => {
+    if (!api) return;
+    const target = slides[slideIdx] ?? api.getSceneElements();
+    if (a === 'zoomIn') zoomAt(1.25);
+    else if (a === 'zoomOut') zoomAt(0.8);
+    else if (a === 'zoom100') {
+      api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
+      api.scrollToContent(target, { fitToViewport: false, animate: true, duration: 300 });
+    } else if (a === 'fit') api.scrollToContent(target, { fitToViewport: true, viewportZoomFactor: 0.92, animate: true, duration: 300 });
+    else if (a === 'undo') undoDrawing();
+    else if (a === 'clear') restoreDrawings(true);
+    else if (a === 'lock') setViewLocked(v => !v);
+    else if (a === 'exit') {
+      setPresentMenu(false);
+      exitPresentation();
+    }
+  };
+
+  // Right-click (two-finger click on a trackpad) opens or closes the presenter tools rail (right edge).
+  useEffect(() => {
+    const area = canvasAreaRef.current;
+    if (!presenting || !area) return;
+    const inMenu = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-present-menu]');
+    const onMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      if (inMenu(e.target)) return;
+      e.stopPropagation(); // Excalidraw's own context menu stays closed
+      setPresentMenu(open => !open);
+    };
+    // A secondary-button press must not start a pan, a selection or a stroke.
+    const onDown = (e: PointerEvent) => {
+      if (e.button === 2 && !inMenu(e.target)) e.stopPropagation();
+    };
+    area.addEventListener('contextmenu', onMenu, true);
+    area.addEventListener('pointerdown', onDown, true);
+    return () => {
+      area.removeEventListener('contextmenu', onMenu, true);
+      area.removeEventListener('pointerdown', onDown, true);
+    };
+  }, [presenting]);
 
   useEffect(() => {
     if (!presenting) return;
     const onKey = (e: KeyboardEvent) => {
+      // Typing a text annotation: keys belong to the text box (Esc finishes it).
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+      if (e.key === 'Escape' && presentTool !== 'pointer') {
+        e.preventDefault();
+        e.stopPropagation();
+        setPresentTool('pointer');
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && drawSnapshot.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        undoDrawing();
+        return;
+      }
+      if (!e.metaKey && !e.ctrlKey && (e.key === 'c' || e.key === 'C') && drawSnapshot.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        restoreDrawings(true);
+        return;
+      }
       const keys: Record<string, () => void> = {
         ArrowRight: () => step(1),
         PageDown: () => step(1),
@@ -410,7 +677,7 @@ export default function ArchEditor({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [presenting, step, toggleLaser, exitPresentation, viewLocked]);
+  }, [presenting, step, toggleLaser, exitPresentation, viewLocked, presentTool, undoDrawing, restoreDrawings]);
 
   // Locked view: stop pointer, wheel, touch and pinch events before Excalidraw sees them
   // (capture phase on our wrapper). Our own controls and the laser pointer still work.
@@ -418,18 +685,22 @@ export default function ArchEditor({
     const area = canvasAreaRef.current;
     if (!presenting || !viewLocked || !area) return;
     const isControl = (t: EventTarget | null) =>
-      t instanceof Element && !!t.closest('[data-present-control], [data-present-toggle], [data-laser-overlay]');
+      t instanceof Element &&
+      !!t.closest('[data-present-control], [data-present-toggle], [data-present-menu], [data-laser-overlay], [data-present-overlay]');
     const block = (e: Event) => {
       if (isControl(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
     };
-    const types = ['wheel', 'pointerdown', 'touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'dblclick', 'contextmenu'];
+    // With a drawing tool on, presses draw; only wheel and pinch (pan/zoom) stay blocked.
+    const types = drawing
+      ? ['wheel', 'gesturestart', 'gesturechange']
+      : ['wheel', 'pointerdown', 'touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'dblclick'];
     types.forEach(t => area.addEventListener(t, block, { capture: true, passive: false }));
     return () => types.forEach(t => area.removeEventListener(t, block, { capture: true }));
-  }, [presenting, viewLocked]);
+  }, [presenting, viewLocked, drawing]);
 
-  // Keep the current slide fitted when the window changes size during a presentation.
+  // Keep the current slide centred when the window changes size during a presentation.
   useEffect(() => {
     if (!presenting) return;
     let raf = 0;
@@ -439,7 +710,7 @@ export default function ArchEditor({
         const target = slides[slideIdx];
         const all = api?.getSceneElements() ?? [];
         if (api && (target || all.length)) {
-          api.scrollToContent(target ?? all, { fitToViewport: true, viewportZoomFactor: 0.92, animate: false });
+          api.scrollToContent(target ?? all, { fitToViewport: false, animate: false });
         }
       });
     };
@@ -479,7 +750,15 @@ export default function ArchEditor({
         <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
           className="h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 shadow-sm">
           <Sparkles className="w-4 h-4" />
-          <span className="hidden sm:inline">AI Diagram</span>
+          <span className="hidden sm:inline whitespace-nowrap">AI Diagram</span>
+        </button>
+        <button onClick={() => setPenDrawing(v => !v)} aria-pressed={penDrawing}
+          title="AI Pen: drag a box where AI should write (or select something and click ✨ AI Pen)"
+          className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${
+            penDrawing ? 'bg-brand-600 border-brand-500 text-white' : pill
+          }`}>
+          <PenLine className="w-4 h-4" />
+          <span className="hidden sm:inline whitespace-nowrap">AI Pen</span>
         </button>
         <button onClick={startPresentation} title="Present (frames become slides)"
           className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${pill}`}>
@@ -505,7 +784,7 @@ export default function ArchEditor({
           </button>
           <div className={`w-px h-5 ${isDarkMode ? 'bg-night-line' : 'bg-sand-line'}`} />
           <div className="flex items-center gap-2 min-w-0">
-            <BrandMark size={26} className="shrink-0" />
+            <AppLogo size={26} className="shrink-0" />
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
@@ -535,7 +814,7 @@ export default function ArchEditor({
 
       <div
         ref={canvasAreaRef}
-        className={`archdraw-editor flex-1 min-h-0 relative ${presenting && !controlsShown ? 'ad-controls-hidden' : ''}`}
+        className={`archdraw-editor flex-1 min-h-0 relative ${presenting && !controlsShown ? 'ad-controls-hidden' : ''} ${drawing ? 'ad-present-drawing' : ''}`}
       >
         <Excalidraw
           excalidrawAPI={setApi}
@@ -544,7 +823,7 @@ export default function ArchEditor({
           libraryReturnUrl={typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined}
           theme={isDarkMode ? 'dark' : 'light'}
           name={project.title}
-          viewModeEnabled={presenting}
+          viewModeEnabled={presenting && !drawing}
           zenModeEnabled={presenting}
           aiEnabled={false}
           renderTopRightUI={renderTopRightUI}
@@ -556,6 +835,9 @@ export default function ArchEditor({
             </MainMenu.Item>
             <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
               Generate with AI
+            </MainMenu.Item>
+            <MainMenu.Item icon={<PenLine />} onSelect={() => setPenDrawing(true)}>
+              AI Pen
             </MainMenu.Item>
             <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
               Present
@@ -584,10 +866,10 @@ export default function ArchEditor({
             <WelcomeScreen.Hints.HelpHint />
             <WelcomeScreen.Center>
               <WelcomeScreen.Center.Logo>
-                <span className="font-extrabold tracking-tight text-3xl">ArchDraw Studio</span>
+                <span className="font-extrabold tracking-tight text-3xl">{appName}</span>
               </WelcomeScreen.Center.Logo>
               <WelcomeScreen.Center.Heading>
-                Sketch your system, or describe it and let AI draw it.
+                Sketch, think, design and create. Or describe it and let AI draw it.
                 <br />
                 Shape library has servers, databases, queues and more.
               </WelcomeScreen.Center.Heading>
@@ -625,9 +907,67 @@ export default function ArchEditor({
           </DefaultSidebar>
         </Excalidraw>
 
+        <AiPen
+          api={api}
+          isDarkMode={isDarkMode}
+          disabled={presenting}
+          drawing={penDrawing && !presenting}
+          onDrawingChange={setPenDrawing}
+          boardTitle={title}
+        />
+
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
 
-        {presenting && laserOn && <LaserOverlay />}
+        {presenting && laserOn && <LaserOverlay onWheel={wheelPan} />}
+        {presenting && presentTool === 'spotlight' && <SpotlightOverlay />}
+        {presenting && (drawing || hasDrawings) && (
+          <div
+            data-present-toggle
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-[61] flex items-center gap-0.5 p-1 rounded-full bg-night-2/90 text-zinc-100 border border-night-line shadow-2xl backdrop-blur opacity-75 hover:opacity-100 transition-opacity"
+          >
+            {drawing && (
+              <>
+                <span className="w-3.5 h-3.5 rounded-full ml-2 mr-1 border border-night-line" style={{ background: presentTool === 'highlighter' ? '#ffd43b' : ink }} />
+                <span className="pr-2 text-[11px] font-semibold capitalize">{presentTool === 'highlighter' ? 'Highlight' : presentTool}</span>
+                <div className="w-px h-4 bg-night-line mx-0.5" />
+              </>
+            )}
+            <button onClick={undoDrawing} disabled={!hasDrawings} title="Undo last drawing (⌘Z)"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold hover:bg-night-3 disabled:opacity-30 disabled:hover:bg-transparent">
+              <Undo2 className="w-3.5 h-3.5" /> Undo
+            </button>
+            <button onClick={() => restoreDrawings(true)} disabled={!hasDrawings} title="Clear all drawings (C)"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold hover:bg-red-600 disabled:opacity-30 disabled:hover:bg-transparent">
+              <Trash2 className="w-3.5 h-3.5" /> Clear
+            </button>
+            {drawing && (
+              <button onClick={() => setPresentTool('pointer')} title="Stop drawing (Esc)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-brand-600 hover:bg-brand-700 text-white">
+                <Check className="w-3.5 h-3.5" /> Done
+              </button>
+            )}
+          </div>
+        )}
+        {presenting && presentMenu && (
+          <PresentToolsMenu
+            tool={presentTool}
+            isDarkMode={isDarkMode}
+            ink={ink}
+            viewLocked={viewLocked}
+            hasDrawings={hasDrawings}
+            onTool={t => {
+              setPresentTool(t);
+              setPresentMenu(false);
+            }}
+            onInk={c => {
+              setInk(c);
+              if (!isDrawTool(presentTool) || presentTool === 'highlighter' || presentTool === 'eraser') setPresentTool('pen');
+              setPresentMenu(false);
+            }}
+            onAction={runPresentAction}
+            onClose={() => setPresentMenu(false)}
+          />
+        )}
         {presenting && (
           <div data-present-control className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 px-2 py-1.5 rounded-full bg-night-2/95 text-zinc-100 border border-night-line shadow-2xl backdrop-blur">
             <button onClick={() => step(-1)} disabled={slideIdx === 0 || !slides.length}
@@ -674,6 +1014,22 @@ export default function ArchEditor({
             }`}
           >
             {controlsShown ? <EyeOff className="w-[18px] h-[18px]" /> : <SlidersHorizontal className="w-[18px] h-[18px]" />}
+          </button>
+        )}
+        {presenting && (
+          <button
+            data-present-toggle
+            onClick={toggleLaser}
+            title={laserOn ? 'Laser pointer on (L to turn off)' : 'Laser pointer (L)'}
+            aria-label="Laser pointer"
+            aria-pressed={laserOn}
+            className={`absolute bottom-5 right-[76px] z-[61] w-11 h-11 rounded-full flex items-center justify-center border shadow-2xl backdrop-blur transition-all ${
+              laserOn
+                ? 'bg-red-600 border-red-500 text-white hover:bg-red-700'
+                : 'bg-night-2/80 border-night-line text-zinc-300 opacity-60 hover:opacity-100 hover:text-white'
+            }`}
+          >
+            <Zap className="w-[18px] h-[18px]" />
           </button>
         )}
         {presenting && !slides.length && (

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/images/banner.webp" alt="ArchDraw Studio: a whiteboard for software architecture and course lessons" width="100%">
+  <img src=".github/images/banner.webp" alt="Skairo: ideas deserve a canvas" width="100%">
 </p>
 
 <p align="center">
@@ -31,7 +31,9 @@
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
-**ArchDraw Studio** is a whiteboard for software architecture diagrams and Nid Academy course lessons. It is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac app**, and everything is stored on your own machine.
+**Skairo** · *Ideas deserve a canvas.*
+
+An intelligent visual workspace to sketch, think, design and create: architecture diagrams, course lessons, mind maps and presentations. It is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac app**, and everything is stored on your own machine.
 
 ---
 
@@ -49,20 +51,22 @@
 </table>
 
 > [!NOTE]
-> The Mac app is not signed with an Apple Developer certificate. The first time, right-click **ArchDraw Studio** in Applications → **Open** → **Open**. After that it opens normally.
+> The Mac app is not signed with an Apple Developer certificate. The first time, right-click **Skairo** in Applications → **Open** → **Open**. After that it opens normally.
 
 ## Features
 
 | | Feature | |
 |---|---|---|
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
-| ✏️ | **Excalidraw editor** | The full hand-drawn editor, with a movable toolbar and an ArchDraw skin in light and dark. |
+| ✏️ | **Excalidraw editor** | The full hand-drawn editor, with a movable toolbar and an Skairo skin in light and dark. |
 | 🧩 | **Templates** | 10 starting points: microservices, OAuth 2.0, serverless, database schema, API workflows, wireframes, mind maps and the Nid lesson layouts. |
 | 📚 | **Shape library** | Architecture shapes, Nid Academy lesson pieces and community packs from libraries.excalidraw.com, each in its own section. |
 | ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. |
+| 🖊️ | **AI Pen** | Select a frame, text or shape (or drag a box) and tell the pen what to write: paragraphs, bullet lists, steps, definitions or cards, in the board's own style. It can also rewrite selected text. |
 | 🔌 | **Bring your own AI** | Gemini, OpenRouter, Anthropic (Claude), OpenAI or Pollinations for the text, and Pexels, Pollinations or kie.ai for pictures. |
 | 🌍 | **Five languages** | English, Arabic (right to left, mirrored layouts), French, Spanish, or the language of your description. |
-| 🎞️ | **Presentation mode** | Frames become slides. Arrow keys, a laser pointer, a locked view for screen-annotation tools, and hidden controls. |
+| 🎞️ | **Presentation mode** | Frames become slides. Arrow keys, a laser pointer, a right-click presenter tools menu (laser, spotlight, pen, highlighter, shapes, arrows, text, zoom), an optional view lock and hidden controls. |
+| 🎨 | **Customization** | Your own logo, app name, tagline, accent colour and interface font, set in Settings. |
 | 💾 | **Local first** | Boards in localStorage, images and libraries in IndexedDB. Export a single board as `.excalidraw` or everything as a backup. |
 | 🖥️ | **Mac app** | The same app in its own window, with the AI server bundled inside. |
 
@@ -154,7 +158,7 @@ Every model field is editable, and **Test** checks a key and lists the models it
 The Mac app is the same Next.js app running as a local server inside Electron, so AI generation works exactly as on the web.
 
 ```bash
-npm run desktop:build      # → dist-desktop/ArchDraw-Studio-<version>-arm64.dmg
+npm run desktop:build      # → dist-desktop/Skairo-<version>-arm64.dmg
 ```
 
 - Data lives in the app's own storage, separate from your browser. Move boards with **Settings → Export backup** in the browser and **Restore backup** in the app.
@@ -177,6 +181,7 @@ flowchart LR
     Diagram["/api/ai/diagram"]
     Image["/api/ai/image"]
     Test["/api/ai/test"]
+    Write["/api/ai/write<br/>(AI Pen)"]
   end
   Providers["AI providers<br/>Gemini · OpenRouter · Anthropic<br/>OpenAI · Pollinations · Pexels · kie.ai"]
 
@@ -187,7 +192,8 @@ flowchart LR
   Composer --> Editor
   Composer -- "picture boxes" --> Image
   UI -- "check key" --> Test
-  Diagram & Image & Test --> Providers
+  Editor -- "pen prompt + context" --> Write
+  Diagram & Image & Test & Write --> Providers
 ```
 
 - **Client-only SPA.** `app/page.tsx` loads `WhiteboardApp` without SSR; a screen state replaces routing.
@@ -214,8 +220,11 @@ docs/                Architecture, AI providers, Mac app
 |---|---|---|
 | Home | <kbd>⌘</kbd> <kbd>K</kbd> | Focus the search |
 | Generate with AI | <kbd>⌘</kbd> <kbd>Enter</kbd> | Generate |
+| AI Pen | <kbd>Enter</kbd> / <kbd>Shift</kbd> <kbd>Enter</kbd> | Write / new line |
+| AI Pen | <kbd>Esc</kbd> | Close the prompt or leave the drag-a-box mode |
 | Present | <kbd>→</kbd> <kbd>Space</kbd> / <kbd>←</kbd> | Next / previous slide |
 | Present | <kbd>L</kbd> | Laser pointer |
+| Present | Right-click / two-finger click | Presenter tools rail |
 | Present | <kbd>Esc</kbd> | Leave presentation |
 | Editor | Excalidraw shortcuts | <kbd>?</kbd> in the editor lists them |
 

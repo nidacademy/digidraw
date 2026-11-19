@@ -1,5 +1,5 @@
 /**
- * ArchDraw Studio as a Mac app (Electron).
+ * Skairo as a Mac app (Electron).
  *
  * The app is the Next.js production build (standalone output) running as a
  * local server inside the app, so the AI routes work like on the web. The
@@ -23,7 +23,13 @@ const APP_ORIGIN = new URL(APP_URL).origin;
 /** Excalidraw's library catalog, opened inside the app so "Add to Excalidraw" comes back here. */
 const CATALOG_HOST = 'libraries.excalidraw.com';
 
-app.setName('ArchDraw Studio');
+app.setName('Skairo');
+// Boards, images and keys live in the app's data folder. Copies installed before the
+// rename (ArchDraw Studio) keep using their old folder, so nothing is lost.
+{
+  const legacy = path.join(app.getPath('appData'), 'ArchDraw Studio');
+  if (fs.existsSync(legacy)) app.setPath('userData', legacy);
+}
 
 let mainWindow = null;
 let server = null;
@@ -44,13 +50,13 @@ function startServer() {
     cwd: dir,
     env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), HOSTNAME: HOST },
     stdio: 'pipe',
-    serviceName: 'ArchDraw server',
+    serviceName: 'Skairo server',
   });
   server.stdout?.on('data', d => process.stdout.write(`[server] ${d}`));
   server.stderr?.on('data', d => process.stderr.write(`[server] ${d}`));
   server.on('exit', code => {
     server = null;
-    if (code && !app.isQuitting) dialog.showErrorBox('ArchDraw Studio', `The app server stopped (code ${code}). Please restart the app.`);
+    if (code && !app.isQuitting) dialog.showErrorBox('Skairo', `The app server stopped (code ${code}). Please restart the app.`);
   });
 }
 
@@ -138,7 +144,7 @@ function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    title: 'ArchDraw Studio',
+    title: 'Skairo',
     backgroundColor: '#0e0e10',
     show: false,
     webPreferences: {
@@ -222,14 +228,14 @@ if (!app.requestSingleInstanceLock()) {
     try {
       if (!DEV_URL) {
         if (await portInUse()) {
-          throw new Error(`Port ${PORT} is already used by another program. Close it and open ArchDraw Studio again.`);
+          throw new Error(`Port ${PORT} is already used by another program. Close it and open Skairo again.`);
         }
         startServer();
       }
       await waitForServer(APP_URL);
       createWindow();
     } catch (error) {
-      dialog.showErrorBox('ArchDraw Studio could not start', error instanceof Error ? error.message : String(error));
+      dialog.showErrorBox('Skairo could not start', error instanceof Error ? error.message : String(error));
       app.quit();
     }
   });

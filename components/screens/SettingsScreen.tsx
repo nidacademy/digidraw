@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { Download, HardDrive, Moon, Palette, Settings, Sun, Upload } from 'lucide-react';
 import { Notice, PageHeader, Panel, ScreenShell, techStyles } from '@/components/screens/techUi';
+import CustomizationSection from '@/components/screens/CustomizationSection';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import { normalizeProjects } from '@/lib/legacyMigration';
 import { saveFiles } from '@/lib/storage';
@@ -50,7 +51,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
       const rawProjects = Array.isArray(parsed) ? parsed : parsed?.projects;
       const restored = Array.isArray(rawProjects) ? normalizeProjects(rawProjects) : [];
       if (!restored.length) {
-        flash(false, 'This file is not an ArchDraw backup.');
+        flash(false, 'This file is not a Skairo backup.');
         return;
       }
       if (!window.confirm(`Replace your ${projects.length} boards with the ${restored.length} boards in this backup?`)) return;
@@ -69,15 +70,15 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
   const t = techStyles(isDarkMode);
 
   return (
-    <ScreenShell isDarkMode={isDarkMode}>
+    <ScreenShell isDarkMode={isDarkMode} narrow>
       <PageHeader
         isDarkMode={isDarkMode}
         icon={<Settings className="w-5 h-5" />}
-        path="~/archdraw/settings"
+        path="~/skairo/settings"
         status="local · this browser"
         eyebrow="config"
         title="Settings"
-        subtitle="Appearance, AI services and backups."
+        subtitle="Appearance, customization, AI services and backups."
         stats={[
           { label: 'theme', value: isDarkMode ? 'dark' : 'light' },
           { label: 'boards', value: String(projects.length).padStart(2, '0') },
@@ -99,11 +100,13 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
         </div>
       </Panel>
 
+      <CustomizationSection isDarkMode={isDarkMode} index="02" />
+
       <AiIntegrationSection isDarkMode={isDarkMode} />
 
       <Panel
         isDarkMode={isDarkMode}
-        index="03"
+        index="04"
         title="Backup"
         icon={<HardDrive className="w-3.5 h-3.5" />}
         description="Your boards are saved in this browser only. Export a backup to keep them safe or move them to another computer; it includes the images on your boards."

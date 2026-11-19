@@ -29,6 +29,10 @@ All text calls ask for JSON in the prompt, allow 16k output tokens, and retry on
 
 With a picture service selected, the prompt asks the model for 1–3 `visual` nodes, each with an English `image` description. The editor asks `/api/ai/image` for each one (at most 6) and places the picture inside its box. If some pictures fail, the board is still inserted and the dialog shows what failed.
 
+## AI Pen
+
+The AI Pen (`/api/ai/write`) uses the same text service and key as Generate with AI. Its answers are short (up to 4k tokens, 30 s per attempt for Gemini, 60 s for others), with the same retries.
+
 ## Testing a key
 
 **Test** next to a key calls `/api/ai/test`, which makes a cheap request to the service (a model list or balance) and, where possible, lists the models the key can use. It always answers with `{ ok, message }`.

@@ -1,11 +1,11 @@
 # Mac app
 
-The Mac app is ArchDraw Studio in its own window. Inside, Electron runs the Next.js production server (standalone output), so the AI routes work exactly as on the web.
+The Mac app is Skairo in its own window. Inside, Electron runs the Next.js production server (standalone output), so the AI routes work exactly as on the web.
 
 ## Install
 
 1. Download the `.dmg` from the [latest release](https://github.com/nidacademy/archdraw-studio/releases/latest).
-2. Open it and drag **ArchDraw Studio** to **Applications**.
+2. Open it and drag **Skairo** to **Applications**.
 3. The app is not signed: the first time, right-click it → **Open** → **Open**.
 
 Requires a Mac with Apple Silicon (M1 or later).
@@ -51,4 +51,4 @@ They have separate storage. In the browser: **Settings → Export backup**. In t
 ## Troubleshooting
 
 - **"Port 38917 is already used by another program"**: another program (or a stuck copy) holds the port. Quit it, or check with `lsof -i :38917`.
-- **"The app server stopped"**: restart the app. To see the server log, run it from Terminal: `"/Applications/ArchDraw Studio.app/Contents/MacOS/ArchDraw Studio"`.
+- **"The app server stopped"**: restart the app. To see the server log, run it from Terminal: `"/Applications/Skairo.app/Contents/MacOS/Skairo"`.

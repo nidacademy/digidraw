@@ -36,8 +36,8 @@
   },
   "main": "electron/main.cjs",
   "build": {
-    "appId": "academy.nid.archdraw",
-    "productName": "ArchDraw Studio",
+    "appId": "app.skairo.desktop",
+    "productName": "Skairo",
     "directories": {
       "output": "dist-desktop",
       "buildResources": "build-resources"
@@ -71,7 +71,7 @@
       "identity": null
     },
     "dmg": {
-      "title": "ArchDraw Studio"
+      "title": "Skairo"
     },
     "afterPack": "scripts/after-pack.cjs"
   },

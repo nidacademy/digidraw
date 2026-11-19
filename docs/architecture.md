@@ -1,6 +1,6 @@
 # Architecture
 
-ArchDraw Studio is a client-only Next.js app around the Excalidraw editor, plus three server routes for AI. This page is the overview; [CLAUDE.md](../CLAUDE.md) has the detailed notes per module.
+Skairo is a client-only Next.js app around the Excalidraw editor, plus three server routes for AI. This page is the overview; [CLAUDE.md](../CLAUDE.md) has the detailed notes per module.
 
 ## Overview
 
@@ -61,7 +61,7 @@ flowchart LR
 ## Presentation
 
 - Frames become slides, ordered top-to-bottom then left-to-right (or by the leading number in frame names).
-- `viewModeEnabled` and `zenModeEnabled` are turned on; ArchDraw's own controls replace Excalidraw's.
+- `viewModeEnabled` and `zenModeEnabled` are turned on; Skairo's own controls replace Excalidraw's.
 - Keys (arrows, Space, `L`, Esc) are handled in the capture phase so Excalidraw doesn't receive them.
 - The view lock drops wheel, pointer, touch and zoom events so a screen-annotation tool can draw over slides.
 

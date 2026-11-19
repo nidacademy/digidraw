@@ -167,7 +167,7 @@ const OPENAI_STYLE: Record<OpenAiStyle['id'], OpenAiStyle> = {
     url: 'https://openrouter.ai/api/v1/chat/completions',
     tokenField: 'max_tokens',
     // App attribution on openrouter.ai (optional).
-    headers: { 'X-Title': 'ArchDraw Studio' },
+    headers: { 'X-Title': 'Skairo' },
   },
   pollinations: { id: 'pollinations', name: 'Pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', tokenField: 'max_tokens' },
 };
@@ -432,6 +432,38 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
       const body = await res.json();
       if (body?.code !== 200) throw new ProviderError(`kie.ai: ${body?.msg || 'key rejected.'}`, Number(body?.code) || 401);
       return { ok: true, message: typeof body.data === 'number' ? `Key works: ${body.data} credits left.` : 'Key works.' };
+    }
+  }
+}
+
+/* --------------------------- JSON with retries --------------------------- */
+
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+
+/**
+ * Ask for a JSON answer, retrying overloaded models, cut-offs and invalid JSON
+ * (alternating models when the provider lists two).
+ */
+export async function askJson(
+  provider: TextProvider,
+  req: TextCall & { tries?: number },
+): Promise<unknown> {
+  const m = provider.models;
+  const plan = [m[0], m[1] ?? m[0], m[0]].slice(0, req.tries ?? 3);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const text = await provider.call(plan[attempt], req);
+      try {
+        return parseModelJson(text || '{}');
+      } catch {
+        console.error('Failed to parse AI response:', text?.slice(0, 300));
+        throw new TruncatedError('The AI returned invalid JSON.');
+      }
+    } catch (error) {
+      const s = (error as { status?: unknown })?.status;
+      const code = typeof s === 'number' ? s : undefined;
+      if (attempt >= plan.length - 1 || !code || !RETRYABLE_STATUS.has(code)) throw error;
+      await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
     }
   }
 }

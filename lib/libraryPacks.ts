@@ -32,8 +32,8 @@ const LEGACY_INSTALLED_KEY = 'archdraw_installed_libraries_v1';
 
 const builtInPack = (): LibraryPack => ({
   id: ARCHDRAW_PACK_ID,
-  name: 'ArchDraw shapes',
-  author: 'ArchDraw',
+  name: 'Skairo shapes',
+  author: 'Skairo',
   itemIds: NODE_KINDS.map(kind => `archdraw-${kind}`),
   addedAt: 0,
 });
@@ -42,8 +42,8 @@ const NID_PACK_SEEDED_KEY = 'packSeeded:nid-v1';
 
 const nidPack = (): LibraryPack => ({
   id: NID_PACK_ID,
-  name: 'Nid Academy',
-  author: 'Nid Academy',
+  name: 'Course pieces',
+  author: 'Skairo',
   itemIds: NID_ITEM_IDS,
   addedAt: 1,
 });

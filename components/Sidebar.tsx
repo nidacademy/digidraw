@@ -11,7 +11,8 @@ import {
   ChevronRight, 
   Plus,
 } from 'lucide-react';
-import BrandMark from '@/components/BrandMark';
+import AppLogo from '@/components/AppLogo';
+import { useAppearance } from '@/lib/appearance';
 
 export type ScreenType = 'home' | 'boards' | 'favorites' | 'templates' | 'settings' | 'editor' | 'presentation';
 
@@ -41,6 +42,7 @@ export default function Sidebar({
   ];
 
   const line = isDarkMode ? 'border-night-line' : 'border-sand-line';
+  const appearance = useAppearance();
 
   return (
     <aside className={`h-screen flex flex-col border-r transition-all duration-300 select-none z-40 relative ${
@@ -49,11 +51,13 @@ export default function Sidebar({
       {/* Brand */}
       <div className={`h-16 px-4 flex items-center justify-between border-b ${line} max-md:justify-center max-md:px-0 ${collapsed ? 'flex-col justify-center h-auto py-3 gap-2' : ''}`}>
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <BrandMark size={34} className="shrink-0" />
+          <AppLogo size={34} className="shrink-0" />
           {!collapsed && (
             <div className="leading-none min-w-0 max-md:hidden">
-              <div className="font-black text-[15px] tracking-tight truncate">ArchDraw</div>
-              <div className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-brand-500 mt-1 truncate">by Nid Academy</div>
+              <div className="font-black text-[15px] tracking-tight truncate">{appearance.appName}</div>
+              {appearance.tagline && (
+                <div className="text-[11px] font-semibold text-brand-500 mt-1 truncate" title={appearance.tagline}>{appearance.tagline}</div>
+              )}
             </div>
           )}
         </div>
@@ -72,7 +76,7 @@ export default function Sidebar({
       <div className="p-3">
         <button
           onClick={onCreateNewBoard}
-          className={`w-full flex items-center justify-center gap-2 h-10 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[13px] font-bold shadow-[0_8px_24px_-10px_rgba(221,122,31,0.8)] transition-colors ${
+          className={`w-full flex items-center justify-center gap-2 h-10 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[13px] font-bold shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--color-brand-500)_80%,transparent)] transition-colors ${
             collapsed ? 'px-0' : 'px-4 max-md:px-0'
           }`}
           title="New whiteboard"

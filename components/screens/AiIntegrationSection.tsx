@@ -73,7 +73,7 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
   return (
     <Panel
       isDarkMode={isDarkMode}
-      index="02"
+      index="03"
       title="AI integration"
       icon={<Sparkles className="w-3.5 h-3.5" />}
       description="Choose the services Generate with AI uses. Keys are saved in this browser only, are not part of backups, and are sent to the service only when you generate or test."

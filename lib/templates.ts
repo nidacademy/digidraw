@@ -20,8 +20,8 @@ export type BoardTemplate = TemplateInfo &
 
 export const TEMPLATES: BoardTemplate[] = [
   {
-    title: 'Nid Lesson (vertical)',
-    category: 'Nid Academy',
+    title: 'Lesson (vertical)',
+    category: 'Course',
     description:
       'A tall course page in the n8n-lesson style: unit title, numbered agenda, definition, labelled screenshot, terms and a recap formula.',
     thumbnailColor: 'bg-brand-500/10 text-brand-600',
@@ -29,8 +29,8 @@ export const TEMPLATES: BoardTemplate[] = [
     build: buildNidLesson,
   },
   {
-    title: 'Nid Course Strip (slides)',
-    category: 'Nid Academy',
+    title: 'Course Strip (slides)',
+    category: 'Course',
     description:
       'Six numbered slides side by side, right to left, in the blog-course style: intro, idea tree, criteria, tools, chip map and steps.',
     thumbnailColor: 'bg-brand-500/10 text-brand-600',

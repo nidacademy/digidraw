@@ -1,6 +1,6 @@
 # Contributing
 
-ArchDraw Studio is a private Nid Academy project. This guide is for people with access to the repository.
+Skairo is a private Nid Academy project. This guide is for people with access to the repository.
 
 ## Setup
 
@@ -50,13 +50,13 @@ AI providers, technical screen design and Mac app
 ## Releases
 
 1. Update the version in `package.json` and move **Unreleased** in `CHANGELOG.md` under the new version.
-2. `npm run desktop:build` → `dist-desktop/ArchDraw Studio-<version>-arm64.dmg`.
+2. `npm run desktop:build` → `dist-desktop/Skairo-<version>-arm64.dmg`.
 3. Tag and publish:
 
 ```bash
 git tag v<version> && git push origin v<version>
-gh release create v<version> "dist-desktop/ArchDraw Studio-<version>-arm64.dmg#ArchDraw-Studio-<version>-arm64.dmg" \
-  --title "ArchDraw Studio <version>" --notes-file <notes.md>
+gh release create v<version> "dist-desktop/Skairo-<version>-arm64.dmg#Skairo-<version>-arm64.dmg" \
+  --title "Skairo <version>" --notes-file <notes.md>
 ```
 
 ## Secrets

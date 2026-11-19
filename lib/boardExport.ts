@@ -43,7 +43,7 @@ function download(data: unknown, name: string, type: string) {
 }
 
 /** All the given boards in one backup file. Returns how many images were included. */
-export async function exportBackup(projects: WhiteboardProject[], name = `archdraw-backup-${today()}.json`): Promise<number> {
+export async function exportBackup(projects: WhiteboardProject[], name = `skairo-backup-${today()}.json`): Promise<number> {
   const files = await loadFiles(imageIds(projects));
   const backup: BackupFile = { version: 2, exportedAt: new Date().toISOString(), projects, files };
   download(backup, name, 'application/json');

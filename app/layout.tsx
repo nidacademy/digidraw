@@ -8,17 +8,17 @@ const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', displa
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'ArchDraw Studio - Professional Virtual Whiteboard',
-  description: 'Excalidraw-inspired professional virtual whiteboard for system architecture, software diagrams, and team presentations with a community shape library.',
+  title: 'Skairo · Ideas deserve a canvas.',
+  description: 'An intelligent visual workspace to sketch, think, design and create.',
   openGraph: {
-    title: 'ArchDraw Studio - Professional Virtual Whiteboard',
-    description: 'Excalidraw-inspired professional virtual whiteboard for system architecture, software diagrams, and team presentations with a community shape library.',
+    title: 'Skairo · Ideas deserve a canvas.',
+    description: 'An intelligent visual workspace to sketch, think, design and create.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ArchDraw Studio - Professional Virtual Whiteboard',
-    description: 'Excalidraw-inspired professional virtual whiteboard for system architecture, software diagrams, and team presentations with a community shape library.',
+    title: 'Skairo · Ideas deserve a canvas.',
+    description: 'An intelligent visual workspace to sketch, think, design and create.',
   },
 };
 

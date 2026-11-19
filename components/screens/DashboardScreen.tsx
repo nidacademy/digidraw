@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import BoardThumbnail from '@/components/BoardThumbnail';
-import BrandMark from '@/components/BrandMark';
+import AppLogo from '@/components/AppLogo';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
 import type { ScreenType } from '@/components/Sidebar';
@@ -193,6 +193,8 @@ function SystemDiagram({ isDarkMode }: { isDarkMode: boolean }) {
 
 /* -------------------------------- screen -------------------------------- */
 
+const GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
+
 export default function DashboardScreen({
   projects,
   onOpenBoard,
@@ -223,7 +225,7 @@ export default function DashboardScreen({
   const filtered = projects.filter(
     p => p.title.toLowerCase().includes(q) || (p.category ?? '').toLowerCase().includes(q),
   );
-  const recent = [...filtered].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
+  const recent = [...filtered].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, q ? 12 : 7);
   const favorites = projects.filter(p => p.isFavorite);
   const quickStarts = QUICK_STARTS.map(qs => ({ ...qs, template: TEMPLATES.find(t => t.title === qs.title) })).filter(
     (qs): qs is typeof qs & { template: BoardTemplate } => !!qs.template,
@@ -260,7 +262,7 @@ export default function DashboardScreen({
             isDarkMode ? 'bg-night-2/85 border-night-line' : 'bg-paper/90 border-sand-line'
           } backdrop-blur-[2px]`}
         >
-          <WindowBar path="~/archdraw/workspace" status="local · saved in browser" isDarkMode={isDarkMode} />
+          <WindowBar path="~/skairo/workspace" status="local · saved in browser" isDarkMode={isDarkMode} />
 
           {/* orange glow behind the diagram */}
           <div
@@ -270,26 +272,26 @@ export default function DashboardScreen({
             }`}
           />
 
-          <div className="relative grid md:grid-cols-[1fr_minmax(0,22rem)] gap-8 items-center px-6 py-8 sm:px-10 sm:py-10">
+          <div className="relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] gap-6 lg:gap-10 items-center px-6 py-6 sm:px-8 sm:py-7">
             <div className="min-w-0">
               <div className="flex items-center gap-3">
-                <BrandMark size={44} className="w-11 h-11 shrink-0" />
+                <AppLogo size={44} className="w-11 h-11 shrink-0" />
                 <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.16em] text-brand-500">
-                  {'// architecture_whiteboard'}
+                  {'// ideas_deserve_a_canvas'}
                 </p>
               </div>
-              <h1 className="mt-5 text-4xl sm:text-5xl font-black tracking-[-0.03em] leading-[0.95]">
+              <h1 className="mt-4 text-4xl sm:text-5xl font-black tracking-[-0.03em] leading-[0.95]">
                 {greeting()}.
                 <span className="ad-cursor ml-1 inline-block w-[0.45em] h-[0.8em] align-[-0.05em] bg-brand-500" aria-hidden />
               </h1>
               <p className={`mt-4 text-base sm:text-lg leading-relaxed max-w-xl ${muted}`}>
-                Sketch systems, map data flows and present them to your team.
+                An intelligent visual workspace to sketch, think, design and create.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <button
                   onClick={onCreateNewBoard}
-                  className="h-10 px-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold shadow-[0_8px_24px_-10px_rgba(221,122,31,0.8)] transition-colors"
+                  className="h-10 px-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--color-brand-500)_80%,transparent)] transition-colors"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
                   New whiteboard
@@ -327,7 +329,7 @@ export default function DashboardScreen({
               </div>
             </div>
 
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <SystemDiagram isDarkMode={isDarkMode} />
             </div>
           </div>
@@ -349,7 +351,27 @@ export default function DashboardScreen({
         {favorites.length > 0 && !q && (
           <section>
             <SectionTitle index="01" eyebrow="pinned" title="Favorites" count={favorites.length} isDarkMode={isDarkMode} />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{favorites.map(card)}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              {favorites.map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => onOpenBoard(p.id)}
+                  className={`${techStyles(isDarkMode).card} flex items-center gap-3 p-2 pr-3 text-left`}
+                >
+                  <div className="w-24 shrink-0">
+                    <BoardThumbnail project={p} isDarkMode={isDarkMode} className="!h-16 !rounded-lg" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-extrabold text-sm leading-snug truncate group-hover:text-brand-500 transition-colors">{p.title}</p>
+                    <p className={`mt-1 font-mono text-[11px] flex items-center gap-1 ${muted}`}>
+                      <Clock className="w-3 h-3" />
+                      {timeAgo(p.updatedAt)}
+                    </p>
+                  </div>
+                  <Heart className="w-4 h-4 shrink-0 text-brand-500 fill-current" />
+                </button>
+              ))}
+            </div>
           </section>
         )}
 
@@ -372,7 +394,25 @@ export default function DashboardScreen({
             }
           />
           {recent.length ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{recent.map(card)}</div>
+            <div className={GRID}>
+              {recent.map(card)}
+              {!q && (
+                <button
+                  onClick={onCreateNewBoard}
+                  className={`group min-h-[200px] rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-2 transition-colors ${
+                    isDarkMode
+                      ? 'border-night-line text-zinc-400 hover:border-brand-500/60 hover:text-brand-400 hover:bg-night-2/60'
+                      : 'border-sand text-ink-soft hover:border-brand-300 hover:text-brand-700 hover:bg-paper/70'
+                  }`}
+                >
+                  <span className={`w-10 h-10 rounded-lg border flex items-center justify-center ${isDarkMode ? 'border-night-line' : 'border-sand-line'} group-hover:border-brand-500/60`}>
+                    <Plus className="w-5 h-5" />
+                  </span>
+                  <span className="text-sm font-bold">New whiteboard</span>
+                  <span className="font-mono text-[11px] opacity-80">blank canvas</span>
+                </button>
+              )}
+            </div>
           ) : (
             <div
               className={`rounded-xl border border-dashed py-12 text-center ${

@@ -6,12 +6,17 @@ import React, { useEffect, useRef } from 'react';
 const TRAIL_MS = 700;
 
 /**
- * Laser pointer for presentations: a transparent canvas over the slide that
- * draws a fading red trail while the pointer is pressed. It never touches the
+ * Laser pointer for presentations: a transparent canvas over the slide. A red
+ * dot replaces the mouse cursor, and pressing draws a fading red trail. It never touches the
  * Excalidraw scene (Excalidraw's own laser pans the view in view mode).
  */
-export default function LaserOverlay() {
+export default function LaserOverlay({ onWheel }: { onWheel?: (e: WheelEvent) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Scrolling over the laser still moves the slide (the parent pans the view).
+  const wheelRef = useRef(onWheel);
+  useEffect(() => {
+    wheelRef.current = onWheel;
+  }, [onWheel]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -20,6 +25,8 @@ export default function LaserOverlay() {
 
     const points: { x: number; y: number; t: number }[] = [];
     let drawing = false;
+    /** Where the pointer is (the red dot), null when it is outside the slide. */
+    let cursor: { x: number; y: number } | null = null;
     let raf = 0;
 
     const resize = () => {
@@ -52,33 +59,61 @@ export default function LaserOverlay() {
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
       }
+      if (cursor) {
+        ctx.shadowColor = 'rgba(239, 68, 68, 0.9)';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = 'rgba(255, 70, 70, 0.95)';
+        ctx.beginPath();
+        ctx.arc(cursor.x, cursor.y, drawing ? 7 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255, 235, 235, 0.95)';
+        ctx.beginPath();
+        ctx.arc(cursor.x, cursor.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
       raf = points.length || drawing ? requestAnimationFrame(render) : 0;
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(render);
     };
 
-    const add = (e: PointerEvent) => {
+    const at = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
-      points.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const add = (e: PointerEvent) => {
+      cursor = at(e);
+      points.push({ ...cursor, t: performance.now() });
       kick();
     };
     const down = (e: PointerEvent) => {
+      if (e.button !== 0) return; // right-click opens the presenter tools menu
       drawing = true;
       canvas.setPointerCapture(e.pointerId);
       add(e);
     };
     const move = (e: PointerEvent) => {
-      if (drawing) add(e);
+      if (drawing) return add(e);
+      cursor = at(e);
+      kick();
     };
     const up = () => {
       drawing = false;
+    };
+    const leave = () => {
+      cursor = null;
+      kick();
     };
 
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', up);
     canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('pointerleave', leave);
+    const wheel = (e: WheelEvent) => wheelRef.current?.(e);
+    canvas.addEventListener('wheel', wheel, { passive: false });
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -86,6 +121,8 @@ export default function LaserOverlay() {
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up);
       canvas.removeEventListener('pointercancel', up);
+      canvas.removeEventListener('pointerleave', leave);
+      canvas.removeEventListener('wheel', wheel);
     };
   }, []);
 
@@ -94,7 +131,7 @@ export default function LaserOverlay() {
       ref={canvasRef}
       data-laser-overlay
       className="absolute inset-0 z-[55] w-full h-full touch-none"
-      style={{ cursor: 'crosshair' }}
+      style={{ cursor: 'none' }}
     />
   );
 }

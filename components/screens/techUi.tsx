@@ -19,11 +19,11 @@ export function techStyles(isDarkMode: boolean) {
     panel: `rounded-2xl border ${isDarkMode ? 'bg-night-2/85 border-night-line' : 'bg-paper/90 border-sand-line'}`,
     /** Inner box inside a panel. */
     inset: `rounded-xl border ${isDarkMode ? 'border-night-line bg-night/40' : 'border-sand-line bg-white/60'}`,
-    field: `h-10 px-3 rounded-lg border text-sm focus:outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(221,122,31,0.15)] ${
+    field: `h-10 px-3 rounded-lg border text-sm focus:outline-none focus:border-brand-500 focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-500)_15%,transparent)] ${
       isDarkMode ? 'bg-night-3 border-night-line text-zinc-100' : 'bg-white border-sand-line text-ink'
     }`,
     primaryBtn:
-      'h-10 px-5 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-60 text-white text-sm font-bold shadow-[0_8px_24px_-10px_rgba(221,122,31,0.8)] transition-colors',
+      'h-10 px-5 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-60 text-white text-sm font-bold shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--color-brand-500)_80%,transparent)] transition-colors',
     secondaryBtn: `h-10 px-4 inline-flex items-center justify-center gap-2 rounded-lg border text-sm font-bold transition-colors disabled:opacity-50 ${line} ${
       isDarkMode ? 'hover:bg-night-3' : 'hover:bg-white'
     }`,
@@ -35,7 +35,7 @@ export function techStyles(isDarkMode: boolean) {
     /** Clickable board/template card. */
     card: `group relative rounded-xl border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
       isDarkMode
-        ? 'bg-night-2/90 border-night-line hover:border-brand-500/40 hover:shadow-[0_0_0_1px_rgba(221,122,31,0.15),0_18px_40px_-18px_rgba(221,122,31,0.35)]'
+        ? 'bg-night-2/90 border-night-line hover:border-brand-500/40 hover:shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-brand-500)_15%,transparent),0_18px_40px_-18px_color-mix(in_srgb,var(--color-brand-500)_35%,transparent)]'
         : 'bg-white/90 border-sand-line hover:border-brand-300 hover:shadow-[0_18px_40px_-20px_rgba(94,48,14,0.35)]'
     }`,
   };
@@ -44,14 +44,14 @@ export function techStyles(isDarkMode: boolean) {
 /** "My Whiteboards" → "my-whiteboards", for paths and command-style labels. */
 export const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Scrolling screen on the blueprint grid. */
-export function ScreenShell({ isDarkMode, children }: { isDarkMode: boolean; children: React.ReactNode }) {
+/** Scrolling screen on the blueprint grid. `narrow` for form pages (Settings); board screens use the full width. */
+export function ScreenShell({ isDarkMode, narrow = false, children }: { isDarkMode: boolean; narrow?: boolean; children: React.ReactNode }) {
   const gridVars = (isDarkMode
     ? { '--grid-line': 'rgba(255,255,255,0.045)', '--grid-line-soft': 'rgba(255,255,255,0.018)' }
     : { '--grid-line': 'rgba(94,48,14,0.08)', '--grid-line-soft': 'rgba(94,48,14,0.035)' }) as React.CSSProperties;
   return (
     <div style={gridVars} className={`ad-blueprint flex-1 h-screen overflow-y-auto ${isDarkMode ? 'bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-8">{children}</div>
+      <div className={`${narrow ? 'max-w-5xl' : 'max-w-[1500px]'} mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-7`}>{children}</div>
     </div>
   );
 }
@@ -275,7 +275,7 @@ export function SearchBar({
   const t = techStyles(isDarkMode);
   return (
     <label
-      className={`flex items-center gap-3 h-12 px-4 rounded-xl border w-full transition-colors focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(221,122,31,0.15)] ${
+      className={`flex items-center gap-3 h-12 px-4 rounded-xl border w-full transition-colors focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-brand-500)_15%,transparent)] ${
         isDarkMode ? 'bg-night-2/90 border-night-line' : 'bg-white/90 border-sand-line'
       }`}
     >

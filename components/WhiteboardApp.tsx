@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   getStoredProjects,
   saveStoredProjects,
@@ -21,6 +21,7 @@ import TemplatesScreen from '@/components/screens/TemplatesScreen';
 import SettingsScreen from '@/components/screens/SettingsScreen';
 import ArchEditor, { SavePayload } from '@/components/ArchEditor';
 import { AlertTriangle } from 'lucide-react';
+import { applyAppearance, useAppearance } from '@/lib/appearance';
 
 const DARK_MODE_KEY = 'archdraw_dark_mode_v1';
 const FOCUS_MODE_KEY = 'archdraw_focus_mode_v1';
@@ -42,6 +43,9 @@ function writeBool(key: string, value: boolean) {
 }
 
 export default function WhiteboardApp() {
+  // Settings → Customization: accent colour, font and tab title.
+  const appearance = useAppearance();
+  useEffect(() => applyAppearance(appearance), [appearance]);
   const [projects, setProjects] = useState<WhiteboardProject[]>(getStoredProjects);
   const [currentBoardId, setCurrentBoardId] = useState<string>(getStoredCurrentBoardId);
   const [currentScreen, setCurrentScreen] = useState<ScreenType>(() => {
@@ -120,10 +124,10 @@ export default function WhiteboardApp() {
     const now = Date.now();
     addAndOpen({
       id: newProjectId(),
-      title: 'Untitled Architecture',
+      title: 'Untitled board',
       createdAt: now,
       updatedAt: now,
-      category: 'Software Architecture',
+      category: 'Whiteboard',
       elements: [],
     });
   };
