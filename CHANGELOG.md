@@ -32,5 +32,5 @@ First release.
 - **Backups**: single board as `.excalidraw`, all boards with images as an Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/archdraw-studio/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/nidacademy/archdraw-studio/releases/tag/v0.1.0
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nidacademy/skairo/releases/tag/v0.1.0

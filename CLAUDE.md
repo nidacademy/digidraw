@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Skairo ("Ideas deserve a canvas.") is an intelligent visual workspace: a whiteboard for diagrams, lessons and presentations, with AI generation and a presentation mode. It was called ArchDraw Studio before, so code identifiers, storage keys (`archdraw_*`), CSS classes (`archdraw-editor`) and the repo name keep `archdraw`; don't rename them, or saved boards and settings are lost. The product name, logo (`components/DefaultMark.tsx`, `app/icon.svg`, `build-resources/icon.png`) and tagline are Skairo. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18). Skairo supplies the app around it: dashboard, boards, templates, the architecture shape library, AI generation and presenting. Stack: Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict.
+Skairo ("Ideas deserve a canvas.") is an intelligent visual workspace: a whiteboard for diagrams, lessons and presentations, with AI generation and a presentation mode. It was called ArchDraw Studio before, so code identifiers, storage keys (`archdraw_*`), CSS classes (`archdraw-editor`) and the local folder keep `archdraw` (the GitHub repo is now `nidacademy/skairo`); don't rename them, or saved boards and settings are lost. The product name, logo (`components/DefaultMark.tsx`, `app/icon.svg`, `build-resources/icon.png`) and tagline are Skairo. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18). Skairo supplies the app around it: dashboard, boards, templates, the architecture shape library, AI generation and presenting. Stack: Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict.
 
 ## Commands
 

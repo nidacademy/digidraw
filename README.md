@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nidacademy/archdraw-studio/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/archdraw-studio?style=flat-square&color=dd7a1f&label=release"></a>
+  <a href="https://github.com/nidacademy/skairo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/skairo?style=flat-square&color=dd7a1f&label=release"></a>
   <img alt="Platform: macOS and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20web-17181b?style=flat-square">
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Excalidraw 0.18" src="https://img.shields.io/badge/Excalidraw-0.18-6965db?style=flat-square">
-  <a href="https://github.com/nidacademy/archdraw-studio/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/nidacademy/archdraw-studio/ci.yml?style=flat-square&label=CI"></a>
+  <a href="https://github.com/nidacademy/skairo/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/nidacademy/skairo/ci.yml?style=flat-square&label=CI"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 <table>
   <tr>
     <td><b>Mac app</b> (Apple Silicon, M1 or later)</td>
-    <td><a href="https://github.com/nidacademy/archdraw-studio/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.dmg</code></td>
+    <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.dmg</code></td>
   </tr>
   <tr>
     <td><b>Web app</b></td>
@@ -59,8 +59,8 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 |---|---|---|
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Excalidraw editor** | The full hand-drawn editor, with a movable toolbar and an Skairo skin in light and dark. |
-| 🧩 | **Templates** | 10 starting points: microservices, OAuth 2.0, serverless, database schema, API workflows, wireframes, mind maps and the Nid lesson layouts. |
-| 📚 | **Shape library** | Architecture shapes, Nid Academy lesson pieces and community packs from libraries.excalidraw.com, each in its own section. |
+| 🧩 | **Templates** | 10 starting points: microservices, OAuth 2.0, serverless, database schema, API workflows, wireframes, mind maps and course lesson layouts. |
+| 📚 | **Shape library** | Architecture shapes, course lesson pieces and community packs from libraries.excalidraw.com, each in its own section. |
 | ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. |
 | 🖊️ | **AI Pen** | Select a frame, text or shape (or drag a box) and tell the pen what to write: paragraphs, bullet lists, steps, definitions or cards, in the board's own style. It can also rewrite selected text. |
 | 🔌 | **Bring your own AI** | Gemini, OpenRouter, Anthropic (Claude), OpenAI or Pollinations for the text, and Pexels, Pollinations or kie.ai for pictures. |
@@ -79,15 +79,21 @@ An intelligent visual workspace to sketch, think, design and create: architectur
   </tr>
   <tr>
     <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, language, length and description.</sub></td>
-    <td><img src=".github/images/present.webp" alt="Presentation mode showing an Arabic lesson slide"><br><sub><b>Present</b>: frames as slides, here a right-to-left lesson.</sub></td>
+    <td><img src=".github/images/ai-pen.webp" alt="AI Pen prompt bar next to a selected shape"><br><sub><b>AI Pen</b>: select something and the AI writes there, in the board's style.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/templates.webp" alt="Template gallery"><br><sub><b>Templates</b>: architecture patterns and Nid lesson layouts.</sub></td>
+    <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/images/templates.webp" alt="Template gallery"><br><sub><b>Templates</b>: architecture patterns and course layouts.</sub></td>
     <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
   </tr>
   <tr>
+    <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: your logo, name, accent colour and font.</sub></td>
     <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: rename, export, duplicate and delete.</sub></td>
-    <td><img src=".github/images/home-light.webp" alt="Home screen in light mode"><br><sub><b>Light mode</b>: every screen has both themes.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src=".github/images/home-light.webp" alt="Home screen in light mode" width="50%"><br><sub><b>Light mode</b>: every screen has both themes.</sub></td>
   </tr>
 </table>
 
@@ -102,8 +108,8 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 ### Install and run
 
 ```bash
-git clone https://github.com/nidacademy/archdraw-studio.git
-cd archdraw-studio
+git clone https://github.com/nidacademy/skairo.git
+cd skairo
 npm install
 npm run dev            # http://localhost:3000
 ```

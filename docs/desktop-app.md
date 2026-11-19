@@ -4,7 +4,7 @@ The Mac app is Skairo in its own window. Inside, Electron runs the Next.js produ
 
 ## Install
 
-1. Download the `.dmg` from the [latest release](https://github.com/nidacademy/archdraw-studio/releases/latest).
+1. Download the `.dmg` from the [latest release](https://github.com/nidacademy/skairo/releases/latest).
 2. Open it and drag **Skairo** to **Applications**.
 3. The app is not signed: the first time, right-click it → **Open** → **Open**.
 
