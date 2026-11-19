@@ -5,7 +5,7 @@ ArchDraw Studio is a private Nid Academy project. This guide is for people with 
 ## Setup
 
 ```bash
-nvm use            # Node.js 20 or later (.nvmrc)
+nvm use            # Node.js 22 LTS (.nvmrc); 20 or later works
 npm install
 npm run dev        # http://localhost:3000
 ```

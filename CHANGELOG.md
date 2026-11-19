@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Professional repository setup: README with screenshots, documentation in `docs/`, contributing and security guides, issue and pull request templates, CI (lint, type check, build).
-- `npm run typecheck` script, `.nvmrc` and `engines` (Node.js 20 or later).
+- `npm run typecheck` script, `.nvmrc` (Node.js 22 LTS) and `engines` (Node.js 20 or later).
 
 ## [0.1.0] - 2026-11-19
 

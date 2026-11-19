@@ -91,7 +91,7 @@
 
 ### Requirements
 
-- **Node.js 20 or later** (see `.nvmrc`) and npm
+- **Node.js 20 or later** (22 LTS recommended, see `.nvmrc`) and npm
 - macOS, Windows or Linux for the web app; macOS on Apple Silicon for the Mac app build
 - An API key for at least one AI provider, only if you want AI generation
 
