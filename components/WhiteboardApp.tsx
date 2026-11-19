@@ -1,0 +1,247 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  getStoredProjects,
+  saveStoredProjects,
+  getStoredCurrentBoardId,
+  saveStoredCurrentBoardId,
+  getStoredCurrentScreen,
+  saveStoredCurrentScreen,
+  newProjectId,
+  projectFromTemplate,
+} from '@/lib/storage';
+import type { BoardTemplate } from '@/lib/templates';
+import { hasPendingLibraryImport } from '@/lib/libraryPacks';
+import type { WhiteboardProject } from '@/types/whiteboard';
+import Sidebar, { ScreenType } from '@/components/Sidebar';
+import DashboardScreen from '@/components/screens/DashboardScreen';
+import MyWhiteboardsScreen from '@/components/screens/MyWhiteboardsScreen';
+import TemplatesScreen from '@/components/screens/TemplatesScreen';
+import SettingsScreen from '@/components/screens/SettingsScreen';
+import ArchEditor, { SavePayload } from '@/components/ArchEditor';
+import { AlertTriangle } from 'lucide-react';
+import { applyAppearance, useAppearance } from '@/lib/appearance';
+
+const DARK_MODE_KEY = 'skairo_dark_mode_v1';
+const FOCUS_MODE_KEY = 'skairo_focus_mode_v1';
+
+function readBool(key: string, fallback: boolean): boolean {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v === 'true';
+  } catch {
+    return fallback;
+  }
+}
+function writeBool(key: string, value: boolean) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    /* ignore */
+  }
+}
+
+export default function WhiteboardApp() {
+  // Settings → Customization: accent colour, font and tab title.
+  const appearance = useAppearance();
+  useEffect(() => applyAppearance(appearance), [appearance]);
+  const [projects, setProjects] = useState<WhiteboardProject[]>(getStoredProjects);
+  const [currentBoardId, setCurrentBoardId] = useState<string>(getStoredCurrentBoardId);
+  const [currentScreen, setCurrentScreen] = useState<ScreenType>(() => {
+    // Returning from libraries.excalidraw.com with a library to import: open the editor.
+    if (hasPendingLibraryImport()) return 'editor';
+    const s = getStoredCurrentScreen() as ScreenType;
+    return s === 'presentation' ? 'editor' : s;
+  });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, true));
+  const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_MODE_KEY, false));
+  const [storageFull, setStorageFull] = useState(false);
+
+  const currentProject = projects.find(p => p.id === currentBoardId) ?? projects[0];
+
+  const persist = useCallback((next: WhiteboardProject[]) => {
+    setStorageFull(!saveStoredProjects(next));
+  }, []);
+
+  const updateProjects = useCallback(
+    (fn: (prev: WhiteboardProject[]) => WhiteboardProject[]) => {
+      setProjects(prev => {
+        const next = fn(prev);
+        persist(next);
+        return next;
+      });
+    },
+    [persist],
+  );
+
+  const handleNavigate = (screen: ScreenType) => {
+    setCurrentScreen(screen);
+    saveStoredCurrentScreen(screen === 'presentation' ? 'editor' : screen);
+  };
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(v => {
+      writeBool(DARK_MODE_KEY, !v);
+      return !v;
+    });
+  };
+
+  const toggleFocusMode = () => {
+    setFocusMode(v => {
+      writeBool(FOCUS_MODE_KEY, !v);
+      return !v;
+    });
+  };
+
+  const handleSaveBoard = useCallback(
+    (id: string, { elements, appState, contentChanged }: SavePayload) => {
+      updateProjects(prev =>
+        prev.map(p =>
+          p.id === id ? { ...p, elements, appState, updatedAt: contentChanged ? Date.now() : p.updatedAt } : p,
+        ),
+      );
+    },
+    [updateProjects],
+  );
+
+  const renameBoard = (id: string, title: string) =>
+    updateProjects(prev => prev.map(p => (p.id === id ? { ...p, title, updatedAt: Date.now() } : p)));
+
+  const handleOpenBoard = (id: string) => {
+    setCurrentBoardId(id);
+    saveStoredCurrentBoardId(id);
+    handleNavigate('editor');
+  };
+
+  const addAndOpen = (proj: WhiteboardProject) => {
+    updateProjects(prev => [proj, ...prev]);
+    handleOpenBoard(proj.id);
+  };
+
+  const handleCreateNewBoard = () => {
+    const now = Date.now();
+    addAndOpen({
+      id: newProjectId(),
+      title: 'Untitled board',
+      createdAt: now,
+      updatedAt: now,
+      category: 'Whiteboard',
+      elements: [],
+    });
+  };
+
+  const handleUseTemplate = (template: BoardTemplate) => addAndOpen(projectFromTemplate(template));
+
+  const handleToggleFavorite = (id: string) =>
+    updateProjects(prev => prev.map(p => (p.id === id ? { ...p, isFavorite: !p.isFavorite } : p)));
+
+  const handleDeleteBoard = (id: string) => {
+    const target = projects.find(p => p.id === id);
+    if (!target || !window.confirm(`Delete "${target.title}"? This cannot be undone.`)) return;
+    const remaining = projects.filter(p => p.id !== id);
+    updateProjects(() => remaining);
+    if (currentBoardId === id) {
+      const next = remaining[0]?.id ?? '';
+      setCurrentBoardId(next);
+      saveStoredCurrentBoardId(next);
+    }
+  };
+
+  const handleDuplicateBoard = (id: string) => {
+    const target = projects.find(p => p.id === id);
+    if (!target) return;
+    const now = Date.now();
+    updateProjects(prev => [
+      { ...target, id: newProjectId(), title: `${target.title} (Copy)`, createdAt: now, updatedAt: now, isFavorite: false },
+      ...prev,
+    ]);
+  };
+
+  // With no board to open (e.g. the last one was deleted), show the dashboard instead of an empty editor.
+  const screen: ScreenType =
+    (currentScreen === 'editor' || currentScreen === 'presentation') && !currentProject ? 'home' : currentScreen;
+  const inEditor = screen === 'editor' || screen === 'presentation';
+  const showSidebar = !inEditor;
+
+  const boardListProps = {
+    onOpenBoard: handleOpenBoard,
+    onCreateNewBoard: handleCreateNewBoard,
+    onToggleFavorite: handleToggleFavorite,
+    onDeleteBoard: handleDeleteBoard,
+    onDuplicateBoard: handleDuplicateBoard,
+    isDarkMode,
+  };
+
+  return (
+    <div className={`w-screen h-screen overflow-hidden flex ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
+      {showSidebar && (
+        <Sidebar
+          currentScreen={screen}
+          onNavigate={handleNavigate}
+          isDarkMode={isDarkMode}
+          onCreateNewBoard={handleCreateNewBoard}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        />
+      )}
+
+      <main className="flex-1 h-screen overflow-hidden relative flex flex-col">
+        {storageFull && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-xl">
+            <AlertTriangle className="w-4 h-4" />
+            Browser storage is full. Recent changes were not saved. Export a backup in Settings and delete old boards.
+          </div>
+        )}
+
+        {screen === 'home' && (
+          <DashboardScreen projects={projects} onNavigate={handleNavigate} onUseTemplate={handleUseTemplate} {...boardListProps} />
+        )}
+
+        {screen === 'boards' && (
+          <MyWhiteboardsScreen projects={projects} onRenameBoard={renameBoard} {...boardListProps} />
+        )}
+
+        {screen === 'favorites' && (
+          <MyWhiteboardsScreen
+            projects={projects.filter(p => p.isFavorite)}
+            onRenameBoard={renameBoard}
+            title="Favorites"
+            subtitle="Boards you marked with a heart"
+            emptyText="No favorites yet. Hover a board and click the heart to pin it here."
+            {...boardListProps}
+          />
+        )}
+
+        {screen === 'templates' && <TemplatesScreen onUseTemplate={handleUseTemplate} isDarkMode={isDarkMode} />}
+
+        {screen === 'settings' && (
+          <SettingsScreen
+            isDarkMode={isDarkMode}
+            onToggleDarkMode={toggleDarkMode}
+            projects={projects}
+            onRestoreProjects={restored => updateProjects(() => restored)}
+          />
+        )}
+
+        {inEditor && currentProject && (
+          <ArchEditor
+            key={currentProject.id}
+            project={currentProject}
+            isDarkMode={isDarkMode}
+            presenting={screen === 'presentation'}
+            focusMode={focusMode}
+            onToggleFocus={toggleFocusMode}
+            onToggleDarkMode={toggleDarkMode}
+            onSave={handleSaveBoard}
+            onTitleChange={title => renameBoard(currentProject.id, title)}
+            onBack={() => handleNavigate('home')}
+            onStartPresentation={() => handleNavigate('presentation')}
+            onExitPresentation={() => handleNavigate('editor')}
+          />
+        )}
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,375 @@
+/*
+ * Skairo skin for the Excalidraw editor UI.
+ *
+ * Imported by ArchEditor.tsx *after* Excalidraw's own stylesheet, and scoped to
+ * `.skairo-editor`, so these rules win without !important. Most of the look
+ * comes from Excalidraw's CSS variables; the rest targets its class names
+ * (re-check after upgrading @excalidraw/excalidraw).
+ *
+ * Accent colours come from the brand tokens (--color-brand-*) in app/globals.css,
+ * which Settings → Customization can override at runtime (lib/appearance.ts).
+ * Palette mirrors the Nid Academy brand tokens in app/globals.css:
+ * paper/cream/sand surfaces (night-* in dark mode) + copper-orange accent.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Tokens                                                              */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .excalidraw {
+  --ad-surface: #fbf8f3;          /* paper */
+  --ad-border: #e4d9c9;           /* sand-line */
+  --ad-divider: #efe8dd;
+  --ad-btn: #f4f0ea;              /* cream */
+  --ad-btn-hover: #eadcc8;        /* sand */
+  --ad-icon: #2f3035;             /* ink, softened */
+  --ad-label: #62646a;            /* ink-soft */
+  --ad-accent: var(--color-brand-600, #c8650e);
+  --ad-accent-hover: var(--color-brand-700, #a3500c);
+  --ad-accent-soft: var(--color-brand-100, #fae5cc);
+  --ad-on-accent: #ffffff;
+  --ad-ring: var(--color-brand-500, #dd7a1f);
+  --ad-accent-glow: color-mix(in srgb, var(--ad-accent) 50%, transparent);
+  --ad-swatch-border: rgba(23, 24, 27, 0.12);
+  --ad-track: #eadcc8;
+  --ad-shadow: 0 10px 30px -12px rgba(94, 48, 14, 0.22), 0 2px 6px -2px rgba(23, 24, 27, 0.08);
+
+  /* Excalidraw variables mapped onto the tokens */
+  --ui-font: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --island-bg-color: var(--ad-surface);
+  --popup-bg-color: var(--ad-surface);
+  --sidebar-bg-color: var(--ad-surface);
+  --sidebar-border-color: var(--ad-border);
+  --default-border-color: var(--ad-border);
+  --shadow-island: var(--ad-shadow);
+  --border-radius-md: 0.5rem;
+  --border-radius-lg: 0.625rem;
+  --color-primary: var(--ad-accent);
+  --color-primary-darker: var(--ad-accent-hover);
+  --color-primary-darkest: var(--ad-accent-hover);
+  --color-primary-hover: var(--ad-accent-hover);
+  --color-primary-light: var(--ad-accent-soft);
+  --color-brand-hover: var(--ad-accent-hover);
+  --color-brand-active: var(--ad-accent);
+  --color-surface-high: var(--ad-btn-hover);
+  --color-surface-mid: var(--ad-btn);
+  --color-surface-low: var(--ad-btn);
+  --color-surface-primary-container: var(--ad-accent);
+  --color-on-primary-container: var(--ad-on-accent);
+  --button-hover-bg: var(--ad-btn-hover);
+  --color-slider-thumb: var(--ad-accent);
+  --color-slider-track: var(--ad-track);
+  --input-border-color: var(--ad-border);
+  --color-selection: var(--ad-accent); /* canvas selection box, read via getComputedStyle */
+}
+
+.skairo-editor .excalidraw.theme--dark {
+  --ad-surface: #17181b;          /* night-2 */
+  --ad-border: #2c2d31;           /* night-line */
+  --ad-divider: #2c2d31;
+  --ad-btn: #212226;              /* night-3 */
+  --ad-btn-hover: #2c2d31;        /* night-line */
+  --ad-icon: #d4d4d8;
+  --ad-label: #a1a1aa;
+  --ad-accent: var(--color-brand-600, #c8650e);
+  --ad-accent-hover: var(--color-brand-500, #dd7a1f);
+  --ad-accent-soft: var(--color-brand-900, #5e300e);
+  --ad-on-accent: #ffffff;
+  --ad-ring: var(--color-brand-400, #e58e35);
+  --ad-accent-glow: color-mix(in srgb, var(--color-brand-500, #dd7a1f) 45%, transparent);
+  --ad-swatch-border: rgba(255, 255, 255, 0.14);
+  --ad-track: #2c2d31;
+  --ad-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.2);
+
+  --island-bg-color: var(--ad-surface);
+  --popup-bg-color: var(--ad-surface);
+  --sidebar-bg-color: var(--ad-surface);
+  --color-surface-high: var(--ad-btn-hover);
+  --color-surface-mid: var(--ad-btn);
+  --color-surface-low: var(--ad-btn);
+  --color-surface-lowest: #0e0e10; /* night */
+  --color-on-surface: #e4e4e7;
+  --color-primary: var(--color-brand-400, #e58e35);
+  --color-primary-darker: #ecaa62;
+  --color-primary-darkest: #ecaa62;
+  --color-primary-hover: #ecaa62;
+  --color-primary-light: var(--ad-accent-soft);
+  --color-brand-hover: var(--color-brand-300, #ecaa62);
+  --color-brand-active: var(--color-brand-400, #e58e35);
+  --color-surface-primary-container: var(--ad-accent);
+  --color-on-primary-container: var(--ad-on-accent);
+  --input-bg-color: #0e0e10;
+  --input-border-color: var(--ad-border);
+  --color-selection: var(--color-brand-400, #e58e35);
+}
+
+/* ------------------------------------------------------------------ */
+/* Floating surfaces (toolbar, properties panel, zoom bar, menus)      */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .excalidraw .App-menu .Island,
+.skairo-editor .excalidraw .dropdown-menu-container {
+  border: 1px solid var(--ad-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Properties panel                                                    */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .excalidraw .App-menu__left {
+  width: 14rem;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+
+.skairo-editor .excalidraw .App-menu__left .panelColumn {
+  row-gap: 0;
+}
+
+/* Each section separated by a hairline, like the dashboard cards */
+.skairo-editor .excalidraw .App-menu__left .panelColumn > * + * {
+  border-top: 1px solid var(--ad-divider);
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+}
+
+/* Section labels: small uppercase, same as "QUICK SUGGESTIONS" in the AI dialog */
+.skairo-editor .excalidraw .panelColumn h3,
+.skairo-editor .excalidraw .panelColumn legend,
+.skairo-editor .excalidraw .panelColumn .control-label {
+  font-family: var(--ui-font);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ad-label);
+  margin-bottom: 0.5rem;
+}
+
+/* Fieldset legends normally sit *on* the top border (the divider would cut
+   through the label). Floating the legend turns it into ordinary content. */
+.skairo-editor .excalidraw .panelColumn legend {
+  float: left;
+  width: 100%;
+}
+
+.skairo-editor .excalidraw .panelColumn fieldset > :not(legend) {
+  clear: both;
+}
+
+/* Toggle buttons (stroke width, style, sloppiness, edges, layers, ...) */
+.skairo-editor .excalidraw .panelColumn .buttonList {
+  gap: 0.375rem;
+}
+
+.skairo-editor .excalidraw .panelColumn .buttonList label,
+.skairo-editor .excalidraw .panelColumn .buttonList button,
+.skairo-editor .excalidraw .panelColumn .buttonList .zIndexButton {
+  --button-width: 2.25rem;
+  --button-height: 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  background-color: var(--ad-btn);
+  color: var(--ad-icon);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.skairo-editor .excalidraw .panelColumn .buttonList label svg,
+.skairo-editor .excalidraw .panelColumn .buttonList button svg,
+.skairo-editor .excalidraw .panelColumn .buttonList .zIndexButton svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ad-icon);
+}
+
+.skairo-editor .excalidraw .panelColumn .buttonList label:hover,
+.skairo-editor .excalidraw .panelColumn .buttonList button:hover,
+.skairo-editor .excalidraw .panelColumn .buttonList .zIndexButton:hover {
+  background-color: var(--ad-btn-hover);
+}
+
+.skairo-editor .excalidraw .panelColumn .buttonList label.active,
+.skairo-editor .excalidraw .panelColumn .buttonList button.active,
+.skairo-editor .excalidraw .panelColumn .buttonList label.active:hover,
+.skairo-editor .excalidraw .panelColumn .buttonList button.active:hover {
+  background-color: var(--ad-accent);
+  border-color: var(--ad-accent);
+  box-shadow: 0 4px 12px -4px var(--ad-accent-glow);
+}
+
+.skairo-editor .excalidraw .panelColumn .buttonList label.active svg,
+.skairo-editor .excalidraw .panelColumn .buttonList button.active svg {
+  color: var(--ad-on-accent);
+}
+
+/* Colour swatches: round presets, rounded-square "current colour" */
+.skairo-editor .excalidraw .color-picker__top-picks {
+  gap: 0.375rem;
+  justify-content: flex-start;
+}
+
+.skairo-editor .excalidraw .color-picker__button {
+  --radius: 9999px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--ad-swatch-border);
+  border-radius: 9999px;
+  transition: transform 0.12s;
+}
+
+.skairo-editor .excalidraw .color-picker__button:hover {
+  transform: scale(1.1);
+}
+
+.skairo-editor .excalidraw .color-picker__button .color-picker__button-outline {
+  border-radius: 9999px;
+}
+
+.skairo-editor .excalidraw .color-picker__button.active .color-picker__button-outline {
+  inset: -4px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--ad-ring);
+  filter: none; /* Excalidraw inverts this in dark mode; keep our brand ring */
+}
+
+.skairo-editor .excalidraw .color-picker__button.active-color {
+  --radius: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+
+.skairo-editor .excalidraw .color-picker__button.active-color .color-picker__button-outline {
+  border-radius: 0.5rem;
+}
+
+/* Opacity slider: brand thumb with a white ring */
+.skairo-editor .excalidraw .range-input {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+.skairo-editor .excalidraw .range-input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--ad-accent);
+  box-shadow: 0 0 0 3px var(--ad-surface), 0 0 0 4px var(--ad-accent);
+}
+
+.skairo-editor .excalidraw .range-input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--ad-accent);
+  box-shadow: 0 0 0 3px var(--ad-surface), 0 0 0 4px var(--ad-accent);
+}
+
+.skairo-editor .excalidraw .range-wrapper,
+.skairo-editor .excalidraw .range-wrapper * {
+  font-family: var(--ui-font);
+  color: var(--ad-label);
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar                                                             */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .excalidraw .App-toolbar {
+  border-radius: 0.875rem;
+}
+
+.skairo-editor .excalidraw .ToolIcon .ToolIcon_type_radio:checked + .ToolIcon__icon,
+.skairo-editor .excalidraw .ToolIcon .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
+  box-shadow: 0 4px 12px -4px var(--ad-accent-glow);
+}
+
+/* ------------------------------------------------------------------ */
+/* Movable toolbar (offset set by components/ToolbarDragHandle.tsx)    */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .App-menu_top .App-toolbar {
+  transform: translate(var(--tb-x, 0px), var(--tb-y, 0px));
+}
+
+/* Keep the (possibly moved) toolbar above Excalidraw's bottom bar so it stays clickable. */
+.skairo-editor .layer-ui__wrapper .FixedSideContainer_side_top {
+  z-index: 10;
+}
+
+/* ------------------------------------------------------------------ */
+/* Library sidebar                                                     */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .excalidraw .library-menu-items-container__header {
+  font-family: var(--ui-font);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ad-label);
+}
+
+.skairo-editor .excalidraw .library-menu-browse-button {
+  background-color: var(--ad-accent);
+  color: var(--ad-on-accent);
+  font-family: var(--ui-font);
+  font-weight: 600;
+  border-radius: 0.75rem;
+}
+
+.skairo-editor .excalidraw .library-menu-browse-button:hover {
+  background-color: var(--ad-accent-hover);
+}
+
+/* Excalidraw's flat library tab is replaced by Skairo's grouped one (components/ArchLibrary.tsx). */
+.skairo-editor .excalidraw .sidebar-tab-trigger[id$='-trigger-library'] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Presentation: controls hidden until the toggle button shows them  */
+/* (see controlsShown in ArchEditor.tsx)                              */
+/* ------------------------------------------------------------------ */
+
+.skairo-editor .excalidraw .main-menu-trigger,
+.skairo-editor .excalidraw .layer-ui__wrapper__footer-left,
+.skairo-editor [data-present-control] {
+  transition: opacity 0.3s ease;
+}
+
+.skairo-editor.ad-controls-hidden .excalidraw .main-menu-trigger,
+.skairo-editor.ad-controls-hidden .excalidraw .layer-ui__wrapper__footer-left,
+.skairo-editor.ad-controls-hidden [data-present-control] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Presenting with a drawing tool (right-click menu, see presentTool in ArchEditor.tsx):
+   view mode is off, so hide Excalidraw's own toolbar, properties and hints. */
+.skairo-editor.ad-present-drawing .excalidraw .App-menu_top,
+.skairo-editor.ad-present-drawing .excalidraw .App-menu__left,
+.skairo-editor.ad-present-drawing .excalidraw .App-bottom-bar,
+.skairo-editor.ad-present-drawing .excalidraw .HintViewer,
+.skairo-editor.ad-present-drawing .excalidraw .disable-zen-mode,
+.skairo-editor.ad-present-drawing .excalidraw .layer-ui__wrapper__footer-center,
+.skairo-editor.ad-present-drawing .excalidraw .layer-ui__wrapper__footer-right {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Presenter tools rail slides in from the right (PresentToolsMenu.tsx). */
+@keyframes ad-rail-in {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.skairo-editor .ad-present-rail > div:first-child {
+  animation: ad-rail-in 0.18s ease-out;
+}
+.skairo-editor .ad-present-rail > div:first-child::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skairo-editor .ad-present-rail > div:first-child { animation: none; }
+}
