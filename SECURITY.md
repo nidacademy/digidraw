@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue for security problems. Report them privately through GitHub's [private vulnerability reporting](https://github.com/nidacademy/archdraw-studio/security/advisories/new), or contact Nid Academy through https://www.nidacademy.org.
+Please **do not** open an issue for security problems. Report them privately to Nid Academy through https://www.nidacademy.org.
 
 Include what is affected, how to reproduce it and what an attacker could do. You will get an answer within a few working days.
 
