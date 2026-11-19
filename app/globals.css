@@ -6,6 +6,7 @@
  */
 @theme {
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* copper-orange accent */
   --color-brand-50: #fdf4e9;
@@ -34,4 +35,58 @@
   --color-night-2: #17181b;
   --color-night-3: #212226;
   --color-night-line: #2c2d31;
+}
+
+/* ---------- Home screen: blueprint grid and animated data flow ---------- */
+
+/* Fine grid with a stronger line every 5 cells, like engineering paper. Colour from --grid-line. */
+.ad-blueprint {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line-soft) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+/* Dashes travelling along a connector. */
+.ad-flow {
+  stroke-dasharray: 4 6;
+  animation: ad-flow 1.1s linear infinite;
+}
+@keyframes ad-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* Blinking terminal cursor. */
+.ad-cursor {
+  animation: ad-blink 1.1s steps(1) infinite;
+}
+@keyframes ad-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* A soft pulse on the live status dot. */
+.ad-pulse {
+  animation: ad-pulse 2s ease-out infinite;
+}
+@keyframes ad-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(16 185 129 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(16 185 129 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-flow,
+  .ad-cursor,
+  .ad-pulse {
+    animation: none;
+  }
 }

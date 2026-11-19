@@ -134,14 +134,14 @@ export default function WhiteboardApp() {
     updateProjects(prev => prev.map(p => (p.id === id ? { ...p, isFavorite: !p.isFavorite } : p)));
 
   const handleDeleteBoard = (id: string) => {
-    if (projects.length <= 1) return;
     const target = projects.find(p => p.id === id);
-    if (target && !window.confirm(`Delete "${target.title}"? This cannot be undone.`)) return;
+    if (!target || !window.confirm(`Delete "${target.title}"? This cannot be undone.`)) return;
     const remaining = projects.filter(p => p.id !== id);
     updateProjects(() => remaining);
     if (currentBoardId === id) {
-      setCurrentBoardId(remaining[0].id);
-      saveStoredCurrentBoardId(remaining[0].id);
+      const next = remaining[0]?.id ?? '';
+      setCurrentBoardId(next);
+      saveStoredCurrentBoardId(next);
     }
   };
 
@@ -155,7 +155,10 @@ export default function WhiteboardApp() {
     ]);
   };
 
-  const inEditor = currentScreen === 'editor' || currentScreen === 'presentation';
+  // With no board to open (e.g. the last one was deleted), show the dashboard instead of an empty editor.
+  const screen: ScreenType =
+    (currentScreen === 'editor' || currentScreen === 'presentation') && !currentProject ? 'home' : currentScreen;
+  const inEditor = screen === 'editor' || screen === 'presentation';
   const showSidebar = !inEditor;
 
   const boardListProps = {
@@ -171,7 +174,7 @@ export default function WhiteboardApp() {
     <div className={`w-screen h-screen overflow-hidden flex ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
       {showSidebar && (
         <Sidebar
-          currentScreen={currentScreen}
+          currentScreen={screen}
           onNavigate={handleNavigate}
           isDarkMode={isDarkMode}
           onCreateNewBoard={handleCreateNewBoard}
@@ -188,27 +191,33 @@ export default function WhiteboardApp() {
           </div>
         )}
 
-        {currentScreen === 'home' && (
+        {screen === 'home' && (
           <DashboardScreen projects={projects} onNavigate={handleNavigate} onUseTemplate={handleUseTemplate} {...boardListProps} />
         )}
 
-        {currentScreen === 'boards' && (
+        {screen === 'boards' && (
           <MyWhiteboardsScreen projects={projects} onRenameBoard={renameBoard} {...boardListProps} />
         )}
 
-        {currentScreen === 'favorites' && (
-          <MyWhiteboardsScreen projects={projects.filter(p => p.isFavorite)} onRenameBoard={renameBoard} {...boardListProps} />
+        {screen === 'favorites' && (
+          <MyWhiteboardsScreen
+            projects={projects.filter(p => p.isFavorite)}
+            onRenameBoard={renameBoard}
+            title="Favorites"
+            subtitle="Boards you marked with a heart"
+            emptyText="No favorites yet. Hover a board and click the heart to pin it here."
+            {...boardListProps}
+          />
         )}
 
-        {currentScreen === 'templates' && <TemplatesScreen onUseTemplate={handleUseTemplate} isDarkMode={isDarkMode} />}
+        {screen === 'templates' && <TemplatesScreen onUseTemplate={handleUseTemplate} isDarkMode={isDarkMode} />}
 
-        {currentScreen === 'settings' && (
+        {screen === 'settings' && (
           <SettingsScreen
             isDarkMode={isDarkMode}
             onToggleDarkMode={toggleDarkMode}
             projects={projects}
             onRestoreProjects={restored => updateProjects(() => restored)}
-            isDarkModePreference={isDarkMode}
           />
         )}
 
@@ -217,7 +226,7 @@ export default function WhiteboardApp() {
             key={currentProject.id}
             project={currentProject}
             isDarkMode={isDarkMode}
-            presenting={currentScreen === 'presentation'}
+            presenting={screen === 'presentation'}
             focusMode={focusMode}
             onToggleFocus={toggleFocusMode}
             onToggleDarkMode={toggleDarkMode}

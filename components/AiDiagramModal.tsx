@@ -1,43 +1,117 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, X, Loader2, ArrowRight } from 'lucide-react';
-import { DiagramSpec, sanitizeDiagramSpec } from '@/lib/diagramSpec';
+import { FileText, GalleryHorizontal, Image as ImageIcon, Languages, Loader2, Map as MapIcon, Network, Sparkles, Square, X } from 'lucide-react';
+import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import type { BinaryFileData } from '@excalidraw/excalidraw/types';
+import { sanitizeComposition } from '@/lib/composition';
+import { composeDiagram, loadTemplateFonts } from '@/lib/composer';
+import { AI_LANGUAGES, AI_LENGTHS, getAiLanguage, getAiLength, isRtl, type AiLanguageId, type AiLengthId } from '@/lib/aiOptions';
+import { getVisualTemplate, VISUAL_TEMPLATES, type VisualTemplate } from '@/lib/visualTemplates';
+import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
+import { imageProviderRequest, loadAiSettings, needsKey, textProviderRequest } from '@/lib/aiSettings';
+import { fillVisuals } from '@/lib/aiImages';
 
 interface AiDiagramModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onDiagram: (spec: DiagramSpec) => void;
+  /** Called with the generated elements, laid out at the origin, and the pictures they show. */
+  onInsert: (elements: ExcalidrawElement[], files?: BinaryFileData[]) => void;
   isDarkMode: boolean;
 }
 
-const PRESET_PROMPTS = [
-  'Microservices Auth & Payment Flow',
-  'AWS Serverless Event-Driven Architecture',
-  'E-commerce PostgreSQL Database Schema',
-  'CI/CD Pipeline with GitHub Actions & Docker',
-  'Real-time Chat App WebSocket Architecture'
-];
+const TEMPLATE_ICONS: Record<VisualTemplate['icon'], React.ElementType> = {
+  network: Network,
+  map: MapIcon,
+  page: FileText,
+  slides: GalleryHorizontal,
+  minimal: Square,
+};
 
-export default function AiDiagramModal({ isOpen, onClose, onDiagram, isDarkMode }: AiDiagramModalProps) {
+/** Last template / language, remembered per browser. */
+const PREFS_KEY = 'archdraw_ai_prefs_v1';
+
+interface Prefs {
+  template: string;
+  language: AiLanguageId;
+  length: AiLengthId;
+}
+
+function loadPrefs(): Prefs {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    return { template: getVisualTemplate(raw.template).id, language: getAiLanguage(raw.language), length: getAiLength(raw.length) };
+  } catch {
+    return { template: 'architecture', language: 'auto', length: 'standard' };
+  }
+}
+
+function savePrefs(prefs: Prefs) {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    /* storage unavailable: not important */
+  }
+}
+
+export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }: AiDiagramModalProps) {
   const [prompt, setPrompt] = useState('');
+  const [templateId, setTemplateId] = useState<string>(() => loadPrefs().template);
+  const [language, setLanguage] = useState<AiLanguageId>(() => loadPrefs().language);
+  const [length, setLength] = useState<AiLengthId>(() => loadPrefs().length);
   const [isLoading, setIsLoading] = useState(false);
+  const [stage, setStage] = useState<'text' | 'pictures'>('text');
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const template = getVisualTemplate(templateId);
+  // Read on every open: Settings may have changed since the editor mounted.
+  const ai = loadAiSettings();
+  const textInfo = getTextProvider(ai.textProvider);
+  const textModel = textProviderRequest(ai).model;
+  const pictures = imageProviderRequest(ai);
+  const pictureInfo = pictures ? getImageProvider(pictures.id) : undefined;
+  const missingKey = needsKey(ai);
+
+  const chooseTemplate = (id: string) => {
+    setTemplateId(id);
+    savePrefs({ template: id, language, length });
+  };
+  const chooseLanguage = (id: AiLanguageId) => {
+    setLanguage(id);
+    savePrefs({ template: templateId, language: id, length });
+  };
+  const chooseLength = (id: AiLengthId) => {
+    setLength(id);
+    savePrefs({ template: templateId, language, length: id });
+  };
 
   const handleGenerate = async (targetPrompt?: string) => {
     const textToUse = targetPrompt || prompt;
     if (!textToUse.trim()) return;
 
+    if (missingKey) {
+      setError(`Add your ${textInfo.name} key in Settings → AI integration first.`);
+      return;
+    }
+
     setIsLoading(true);
+    setStage('text');
     setError(null);
 
     try {
       const res = await fetch('/api/ai/diagram', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: textToUse }),
+        body: JSON.stringify({
+          prompt: textToUse,
+          template: template.id,
+          language,
+          length,
+          provider: textProviderRequest(ai),
+          images: !!pictures,
+        }),
       });
 
       const data = await res.json();
@@ -45,106 +119,199 @@ export default function AiDiagramModal({ isOpen, onClose, onDiagram, isDarkMode 
         throw new Error(data.error || 'Failed to generate diagram');
       }
 
-      const spec = sanitizeDiagramSpec(data);
-      if (spec.nodes.length === 0) {
-        setError('No elements generated. Try a different prompt.');
+      // The model chose the structure; the template decides the look.
+      const composition = sanitizeComposition(data);
+      const rtl = isRtl(language, textToUse);
+      await loadTemplateFonts(template, `${composition.title} ${textToUse.slice(0, 80)}`);
+      let elements: ExcalidrawElement[] = composeDiagram(composition, template, rtl);
+      if (!elements.length) {
+        setError('Nothing was generated. Try a different description.');
         return;
       }
-      onDiagram(spec);
+      let files: BinaryFileData[] = [];
+      if (pictures) {
+        setStage('pictures');
+        const filled = await fillVisuals(elements, composition, pictures);
+        elements = filled.elements;
+        files = filled.files;
+        // A board without some pictures is still useful: insert it and say why.
+        if (filled.failed) {
+          onInsert(elements, files);
+          setError(`The diagram was added, but ${filled.failed} picture${filled.failed > 1 ? 's' : ''} could not be made: ${filled.error}`);
+          return;
+        }
+      }
+      onInsert(elements, files);
       setPrompt('');
       onClose();
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Error generating diagram');
+    } catch (err) {
+      // Shown in the dialog; no console noise for expected failures (e.g. no API key).
+      setError(err instanceof Error && err.message ? err.message : 'Error generating diagram');
     } finally {
       setIsLoading(false);
     }
   };
 
+  const label = 'block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5';
+  const field = isDarkMode ? 'bg-night-3 border-night-line text-zinc-100' : 'bg-cream border-sand-line text-ink';
+  const rtlPrompt = /[؀-ۿ]/.test(prompt);
+
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-      <div className={`w-full max-w-lg rounded-2xl shadow-2xl border p-6 relative ${
-        isDarkMode ? 'bg-zinc-900 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-800'
-      }`}>
+      <div
+        role="dialog"
+        aria-label="Generate with AI"
+        className={`w-full max-w-xl max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl shadow-2xl border p-6 relative ${
+          isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-paper border-sand-line text-ink'
+        }`}
+      >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+          aria-label="Close"
+          className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-brand-500/10 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center space-x-2.5 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
+        <div className="flex items-center space-x-2.5 mb-5">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-md">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold">Generate Architecture with AI</h2>
-            <p className="text-xs text-zinc-400">Describe any software architecture, system flow, or database schema</p>
+            <h2 className="text-lg font-bold">Generate with AI</h2>
+            <p className="text-xs text-zinc-400">Describe your subject: the AI plans the diagram, the template sets the look</p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-              Diagram Description
-            </label>
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="e.g. Microservices architecture for a food delivery app with API gateway, order service, payment service, and postgres DB..."
-              rows={3}
-              className={`w-full p-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none ${
-                isDarkMode ? 'bg-zinc-800/80 border-zinc-700 text-zinc-100' : 'bg-zinc-50 border-zinc-200 text-zinc-800'
-              }`}
-            />
+            <span className={label}>Template</span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {VISUAL_TEMPLATES.map(t => {
+                const Icon = TEMPLATE_ICONS[t.icon];
+                const active = t.id === template.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => chooseTemplate(t.id)}
+                    disabled={isLoading}
+                    aria-pressed={active}
+                    className={`text-left p-3 rounded-xl border transition-colors ${
+                      active
+                        ? 'border-brand-500 bg-brand-500/10 ring-1 ring-brand-500'
+                        : isDarkMode
+                          ? 'border-night-line hover:bg-night-3'
+                          : 'border-sand-line hover:bg-cream'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 mb-1.5 ${active ? 'text-brand-500' : 'text-zinc-400'}`} />
+                    <div className="text-sm font-bold">{t.name}</div>
+                    <div className="text-[11px] text-zinc-400 leading-snug">{t.description}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+            <div>
+              <label htmlFor="ai-language" className={label}>
+                <Languages className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                Language
+              </label>
+              <select
+                id="ai-language"
+                value={language}
+                onChange={e => chooseLanguage(e.target.value as AiLanguageId)}
+                disabled={isLoading}
+                className={`w-full h-10 px-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 ${field}`}
+              >
+                {AI_LANGUAGES.map(l => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className={label}>Length</span>
+              <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">
+                {AI_LENGTHS.map(l => (
+                  <button
+                    key={l.id}
+                    role="radio"
+                    aria-checked={length === l.id}
+                    onClick={() => chooseLength(l.id)}
+                    disabled={isLoading}
+                    className={`px-3 rounded-lg text-sm font-semibold transition-colors ${
+                      length === l.id ? 'bg-brand-600 text-white' : 'hover:bg-brand-500/10'
+                    }`}
+                  >
+                    {l.name}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div>
-            <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-              Quick Suggestions
+            <label htmlFor="ai-prompt" className={label}>
+              Description
+            </label>
+            <textarea
+              id="ai-prompt"
+              value={prompt}
+              onChange={e => setPrompt(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleGenerate();
+              }}
+              placeholder={template.placeholder}
+              dir={rtlPrompt ? 'rtl' : 'auto'}
+              rows={3}
+              className={`w-full p-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none ${field}`}
+            />
+          </div>
+
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${missingKey ? 'text-red-500' : 'text-zinc-400'}`}>
+            <span>
+              <Sparkles className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+              {textInfo.name} · {textModel}
+              {missingKey && ' · no key yet'}
             </span>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_PROMPTS.map((preset) => (
-                <button
-                  key={preset}
-                  onClick={() => {
-                    setPrompt(preset);
-                    handleGenerate(preset);
-                  }}
-                  disabled={isLoading}
-                  className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors text-left flex items-center space-x-1 ${
-                    isDarkMode 
-                      ? 'border-zinc-700 hover:bg-zinc-800 text-zinc-300' 
-                      : 'border-zinc-200 hover:bg-zinc-100 text-zinc-700'
-                  }`}
-                >
-                  <span>{preset}</span>
-                  <ArrowRight className="w-3 h-3 opacity-50" />
-                </button>
-              ))}
-            </div>
+            <span>
+              <ImageIcon className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+              {pictureInfo ? `Pictures: ${pictureInfo.name}` : 'No pictures'}
+            </span>
+            <span className="text-zinc-400">Change in Settings → AI integration</span>
           </div>
 
           {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-xs">
-              {error}
-            </div>
+            <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-xs">{error}</div>
           )}
 
-          <div className="flex justify-end space-x-2 pt-2">
+          <div className="flex items-center justify-end space-x-2 pt-2">
+            {isLoading && (
+              <span className="mr-auto text-xs text-zinc-400" role="status">
+                {stage === 'pictures'
+                  ? `Adding pictures with ${pictureInfo?.name ?? 'the picture service'}…`
+                  : length === 'short'
+                    ? 'Writing your board…'
+                    : 'Writing a full board, this can take up to a minute…'}
+              </span>
+            )}
             <button
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+              className="px-4 py-2 rounded-xl text-sm font-medium hover:bg-brand-500/10 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={() => handleGenerate()}
               disabled={isLoading || !prompt.trim()}
-              className="flex items-center space-x-2 px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-xl text-sm font-semibold shadow-md transition-all"
+              className="flex items-center space-x-2 px-5 py-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-xl text-sm font-semibold shadow-md transition-all"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>{isLoading ? 'Generating Architecture...' : 'Generate Diagram'}</span>
+              <span>{isLoading ? 'Generating…' : 'Generate'}</span>
             </button>
           </div>
         </div>

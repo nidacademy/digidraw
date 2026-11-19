@@ -1,6 +1,0 @@
-{
-  "name": "ArchDraw Studio - Professional Virtual Whiteboard",
-  "description": "Excalidraw-inspired professional virtual whiteboard for system architecture, software diagrams, and team presentations with AI diagram generation.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

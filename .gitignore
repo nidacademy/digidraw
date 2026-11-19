@@ -6,3 +6,8 @@ coverage/
 .env*
 !.env.example
 *.tsbuildinfo
+my-templates/
+
+# Mac app build
+desktop-next/
+dist-desktop/

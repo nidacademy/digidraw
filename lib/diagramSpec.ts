@@ -16,7 +16,15 @@ export const NODE_KINDS = [
   'note',
 ] as const;
 
-export type NodeKind = (typeof NODE_KINDS)[number];
+/** Kinds used by the flowchart template. */
+export const FLOW_KINDS = ['start', 'step', 'decision', 'end'] as const;
+/** Kinds used by the Nid Academy lesson-map template. */
+export const LESSON_KINDS = ['topic', 'concept', 'example', 'tool'] as const;
+
+/** Every kind a diagram may use. NODE_KINDS alone make up the architecture library. */
+export const ALL_KINDS = [...NODE_KINDS, ...FLOW_KINDS, ...LESSON_KINDS] as const;
+
+export type NodeKind = (typeof ALL_KINDS)[number];
 
 export interface DiagramNode {
   id: string;
@@ -57,7 +65,7 @@ export function sanitizeDiagramSpec(raw: unknown): DiagramSpec {
     const id = String(r.id ?? '').trim();
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    const kind = NODE_KINDS.includes(r.kind as NodeKind) ? (r.kind as NodeKind) : 'service';
+    const kind = (ALL_KINDS as readonly string[]).includes(r.kind as string) ? (r.kind as NodeKind) : 'service';
     nodes.push({ id, kind, label: String(r.label ?? id).slice(0, 120) });
   }
 

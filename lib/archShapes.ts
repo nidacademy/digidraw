@@ -1,4 +1,4 @@
-import { convertToExcalidrawElements, ROUNDNESS } from '@excalidraw/excalidraw';
+import { convertToExcalidrawElements, FONT_FAMILY, ROUNDNESS } from '@excalidraw/excalidraw';
 import type { ExcalidrawElementSkeleton } from '@excalidraw/excalidraw/data/transform';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { LibraryItem } from '@excalidraw/excalidraw/types';
@@ -29,15 +29,39 @@ export const KIND_STYLES: Record<NodeKind, KindStyle> = {
   storage:  { label: 'Object Storage', shape: 'rectangle', strokeColor: '#e8590c', backgroundColor: '#ffd8a8', width: 170, height: 80 },
   external: { label: 'External',       shape: 'ellipse',   strokeColor: '#495057', backgroundColor: '#e9ecef', width: 180, height: 90, strokeStyle: 'dashed' },
   note:     { label: 'Note',           shape: 'rectangle', strokeColor: '#f08c00', backgroundColor: '#fff3bf', width: 200, height: 100 },
+  // Flowchart
+  start:    { label: 'Start',          shape: 'ellipse',   strokeColor: '#2f9e44', backgroundColor: '#b2f2bb', width: 170, height: 70 },
+  step:     { label: 'Step',           shape: 'rectangle', strokeColor: '#1971c2', backgroundColor: '#a5d8ff', width: 200, height: 80 },
+  decision: { label: 'Decision',       shape: 'diamond',   strokeColor: '#f08c00', backgroundColor: '#ffec99', width: 230, height: 130 },
+  end:      { label: 'End',            shape: 'ellipse',   strokeColor: '#e03131', backgroundColor: '#ffc9c9', width: 170, height: 70 },
+  // Lesson map (drawn in the Nid look, see NID_LOOK)
+  topic:    { label: 'Topic',          shape: 'rectangle', strokeColor: '#f08c00', backgroundColor: '#fff3bf', width: 300, height: 100 },
+  concept:  { label: 'Concept',        shape: 'rectangle', strokeColor: '#1e1e1e', backgroundColor: '#a5d8ff', width: 220, height: 90 },
+  example:  { label: 'Example',        shape: 'rectangle', strokeColor: '#1e1e1e', backgroundColor: '#b2f2bb', width: 200, height: 80 },
+  tool:     { label: 'Tool',           shape: 'ellipse',   strokeColor: '#1e1e1e', backgroundColor: '#d0bfff', width: 190, height: 80 },
 };
 
-const GAP_X = 130;
-const GAP_Y = 60;
+export interface DiagramRenderOptions {
+  /** horizontal: layers left to right. vertical: layers top to bottom. */
+  flow?: 'horizontal' | 'vertical';
+  /** Mirror horizontally (Arabic reads right to left). */
+  rtl?: boolean;
+  /** archdraw: rounded coloured boxes. nid: Nid Academy boards (sharp boxes, ink, Nunito). */
+  look?: 'archdraw' | 'nid';
+}
+
+const GAP_LAYER = 130; // between layers, along the flow
+const GAP_SIBLING = 60; // between nodes of the same layer
+const GAP_LAYER_VERTICAL = 90;
 
 const randomId = () => Math.random().toString(36).slice(2, 10);
 
-/** Assign positions to nodes that don't have one, using a left-to-right layered layout. */
-export function layoutDiagram(spec: DiagramSpec): Required<DiagramNode>[] {
+/**
+ * Assign positions to nodes that don't have one, using a layered layout: left to
+ * right (horizontal) or top to bottom (vertical), mirrored when `rtl` is set.
+ */
+export function layoutDiagram(spec: DiagramSpec, opts: DiagramRenderOptions = {}): Required<DiagramNode>[] {
+  const vertical = opts.flow === 'vertical';
   const sized = spec.nodes.map(n => {
     const s = KIND_STYLES[n.kind] ?? KIND_STYLES.service;
     return { ...n, width: n.width ?? s.width, height: n.height ?? s.height };
@@ -86,22 +110,30 @@ export function layoutDiagram(spec: DiagramSpec): Required<DiagramNode>[] {
     col.forEach((id, i) => order.set(id, i));
   });
 
+  // Work in flow coordinates (main = along the flow, cross = across it), then map to x/y.
   const byId = new Map(sized.map(n => [n.id, n]));
-  const colWidths = columns.map(col => Math.max(...(col ?? []).map(id => byId.get(id)!.width), 0));
-  let x = 0;
+  const mainSize = (id: string) => (vertical ? byId.get(id)!.height : byId.get(id)!.width);
+  const crossSize = (id: string) => (vertical ? byId.get(id)!.width : byId.get(id)!.height);
+  // Horizontal flow: make room for the longest arrow label between columns (~8px per character at 14px).
+  const longestLabel = Math.max(0, ...spec.edges.map(e => (e.label ?? '').split('\n').reduce((m, l) => Math.max(m, l.length), 0)));
+  const layerGap = vertical ? GAP_LAYER_VERTICAL : Math.min(320, Math.max(GAP_LAYER, longestLabel * 8 + 60));
+  const layerSizes = columns.map(col => Math.max(...(col ?? []).map(mainSize), 0));
+  let main = 0;
   columns.forEach((col, ci) => {
     if (!col) return;
-    const totalH = col.reduce((sum, id) => sum + byId.get(id)!.height, 0) + GAP_Y * (col.length - 1);
-    let y = -totalH / 2;
+    const total = col.reduce((sum, id) => sum + crossSize(id), 0) + GAP_SIBLING * (col.length - 1);
+    let cross = -total / 2;
     for (const id of col) {
       const n = byId.get(id)!;
       if (n.x === undefined || n.y === undefined) {
-        n.x = x + (colWidths[ci] - n.width) / 2;
-        n.y = y;
+        const m = main + (layerSizes[ci] - mainSize(id)) / 2;
+        n.x = vertical ? cross : m;
+        n.y = vertical ? m : cross;
+        if (opts.rtl) n.x = -n.x - n.width;
       }
-      y += n.height + GAP_Y;
+      cross += crossSize(id) + GAP_SIBLING;
     }
-    x += colWidths[ci] + GAP_X;
+    main += layerSizes[ci] + layerGap;
   });
 
   return sized as Required<DiagramNode>[];
@@ -132,9 +164,14 @@ function borderPoint(n: Required<DiagramNode>, tx: number, ty: number, sx = 0, s
  * Convert a DiagramSpec into Excalidraw elements. Arrows are bound to their
  * shapes, so they follow when the shapes are moved.
  */
-export function diagramToElements(spec: DiagramSpec, offset = { x: 0, y: 0 }): ExcalidrawElement[] {
+export function diagramToElements(
+  spec: DiagramSpec,
+  offset = { x: 0, y: 0 },
+  opts: DiagramRenderOptions = {},
+): ExcalidrawElement[] {
   const prefix = randomId();
-  const nodes = layoutDiagram(spec);
+  const nid = opts.look === 'nid';
+  const nodes = layoutDiagram(spec, opts);
   const idOf = (id: string) => `${prefix}-${id}`;
   const byId = new Map(nodes.map(n => [n.id, n]));
 
@@ -153,8 +190,13 @@ export function diagramToElements(spec: DiagramSpec, offset = { x: 0, y: 0 }): E
       strokeWidth: 2,
       strokeStyle: s.strokeStyle ?? 'solid',
       roughness: 1,
-      roundness: s.shape === 'rectangle' ? { type: ROUNDNESS.ADAPTIVE_RADIUS } : null,
-      label: { text: n.label, fontSize: n.kind === 'note' ? 16 : 18, strokeColor: '#1e1e1e' },
+      roundness: s.shape === 'rectangle' && !nid ? { type: ROUNDNESS.ADAPTIVE_RADIUS } : null,
+      label: {
+        text: n.label,
+        fontSize: n.kind === 'topic' ? 28 : n.kind === 'note' ? 16 : nid ? 20 : 18,
+        strokeColor: nid && n.kind === 'topic' ? '#f08c00' : '#1e1e1e',
+        ...(nid ? { fontFamily: FONT_FAMILY.Nunito } : {}),
+      },
     } as ExcalidrawElementSkeleton;
   });
 
@@ -183,14 +225,16 @@ export function diagramToElements(spec: DiagramSpec, offset = { x: 0, y: 0 }): E
         [0, 0],
         [end.x - start.x, end.y - start.y],
       ],
-      strokeColor: '#495057',
+      strokeColor: nid ? '#1e1e1e' : '#495057',
       strokeWidth: 2,
       strokeStyle: e.dashed ? 'dashed' : 'solid',
       roughness: 1,
       endArrowhead: 'arrow',
       start: { id: idOf(e.from) },
       end: { id: idOf(e.to) },
-      ...(e.label ? { label: { text: e.label, fontSize: 14 } } : {}),
+      ...(e.label
+        ? { label: { text: e.label, fontSize: nid ? 16 : 14, ...(nid ? { fontFamily: FONT_FAMILY.Nunito } : {}) } }
+        : {}),
     } as ExcalidrawElementSkeleton);
   }
 

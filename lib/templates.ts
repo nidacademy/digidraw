@@ -1,15 +1,42 @@
+import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { DiagramSpec } from '@/lib/diagramSpec';
+import { buildNidLesson, buildNidStrip } from '@/lib/nidStyle';
 
-export interface BoardTemplate {
+interface TemplateInfo {
   title: string;
   category: string;
   description: string;
   thumbnailColor: string;
   isFavorite?: boolean;
-  spec: DiagramSpec;
 }
 
+/**
+ * A template is either an architecture diagram (`spec`, laid out by
+ * lib/archShapes.ts) or free-form content built straight into Excalidraw
+ * elements (`build`, e.g. the Nid Academy lesson layouts in lib/nidStyle.ts).
+ */
+export type BoardTemplate = TemplateInfo &
+  ({ spec: DiagramSpec; build?: never; sizeLabel?: never } | { build: () => ExcalidrawElement[]; sizeLabel: string; spec?: never });
+
 export const TEMPLATES: BoardTemplate[] = [
+  {
+    title: 'Nid Lesson (vertical)',
+    category: 'Nid Academy',
+    description:
+      'A tall course page in the n8n-lesson style: unit title, numbered agenda, definition, labelled screenshot, terms and a recap formula.',
+    thumbnailColor: 'bg-brand-500/10 text-brand-600',
+    sizeLabel: 'Vertical page',
+    build: buildNidLesson,
+  },
+  {
+    title: 'Nid Course Strip (slides)',
+    category: 'Nid Academy',
+    description:
+      'Six numbered slides side by side, right to left, in the blog-course style: intro, idea tree, criteria, tools, chip map and steps.',
+    thumbnailColor: 'bg-brand-500/10 text-brand-600',
+    sizeLabel: '6 slides',
+    build: buildNidStrip,
+  },
   {
     title: 'Microservices Architecture',
     category: 'Software Architecture',

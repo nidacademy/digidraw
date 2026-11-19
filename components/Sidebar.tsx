@@ -53,7 +53,7 @@ export default function Sidebar({
           {!collapsed && (
             <div className="leading-none min-w-0 max-md:hidden">
               <div className="font-black text-[15px] tracking-tight truncate">ArchDraw</div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-500 mt-1 truncate">by Nid Academy</div>
+              <div className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-brand-500 mt-1 truncate">by Nid Academy</div>
             </div>
           )}
         </div>
@@ -72,7 +72,7 @@ export default function Sidebar({
       <div className="p-3">
         <button
           onClick={onCreateNewBoard}
-          className={`w-full flex items-center justify-center gap-2 h-10 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-[13px] font-bold shadow-sm shadow-brand-900/20 transition-colors ${
+          className={`w-full flex items-center justify-center gap-2 h-10 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[13px] font-bold shadow-[0_8px_24px_-10px_rgba(221,122,31,0.8)] transition-colors ${
             collapsed ? 'px-0' : 'px-4 max-md:px-0'
           }`}
           title="New whiteboard"
@@ -84,17 +84,22 @@ export default function Sidebar({
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
-        {navItems.map((item) => {
+        {!collapsed && (
+          <p className={`max-md:hidden px-3 pt-1 pb-2 font-mono text-[10px] uppercase tracking-[0.14em] ${isDarkMode ? 'text-zinc-600' : 'text-ink-soft/70'}`}>
+            {'// navigate'}
+          </p>
+        )}
+        {navItems.map((item, index) => {
           const isActive = currentScreen === item.id;
           return (
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`w-full flex items-center gap-3 px-3 h-10 rounded-full text-[13px] transition-colors ${
+              className={`relative w-full flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] transition-colors ${
                 isActive
                   ? isDarkMode
-                    ? 'bg-brand-500/15 text-brand-400 font-bold'
-                    : 'bg-brand-100/70 text-brand-700 font-bold'
+                    ? 'bg-brand-500/10 text-brand-400 font-bold'
+                    : 'bg-brand-100/60 text-brand-700 font-bold'
                   : isDarkMode
                   ? 'text-zinc-400 hover:bg-night-3 hover:text-zinc-100 font-medium'
                   : 'text-ink-soft hover:bg-cream hover:text-ink font-medium'
@@ -102,16 +107,23 @@ export default function Sidebar({
               title={item.label}
               aria-current={isActive ? 'page' : undefined}
             >
+              {isActive && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-brand-500" />}
               <span className="shrink-0">{item.icon}</span>
               {!collapsed && <span className="truncate max-md:hidden">{item.label}</span>}
+              {!collapsed && (
+                <span className={`ml-auto font-mono text-[10px] max-md:hidden ${isActive ? 'text-brand-500' : isDarkMode ? 'text-zinc-600' : 'text-ink-soft/60'}`}>
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              )}
             </button>
           );
         })}
       </nav>
 
       {!collapsed && (
-        <div className={`max-md:hidden px-4 py-3 border-t ${line} text-[11px] flex items-center justify-between ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
-          <span>Boards are saved in this browser</span>
+        <div className={`max-md:hidden px-4 py-3 border-t ${line} font-mono text-[10.5px] flex items-center gap-2 ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
+          <span className="ad-pulse w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+          <span className="truncate">local · saved in this browser</span>
         </div>
       )}
     </aside>

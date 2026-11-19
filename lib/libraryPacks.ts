@@ -1,6 +1,7 @@
 import { loadLibraryFromBlob } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI, LibraryItem } from '@excalidraw/excalidraw/types';
 import { NODE_KINDS } from '@/lib/diagramSpec';
+import { NID_ITEM_IDS, NID_PACK_ID } from '@/lib/nidStyle';
 import { idbGet, idbSet } from '@/lib/storage';
 import { getLibraryItems } from '@/lib/libraryStore';
 import { RECOMMENDED_LIBRARIES, libraryFileUrl } from '@/lib/recommendedLibraries';
@@ -37,6 +38,16 @@ const builtInPack = (): LibraryPack => ({
   addedAt: 0,
 });
 
+const NID_PACK_SEEDED_KEY = 'packSeeded:nid-v1';
+
+const nidPack = (): LibraryPack => ({
+  id: NID_PACK_ID,
+  name: 'Nid Academy',
+  author: 'Nid Academy',
+  itemIds: NID_ITEM_IDS,
+  addedAt: 1,
+});
+
 /* ----------------------------- store ------------------------------ */
 
 let packs: LibraryPack[] = [builtInPack()];
@@ -68,6 +79,11 @@ export function loadPacks(): Promise<void> {
       } else {
         setPacks([builtInPack()]);
         await migrateInstalledList();
+      }
+      // The Nid Academy pack is added once; if the user removes it, it stays removed.
+      if (!(await idbGet<boolean>(NID_PACK_SEEDED_KEY))) {
+        if (!packs.some(p => p.id === NID_PACK_ID)) setPacks([...packs, nidPack()]);
+        await idbSet(NID_PACK_SEEDED_KEY, true);
       }
     } catch (e) {
       console.error('Failed to load library packs:', e);

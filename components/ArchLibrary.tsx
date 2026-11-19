@@ -17,6 +17,10 @@ import {
   type LibraryPack,
 } from '@/lib/libraryPacks';
 import { insertLibraryItem } from '@/lib/libraryInsert';
+import { NID_PACK_ID } from '@/lib/nidStyle';
+
+/** Built-in packs first (Nid Academy, then ArchDraw shapes), then installed ones by date. */
+const packRank = (p: LibraryPack) => (p.id === NID_PACK_ID ? 0 : p.id === ARCHDRAW_PACK_ID ? 1 : 2);
 
 const COLLAPSED_KEY = 'archdraw_library_collapsed_v1';
 const MY_SHAPES = 'my-shapes';
@@ -58,6 +62,12 @@ function ItemTile({
           el.removeAttribute('height');
           el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
           el.setAttribute('style', 'width:100%;height:100%');
+          // Excalidraw's SVG export anchors right-aligned Arabic text with "end",
+          // which in RTL means the left edge, so it lands outside its box.
+          // In RTL "start" is the right edge, which is what right alignment wants.
+          el.querySelectorAll('text[direction="rtl"][text-anchor="end"]').forEach(t => {
+            if (Number(t.getAttribute('x')) > 0) t.setAttribute('text-anchor', 'start');
+          });
           const markup = el.outerHTML;
           svgCache.set(item.id, markup);
           if (!cancelled) setSvg(markup);
@@ -87,8 +97,8 @@ function ItemTile({
       }}
       className={`group relative aspect-square rounded-lg border cursor-pointer transition-colors ${
         isDarkMode
-          ? 'bg-zinc-950/40 border-zinc-800 hover:border-indigo-500/70'
-          : 'bg-zinc-50 border-zinc-200 hover:border-indigo-500/70'
+          ? 'bg-night/40 border-night-line hover:border-brand-500/70'
+          : 'bg-cream border-sand-line hover:border-brand-500/70'
       }`}
     >
       <div
@@ -150,7 +160,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
       { id: MY_SHAPES, title: 'My shapes', items: mine },
       ...packs
         .slice()
-        .sort((a, b) => (a.id === ARCHDRAW_PACK_ID ? -1 : b.id === ARCHDRAW_PACK_ID ? 1 : a.addedAt - b.addedAt))
+        .sort((a, b) => packRank(a) - packRank(b) || a.addedAt - b.addedAt)
         .map(p => ({
           id: p.id,
           title: p.name,
@@ -201,7 +211,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
     }
   };
 
-  const muted = isDarkMode ? 'text-zinc-400' : 'text-zinc-500';
+  const muted = isDarkMode ? 'text-zinc-400' : 'text-ink-soft';
   const total = items.length;
 
   return (
@@ -210,7 +220,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
         <div className="flex items-center gap-2">
           <div
             className={`flex-1 flex items-center gap-2 px-2.5 h-8 rounded-lg border ${
-              isDarkMode ? 'bg-zinc-950/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
+              isDarkMode ? 'bg-night/60 border-night-line' : 'bg-cream border-sand-line'
             }`}
           >
             <Search className={`w-3.5 h-3.5 shrink-0 ${muted}`} />
@@ -219,7 +229,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
               onChange={e => setQuery(e.target.value)}
               placeholder={`Search ${total} shapes`}
               aria-label="Search library"
-              className="flex-1 min-w-0 bg-transparent text-xs outline-none placeholder:text-zinc-500"
+              className="flex-1 min-w-0 bg-transparent text-xs outline-none placeholder:text-ink-soft focus:placeholder:text-brand-500/60"
             />
           </div>
           <button
@@ -228,7 +238,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
             title="Import a .excalidrawlib file"
             aria-label="Import library file"
             className={`h-8 w-8 shrink-0 flex items-center justify-center rounded-lg border disabled:opacity-50 ${
-              isDarkMode ? 'border-zinc-800 hover:bg-zinc-800' : 'border-zinc-200 hover:bg-zinc-100'
+              isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
             }`}
           >
             <FileUp className="w-3.5 h-3.5" />
@@ -255,12 +265,12 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
           return (
             <section
               key={section.id}
-              className={`rounded-xl border ${isDarkMode ? 'border-zinc-800 bg-zinc-900/40' : 'border-zinc-200 bg-white'}`}
+              className={`rounded-xl border ${isDarkMode ? 'border-night-line bg-night-3/40' : 'border-sand-line bg-paper'}`}
             >
               <header className="flex items-center gap-1 pl-1 pr-1.5 py-1">
                 <button
                   onClick={() => toggle(section.id)}
-                  className="flex-1 min-w-0 flex items-center gap-1.5 px-1.5 py-1.5 rounded-lg text-left hover:bg-zinc-500/10"
+                  className="flex-1 min-w-0 flex items-center gap-1.5 px-1.5 py-1.5 rounded-lg text-left hover:bg-brand-500/10"
                   aria-expanded={!isCollapsed}
                 >
                   {isCollapsed ? (
@@ -271,7 +281,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
                   <span className="text-[13px] font-semibold truncate">{section.title}</span>
                   <span
                     className={`ml-auto shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
-                      isDarkMode ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-100 text-zinc-500'
+                      isDarkMode ? 'bg-night-3 text-zinc-400' : 'bg-cream text-ink-soft'
                     }`}
                   >
                     {section.items.length}

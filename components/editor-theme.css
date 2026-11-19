@@ -6,7 +6,8 @@
  * comes from Excalidraw's CSS variables; the rest targets its class names
  * (re-check after upgrading @excalidraw/excalidraw).
  *
- * Palette mirrors the dashboard: Tailwind zinc surfaces + indigo accent.
+ * Palette mirrors the Nid Academy brand tokens in app/globals.css:
+ * paper/cream/sand surfaces (night-* in dark mode) + copper-orange accent.
  */
 
 /* ------------------------------------------------------------------ */
@@ -14,24 +15,25 @@
 /* ------------------------------------------------------------------ */
 
 .archdraw-editor .excalidraw {
-  --ad-surface: #ffffff;          /* panels */
-  --ad-border: #e4e4e7;           /* zinc-200 */
-  --ad-divider: #f4f4f5;          /* zinc-100 */
-  --ad-btn: #f4f4f5;              /* zinc-100 */
-  --ad-btn-hover: #e4e4e7;        /* zinc-200 */
-  --ad-icon: #3f3f46;             /* zinc-700 */
-  --ad-label: #71717a;            /* zinc-500 */
-  --ad-accent: #4f46e5;           /* indigo-600 */
-  --ad-accent-hover: #4338ca;     /* indigo-700 */
-  --ad-accent-soft: #e0e7ff;      /* indigo-100 */
+  --ad-surface: #fbf8f3;          /* paper */
+  --ad-border: #e4d9c9;           /* sand-line */
+  --ad-divider: #efe8dd;
+  --ad-btn: #f4f0ea;              /* cream */
+  --ad-btn-hover: #eadcc8;        /* sand */
+  --ad-icon: #2f3035;             /* ink, softened */
+  --ad-label: #62646a;            /* ink-soft */
+  --ad-accent: #c8650e;           /* brand-600 */
+  --ad-accent-hover: #a3500c;     /* brand-700 */
+  --ad-accent-soft: #fae5cc;      /* brand-100 */
   --ad-on-accent: #ffffff;
-  --ad-ring: #6366f1;             /* indigo-500 */
-  --ad-swatch-border: rgba(0, 0, 0, 0.12);
-  --ad-track: #e4e4e7;
-  --ad-shadow: 0 10px 30px -12px rgba(24, 24, 27, 0.25), 0 2px 6px -2px rgba(24, 24, 27, 0.08);
+  --ad-ring: #dd7a1f;             /* brand-500 */
+  --ad-accent-glow: rgba(200, 101, 14, 0.5);
+  --ad-swatch-border: rgba(23, 24, 27, 0.12);
+  --ad-track: #eadcc8;
+  --ad-shadow: 0 10px 30px -12px rgba(94, 48, 14, 0.22), 0 2px 6px -2px rgba(23, 24, 27, 0.08);
 
   /* Excalidraw variables mapped onto the tokens */
-  --ui-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ui-font: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --island-bg-color: var(--ad-surface);
   --popup-bg-color: var(--ad-surface);
   --sidebar-bg-color: var(--ad-surface);
@@ -56,23 +58,25 @@
   --color-slider-thumb: var(--ad-accent);
   --color-slider-track: var(--ad-track);
   --input-border-color: var(--ad-border);
+  --color-selection: var(--ad-accent); /* canvas selection box, read via getComputedStyle */
 }
 
 .archdraw-editor .excalidraw.theme--dark {
-  --ad-surface: #18181b;          /* zinc-900 */
-  --ad-border: #27272a;           /* zinc-800 */
-  --ad-divider: #27272a;
-  --ad-btn: #27272a;              /* zinc-800 */
-  --ad-btn-hover: #3f3f46;        /* zinc-700 */
-  --ad-icon: #d4d4d8;             /* zinc-300 */
-  --ad-label: #a1a1aa;            /* zinc-400 */
-  --ad-accent: #4f46e5;
-  --ad-accent-hover: #6366f1;
-  --ad-accent-soft: #312e81;      /* indigo-900 */
+  --ad-surface: #17181b;          /* night-2 */
+  --ad-border: #2c2d31;           /* night-line */
+  --ad-divider: #2c2d31;
+  --ad-btn: #212226;              /* night-3 */
+  --ad-btn-hover: #2c2d31;        /* night-line */
+  --ad-icon: #d4d4d8;
+  --ad-label: #a1a1aa;
+  --ad-accent: #c8650e;           /* brand-600 */
+  --ad-accent-hover: #dd7a1f;     /* brand-500 */
+  --ad-accent-soft: #5e300e;      /* brand-900 */
   --ad-on-accent: #ffffff;
-  --ad-ring: #818cf8;             /* indigo-400 */
+  --ad-ring: #e58e35;             /* brand-400 */
+  --ad-accent-glow: rgba(221, 122, 31, 0.45);
   --ad-swatch-border: rgba(255, 255, 255, 0.14);
-  --ad-track: #3f3f46;
+  --ad-track: #2c2d31;
   --ad-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.2);
 
   --island-bg-color: var(--ad-surface);
@@ -81,19 +85,20 @@
   --color-surface-high: var(--ad-btn-hover);
   --color-surface-mid: var(--ad-btn);
   --color-surface-low: var(--ad-btn);
-  --color-surface-lowest: #09090b;
+  --color-surface-lowest: #0e0e10; /* night */
   --color-on-surface: #e4e4e7;
-  --color-primary: #818cf8;
-  --color-primary-darker: #a5b4fc;
-  --color-primary-darkest: #a5b4fc;
-  --color-primary-hover: #a5b4fc;
+  --color-primary: #e58e35;       /* brand-400 */
+  --color-primary-darker: #ecaa62;
+  --color-primary-darkest: #ecaa62;
+  --color-primary-hover: #ecaa62;
   --color-primary-light: var(--ad-accent-soft);
-  --color-brand-hover: #a5b4fc;
-  --color-brand-active: #818cf8;
+  --color-brand-hover: #ecaa62;
+  --color-brand-active: #e58e35;
   --color-surface-primary-container: var(--ad-accent);
   --color-on-primary-container: var(--ad-on-accent);
-  --input-bg-color: #09090b;
+  --input-bg-color: #0e0e10;
   --input-border-color: var(--ad-border);
+  --color-selection: #e58e35;     /* brand-400 */
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,7 +195,7 @@
 .archdraw-editor .excalidraw .panelColumn .buttonList button.active:hover {
   background-color: var(--ad-accent);
   border-color: var(--ad-accent);
-  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.6);
+  box-shadow: 0 4px 12px -4px var(--ad-accent-glow);
 }
 
 .archdraw-editor .excalidraw .panelColumn .buttonList label.active svg,
@@ -225,7 +230,7 @@
   inset: -4px;
   border-radius: 9999px;
   box-shadow: 0 0 0 2px var(--ad-ring);
-  filter: none; /* Excalidraw inverts this in dark mode; keep our indigo ring */
+  filter: none; /* Excalidraw inverts this in dark mode; keep our brand ring */
 }
 
 .archdraw-editor .excalidraw .color-picker__button.active-color {
@@ -239,7 +244,7 @@
   border-radius: 0.5rem;
 }
 
-/* Opacity slider: indigo thumb with a white ring */
+/* Opacity slider: brand thumb with a white ring */
 .archdraw-editor .excalidraw .range-input {
   height: 4px;
   border-radius: 9999px;
@@ -275,7 +280,7 @@
 
 .archdraw-editor .excalidraw .ToolIcon .ToolIcon_type_radio:checked + .ToolIcon__icon,
 .archdraw-editor .excalidraw .ToolIcon .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
-  box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.6);
+  box-shadow: 0 4px 12px -4px var(--ad-accent-glow);
 }
 
 /* ------------------------------------------------------------------ */

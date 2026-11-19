@@ -20,12 +20,12 @@ export function projectFromTemplate(t: BoardTemplate, id = newProjectId(), now =
     isFavorite: false,
     createdAt: now,
     updatedAt: now,
-    elements: diagramToElements(t.spec),
+    elements: t.spec ? diagramToElements(t.spec) : t.build(),
   };
 }
 
 function initialProjects(): WhiteboardProject[] {
-  return TEMPLATES.slice(0, 6).map((t, idx) => ({
+  return TEMPLATES.filter(t => t.spec).slice(0, 6).map((t, idx) => ({
     ...projectFromTemplate(t, `proj-${idx + 1}`, Date.now() - 3600000 * idx),
     isFavorite: !!t.isFavorite,
   }));

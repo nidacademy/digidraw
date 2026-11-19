@@ -2,105 +2,127 @@
 
 import React, { useState } from 'react';
 import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
-import { LayoutTemplate, Sparkles, ArrowRight, Copy } from 'lucide-react';
+import { ArrowRight, LayoutTemplate } from 'lucide-react';
+import { CornerMarks, PageHeader, ScreenShell, SectionTitle, slugify, techStyles } from '@/components/screens/techUi';
 
 interface TemplatesScreenProps {
   onUseTemplate: (template: BoardTemplate) => void;
   isDarkMode: boolean;
 }
 
-const CATEGORIES = [
-  'All',
-  'Software Architecture',
-  'System Design',
-  'Database Diagrams',
-  'API Workflows',
-  'Wireframes',
-  'Mind Maps'
-];
+/** Categories in the order they first appear, so a new template's category shows up on its own. */
+const CATEGORIES = ['All', ...new Set(TEMPLATES.map(t => t.category))];
+
+/** The first few component names of a spec template, as a flow preview. */
+function previewLabels(t: BoardTemplate): string[] {
+  return t.spec ? t.spec.nodes.slice(0, 3).map(n => n.label.split('\n')[0]) : [];
+}
 
 export default function TemplatesScreen({ onUseTemplate, isDarkMode }: TemplatesScreenProps) {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const t = techStyles(isDarkMode);
 
-  const filteredTemplates = selectedCategory === 'All' 
-    ? TEMPLATES 
-    : TEMPLATES.filter(t => t.category === selectedCategory);
+  const filteredTemplates = selectedCategory === 'All' ? TEMPLATES : TEMPLATES.filter(tpl => tpl.category === selectedCategory);
+  const componentCount = TEMPLATES.reduce((n, tpl) => n + (tpl.spec?.nodes.length ?? 0), 0);
 
   return (
-    <div className={`flex-1 h-screen overflow-y-auto p-8 select-none ${
-      isDarkMode ? 'bg-zinc-950 text-zinc-100' : 'bg-zinc-50/50 text-zinc-900'
-    }`}>
-      <div className="max-w-6xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md">
-              <LayoutTemplate className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">Template Gallery</h1>
-              <p className="text-xs text-zinc-400">Ready-to-use professional whiteboards and architecture patterns</p>
-            </div>
-          </div>
-        </div>
+    <ScreenShell isDarkMode={isDarkMode}>
+      <PageHeader
+        isDarkMode={isDarkMode}
+        icon={<LayoutTemplate className="w-5 h-5" />}
+        path="~/archdraw/templates"
+        status={`${TEMPLATES.length} ready`}
+        eyebrow="template_gallery"
+        title="Templates"
+        subtitle="Ready-made architecture patterns and lesson layouts. Pick one to start a new board."
+        stats={[
+          { label: 'templates', value: String(TEMPLATES.length).padStart(2, '0') },
+          { label: 'categories', value: String(CATEGORIES.length - 1).padStart(2, '0') },
+          { label: 'components', value: componentCount.toLocaleString() },
+        ]}
+      />
 
-        {/* Categories Filter */}
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
+      {/* category filter, as tabs */}
+      <div role="tablist" aria-label="Template categories" className={`flex flex-wrap gap-1.5 p-1.5 rounded-xl border ${t.line} ${isDarkMode ? 'bg-night-2/80' : 'bg-white/80'}`}>
+        {CATEGORIES.map(cat => {
+          const active = selectedCategory === cat;
+          const count = cat === 'All' ? TEMPLATES.length : TEMPLATES.filter(tpl => tpl.category === cat).length;
+          return (
             <button
               key={cat}
+              role="tab"
+              aria-selected={active}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                selectedCategory === cat
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+              className={`h-8 px-3 inline-flex items-center gap-2 rounded-lg font-mono text-xs transition-colors ${
+                active
+                  ? 'bg-brand-600 text-white'
                   : isDarkMode
-                  ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-                  : 'bg-white hover:bg-zinc-100 text-zinc-600 border border-zinc-200'
+                    ? 'text-zinc-400 hover:bg-night-3 hover:text-zinc-100'
+                    : 'text-ink-soft hover:bg-cream hover:text-ink'
               }`}
             >
-              {cat}
+              {slugify(cat)}
+              <span className={active ? 'text-white/70' : t.faint}>{count}</span>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Template Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {filteredTemplates.map((template, idx) => (
-            <div
-              key={idx}
-              className={`group p-6 rounded-2xl border transition-all hover:shadow-xl flex flex-col justify-between ${
-                isDarkMode 
-                  ? 'bg-zinc-900/90 border-zinc-800 hover:border-indigo-500/50' 
-                  : 'bg-white border-zinc-200 hover:border-indigo-500/50'
-              }`}
-            >
-              <div>
-                <div className="flex items-start justify-between mb-4">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-500">
-                    {template.category}
+      <section>
+        <SectionTitle
+          index="01"
+          eyebrow={slugify(selectedCategory)}
+          title={selectedCategory === 'All' ? 'All templates' : selectedCategory}
+          count={filteredTemplates.length}
+          isDarkMode={isDarkMode}
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredTemplates.map(template => {
+            const labels = previewLabels(template);
+            const index = TEMPLATES.indexOf(template) + 1;
+            return (
+              <div key={template.title} className={`${t.card} flex flex-col overflow-hidden`}>
+                <CornerMarks />
+                <div className={`flex items-center justify-between gap-2 px-4 h-9 border-b font-mono text-[11px] ${t.line} ${t.faint}`}>
+                  <span>tpl_{String(index).padStart(2, '0')}</span>
+                  <span className="truncate">
+                    {template.spec ? `${template.spec.nodes.length} nodes · ${template.spec.edges.length} edges` : template.sizeLabel?.toLowerCase()}
                   </span>
-                  <span className="text-xs text-zinc-400">{template.spec.nodes.length} components</span>
                 </div>
 
-                <h3 className="font-bold text-base mb-2 group-hover:text-indigo-500 transition-colors">
-                  {template.title}
-                </h3>
-                <p className="text-xs text-zinc-400 mb-6">
-                  {template.description}
-                </p>
-              </div>
+                <div className="p-4 flex-1 flex flex-col">
+                  <span className={`${t.tag} self-start`}>{slugify(template.category)}</span>
+                  <h3 className="mt-3 font-extrabold text-[15px] leading-snug tracking-tight group-hover:text-brand-500 transition-colors">
+                    {template.title}
+                  </h3>
+                  <p className={`mt-1.5 text-[13px] leading-relaxed ${t.muted}`}>{template.description}</p>
 
-              <button
-                onClick={() => onUseTemplate(template)}
-                className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition-all transform hover:scale-[1.02]"
-              >
-                <Copy className="w-4 h-4" />
-                <span>Use Template</span>
-              </button>
-            </div>
-          ))}
+                  {labels.length > 0 && (
+                    <div className={`mt-4 flex flex-wrap items-center gap-1 font-mono text-[10.5px] ${t.muted}`}>
+                      {labels.map((label, i) => (
+                        <React.Fragment key={`${label}-${i}`}>
+                          {i > 0 && <span className="text-brand-500">→</span>}
+                          <span className={`px-1.5 py-0.5 rounded border truncate max-w-[9rem] ${t.line} ${isDarkMode ? 'bg-night-3/60' : 'bg-cream'}`}>
+                            {label}
+                          </span>
+                        </React.Fragment>
+                      ))}
+                      {(template.spec?.nodes.length ?? 0) > labels.length && <span className={t.faint}>…</span>}
+                    </div>
+                  )}
+
+                  <div className="mt-auto pt-5">
+                    <button onClick={() => onUseTemplate(template)} className={`${t.primaryBtn} w-full font-mono !text-xs`}>
+                      <span className="text-white/70">$</span> use --template
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
-      </div>
-    </div>
+      </section>
+    </ScreenShell>
   );
 }

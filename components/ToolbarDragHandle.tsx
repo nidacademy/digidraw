@@ -179,8 +179,8 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${
         isDarkMode
-          ? 'bg-zinc-900 text-zinc-500 hover:text-zinc-100 border border-zinc-800 shadow-lg'
-          : 'bg-white text-zinc-400 hover:text-zinc-700 border border-zinc-200 shadow-md'
+          ? 'bg-night-2 text-zinc-500 hover:text-brand-400 border border-night-line shadow-lg'
+          : 'bg-paper text-ink-soft hover:text-brand-600 border border-sand-line shadow-md'
       }`}
       style={{ left: grip.left, top: grip.top, width: GRIP_W, height: grip.height }}
     >

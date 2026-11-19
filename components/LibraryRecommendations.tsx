@@ -58,8 +58,8 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
     window.location.href = libraryBrowseUrl(api, isDarkMode ? 'dark' : 'light');
   };
 
-  const muted = isDarkMode ? 'text-zinc-400' : 'text-zinc-500';
-  const card = isDarkMode ? 'bg-zinc-800/60 hover:bg-zinc-800' : 'bg-zinc-50 hover:bg-zinc-100';
+  const muted = isDarkMode ? 'text-zinc-400' : 'text-ink-soft';
+  const card = isDarkMode ? 'bg-night-3/60 hover:bg-night-3' : 'bg-cream hover:bg-sand/60';
 
   return (
     <div className="h-full overflow-y-auto px-3 pb-6 pt-1" style={{ fontFamily: 'var(--ui-font)' }}>
@@ -100,7 +100,7 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
                     className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50 ${
                       isInstalled
                         ? 'bg-emerald-500/15 text-emerald-500'
-                        : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
+                        : 'bg-brand-600 hover:bg-brand-700 text-white shadow-sm'
                     }`}
                   >
                     {isBusy ? (
@@ -122,7 +122,7 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
         onClick={browseAll}
         disabled={!api}
         className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border transition-colors ${
-          isDarkMode ? 'border-zinc-700 hover:bg-zinc-800' : 'border-zinc-200 hover:bg-zinc-100'
+          isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
         }`}
       >
         <ExternalLink className="w-3.5 h-3.5" />

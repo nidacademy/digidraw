@@ -6,6 +6,14 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export default defineConfig([{
+export default defineConfig([
+  { ignores: ['desktop-next/**', 'dist-desktop/**'] },
+  {
     extends: [...next],
-}]);
+  },
+  {
+    // Electron main process: CommonJS on Node.
+    files: ['electron/**/*.cjs', 'scripts/**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+]);

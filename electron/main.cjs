@@ -1,0 +1,246 @@
+/**
+ * ArchDraw Studio as a Mac app (Electron).
+ *
+ * The app is the Next.js production build (standalone output) running as a
+ * local server inside the app, so the AI routes work like on the web. The
+ * window loads it from a FIXED address: boards, images and the library live in
+ * localStorage / IndexedDB, which belong to that address. Changing PORT makes
+ * the app start empty (move boards with Settings → Export / Restore backup).
+ *
+ * Development: `npm run dev`, then `npm run desktop:dev` opens a window on
+ * http://localhost:3000 instead of starting the bundled server.
+ */
+const { app, BrowserWindow, dialog, shell, utilityProcess, Menu } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const http = require('node:http');
+
+const PORT = 38917;
+const HOST = '127.0.0.1';
+const DEV_URL = process.env.ARCHDRAW_URL;
+const APP_URL = DEV_URL || `http://${HOST}:${PORT}`;
+const APP_ORIGIN = new URL(APP_URL).origin;
+/** Excalidraw's library catalog, opened inside the app so "Add to Excalidraw" comes back here. */
+const CATALOG_HOST = 'libraries.excalidraw.com';
+
+app.setName('ArchDraw Studio');
+
+let mainWindow = null;
+let server = null;
+
+/* ------------------------------ local server ------------------------------ */
+
+function serverDir() {
+  // Packaged: copied next to the app's resources. Unpacked (testing the build): the build output.
+  const packaged = path.join(process.resourcesPath, 'app-server');
+  return fs.existsSync(packaged) ? packaged : path.join(__dirname, '..', 'desktop-next', 'standalone');
+}
+
+function startServer() {
+  const dir = serverDir();
+  const entry = path.join(dir, 'server.js');
+  if (!fs.existsSync(entry)) throw new Error(`The app server is missing (${entry}). Run "npm run desktop:build".`);
+  server = utilityProcess.fork(entry, [], {
+    cwd: dir,
+    env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), HOSTNAME: HOST },
+    stdio: 'pipe',
+    serviceName: 'ArchDraw server',
+  });
+  server.stdout?.on('data', d => process.stdout.write(`[server] ${d}`));
+  server.stderr?.on('data', d => process.stderr.write(`[server] ${d}`));
+  server.on('exit', code => {
+    server = null;
+    if (code && !app.isQuitting) dialog.showErrorBox('ArchDraw Studio', `The app server stopped (code ${code}). Please restart the app.`);
+  });
+}
+
+/** Resolve once the server answers, or reject after `timeoutMs`. */
+function waitForServer(url, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  return new Promise((resolve, reject) => {
+    const attempt = () => {
+      const req = http.get(url, res => {
+        res.resume();
+        resolve();
+      });
+      req.on('error', () => {
+        if (Date.now() > deadline) reject(new Error(`Nothing answered at ${url}.`));
+        else setTimeout(attempt, 250);
+      });
+      req.setTimeout(2000, () => req.destroy());
+    };
+    attempt();
+  });
+}
+
+/** Is something else (not our server) already using the port? */
+function portInUse() {
+  return new Promise(resolve => {
+    const probe = require('node:net').createServer();
+    probe.once('error', () => resolve(true));
+    probe.once('listening', () => probe.close(() => resolve(false)));
+    probe.listen(PORT, HOST);
+  });
+}
+
+/* --------------------------------- window -------------------------------- */
+
+const isAppUrl = url => {
+  try {
+    return new URL(url).origin === APP_ORIGIN;
+  } catch {
+    return false;
+  }
+};
+const isCatalogUrl = url => {
+  try {
+    return new URL(url).hostname === CATALOG_HOST;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The catalog sends "Add to Excalidraw" back to the app as `<app>#addLibrary=…`.
+ * Hand that hash to the main window (lib/libraryPacks.ts listens for it) instead
+ * of loading the app a second time.
+ */
+function deliverLibraryHash(url) {
+  const hash = new URL(url).hash;
+  if (!hash || !mainWindow) return;
+  mainWindow.webContents.executeJavaScript(`location.hash = ${JSON.stringify(hash)}`).catch(() => {});
+  mainWindow.focus();
+}
+
+function watchCatalogWindow(win) {
+  const intercept = (event, url) => {
+    if (!isAppUrl(url)) return;
+    event.preventDefault();
+    deliverLibraryHash(url);
+    win.close();
+  };
+  win.webContents.on('will-navigate', intercept);
+  win.webContents.on('will-redirect', intercept);
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAppUrl(url)) {
+      deliverLibraryHash(url);
+      win.close();
+    } else {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 900,
+    minHeight: 600,
+    title: 'ArchDraw Studio',
+    backgroundColor: '#0e0e10',
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+  mainWindow.once('ready-to-show', () => mainWindow.show());
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    // The library catalog opens in an app window so its "Add" button can reach the app.
+    if (isCatalogUrl(url)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: { width: 1200, height: 850, parent: mainWindow, title: 'Excalidraw libraries' },
+      };
+    }
+    // The catalog may open the app again with the library in the hash.
+    if (isAppUrl(url)) {
+      deliverLibraryHash(url);
+      return { action: 'deny' };
+    }
+    // Everything else (Get a key, docs…) goes to the default browser.
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  mainWindow.webContents.on('did-create-window', watchCatalogWindow);
+
+  // Keep the main window on the app; outside links open in the browser.
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (isAppUrl(url)) return;
+    event.preventDefault();
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+  mainWindow.loadURL(APP_URL);
+}
+
+/* ---------------------------------- menu --------------------------------- */
+
+function buildMenu() {
+  const template = [
+    { role: 'appMenu' },
+    { role: 'fileMenu' },
+    { role: 'editMenu' },
+    {
+      label: 'View',
+      submenu: [
+        { role: 'reload' },
+        { role: 'forceReload' },
+        { role: 'toggleDevTools' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' },
+      ],
+    },
+    { role: 'windowMenu' },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/* -------------------------------- lifecycle ------------------------------- */
+
+// One copy only: a second one would fight over the port and the data.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  app.whenReady().then(async () => {
+    buildMenu();
+    try {
+      if (!DEV_URL) {
+        if (await portInUse()) {
+          throw new Error(`Port ${PORT} is already used by another program. Close it and open ArchDraw Studio again.`);
+        }
+        startServer();
+      }
+      await waitForServer(APP_URL);
+      createWindow();
+    } catch (error) {
+      dialog.showErrorBox('ArchDraw Studio could not start', error instanceof Error ? error.message : String(error));
+      app.quit();
+    }
+  });
+
+  // Mac apps stay open without windows; clicking the Dock icon reopens one.
+  app.on('activate', () => {
+    if (!mainWindow && app.isReady() && (DEV_URL || server)) createWindow();
+  });
+
+  app.on('before-quit', () => {
+    app.isQuitting = true;
+    server?.kill();
+  });
+}

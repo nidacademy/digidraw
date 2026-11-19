@@ -19,6 +19,7 @@ import '@excalidraw/excalidraw/index.css';
 import './editor-theme.css';
 import type {
   AppState,
+  BinaryFileData,
   BinaryFiles,
   ExcalidrawImperativeAPI,
   ExcalidrawInitialDataState,
@@ -29,6 +30,8 @@ import {
   EyeOff,
   SlidersHorizontal,
   Library as LibraryIcon,
+  Lock,
+  LockOpen,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -37,13 +40,11 @@ import {
   Play,
   Sparkles,
   Sun,
-  Wand2,
   X,
   Zap,
 } from 'lucide-react';
 import type { SavedAppState, WhiteboardProject } from '@/types/whiteboard';
 import type { DiagramSpec } from '@/lib/diagramSpec';
-import { diagramToElements } from '@/lib/archShapes';
 import { loadFiles, saveFiles } from '@/lib/storage';
 import { isAllowedLibraryUrl, libraryAdapter, libraryMigrationAdapter } from '@/lib/libraryStore';
 import LibraryRecommendations from '@/components/LibraryRecommendations';
@@ -58,11 +59,11 @@ import {
   takePendingLibraryImport,
 } from '@/lib/libraryPacks';
 import AiDiagramModal from '@/components/AiDiagramModal';
-
-/** AI diagram generation is switched off for now. Set to true to bring back the button, menu items and dialog. */
-const AI_ENABLED = false;
+import LaserOverlay from '@/components/LaserOverlay';
 
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
+import BrandMark from '@/components/BrandMark';
+import { realignNidRows } from '@/lib/nidStyle';
 
 export interface SavePayload {
   elements: ExcalidrawElement[];
@@ -87,9 +88,22 @@ interface ArchEditorProps {
 
 const SAVE_DELAY_MS = 400;
 
-/** Frames ordered like reading a page: top-to-bottom rows, left-to-right within a row. */
+const slideNumber = (el: ExcalidrawElement) => {
+  const name = 'name' in el && typeof el.name === 'string' ? el.name : '';
+  const m = name.match(/^\s*(\d+)/);
+  return m ? Number(m[1]) : null;
+};
+
+/**
+ * Slide order: when every frame name starts with a number ("1 - مقدمة"), follow
+ * the numbers, so right-to-left boards present correctly. Otherwise read like a
+ * page: top-to-bottom rows, left-to-right within a row.
+ */
 function orderSlides(elements: readonly ExcalidrawElement[]): ExcalidrawElement[] {
   const frames = elements.filter(el => !el.isDeleted && (el.type === 'frame' || el.type === 'magicframe'));
+  if (frames.length && frames.every(f => slideNumber(f) !== null)) {
+    return [...frames].sort((a, b) => slideNumber(a)! - slideNumber(b)!);
+  }
   return [...frames].sort((a, b) => (Math.abs(a.y - b.y) > 120 ? a.y - b.y : a.x - b.x));
 }
 
@@ -219,8 +233,10 @@ export default function ArchEditor({
     const remeasure = () => {
       const current = api.getSceneElementsIncludingDeleted();
       if (!current.some(el => el.type === 'text' && !el.isDeleted)) return;
+      const remeasured = restoreElements(current, null, { refreshDimensions: true, repairBindings: true });
       api.updateScene({
-        elements: restoreElements(current, null, { refreshDimensions: true, repairBindings: true }),
+        // Multi-colour text rows (Nid Academy pieces) are re-spaced after measuring.
+        elements: realignNidRows(remeasured) ?? remeasured,
         captureUpdate: CaptureUpdateAction.NEVER,
       });
     };
@@ -267,21 +283,26 @@ export default function ArchEditor({
 
   /* ----------------------------- AI insert ----------------------------- */
 
-  const insertDiagram = useCallback(
-    (spec: DiagramSpec) => {
-      if (!api) return;
+  const insertElements = useCallback(
+    (created: ExcalidrawElement[], files?: BinaryFileData[]) => {
+      if (!api || !created.length) return;
+      // Pictures first, so the image elements find their data when drawn (saved to IndexedDB by onChange).
+      if (files?.length) api.addFiles(files);
       const existing = api.getSceneElements();
-      let offset = { x: 0, y: 0 };
+      let placed = created;
       if (existing.length) {
+        // Place the new content to the right of the board, vertically centred on it.
         const [, minY, maxX, maxY] = getCommonBounds(existing);
-        offset = { x: maxX + 200, y: (minY + maxY) / 2 };
+        const [cMinX, cMinY, , cMaxY] = getCommonBounds(created);
+        const dx = maxX + 200 - cMinX;
+        const dy = (minY + maxY) / 2 - (cMinY + cMaxY) / 2;
+        placed = created.map(el => ({ ...el, x: el.x + dx, y: el.y + dy }) as ExcalidrawElement);
       }
-      const created = diagramToElements(spec, offset);
       api.updateScene({
-        elements: [...api.getSceneElementsIncludingDeleted(), ...created],
+        elements: [...api.getSceneElementsIncludingDeleted(), ...placed],
         captureUpdate: CaptureUpdateAction.IMMEDIATELY, // undoable
       });
-      api.scrollToContent(created, { fitToViewport: true, viewportZoomFactor: 0.8, animate: true });
+      api.scrollToContent(placed, { fitToViewport: true, viewportZoomFactor: 0.8, animate: true });
     },
     [api],
   );
@@ -325,6 +346,10 @@ export default function ArchEditor({
   /* Presentation controls (menu, zoom, slide bar, tip) are hidden while presenting.
    * The toggle button in the bottom-right corner shows and hides them. */
   const [controlsShown, setControlsShown] = useState(false);
+  /* While presenting, the view is locked by default: mouse drags, wheel and pinch
+   * don't pan or zoom, so drawing over the slides with an external screen
+   * annotation tool doesn't move them. Slides change with the keys and buttons. */
+  const [viewLocked, setViewLocked] = useState(true);
 
   const startPresentation = useCallback(() => {
     flushSave();
@@ -333,6 +358,7 @@ export default function ArchEditor({
     setSlides(api ? orderSlides(api.getSceneElements()) : []);
     setSlideIdx(0);
     setLaserOn(false);
+    setViewLocked(true);
     onStartPresentation();
   }, [api, flushSave, onStartPresentation]);
 
@@ -351,12 +377,8 @@ export default function ArchEditor({
     [slides, slideIdx, goToSlide],
   );
 
-  const toggleLaser = useCallback(() => {
-    if (!api) return;
-    const next = !laserOn;
-    api.setActiveTool({ type: next ? 'laser' : 'hand' });
-    setLaserOn(next);
-  }, [api, laserOn]);
+  // Our own laser (LaserOverlay): Excalidraw's laser pans the view in view mode.
+  const toggleLaser = useCallback(() => setLaserOn(v => !v), []);
 
   useEffect(() => {
     if (!presenting) return;
@@ -371,6 +393,15 @@ export default function ArchEditor({
         l: toggleLaser,
         L: toggleLaser,
       };
+      // Locked view: no keyboard zoom (Ctrl/⌘ + = - 0, Shift+1/2) either.
+      const zoomKey =
+        ((e.ctrlKey || e.metaKey) && ['=', '+', '-', '_', '0'].includes(e.key)) ||
+        (e.shiftKey && ['!', '@', '1', '2'].includes(e.key));
+      if (viewLocked && zoomKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       const action = keys[e.key];
       if (!action) return;
       e.preventDefault();
@@ -379,7 +410,45 @@ export default function ArchEditor({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [presenting, step, toggleLaser, exitPresentation]);
+  }, [presenting, step, toggleLaser, exitPresentation, viewLocked]);
+
+  // Locked view: stop pointer, wheel, touch and pinch events before Excalidraw sees them
+  // (capture phase on our wrapper). Our own controls and the laser pointer still work.
+  useEffect(() => {
+    const area = canvasAreaRef.current;
+    if (!presenting || !viewLocked || !area) return;
+    const isControl = (t: EventTarget | null) =>
+      t instanceof Element && !!t.closest('[data-present-control], [data-present-toggle], [data-laser-overlay]');
+    const block = (e: Event) => {
+      if (isControl(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const types = ['wheel', 'pointerdown', 'touchstart', 'touchmove', 'gesturestart', 'gesturechange', 'dblclick', 'contextmenu'];
+    types.forEach(t => area.addEventListener(t, block, { capture: true, passive: false }));
+    return () => types.forEach(t => area.removeEventListener(t, block, { capture: true }));
+  }, [presenting, viewLocked]);
+
+  // Keep the current slide fitted when the window changes size during a presentation.
+  useEffect(() => {
+    if (!presenting) return;
+    let raf = 0;
+    const refit = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const target = slides[slideIdx];
+        const all = api?.getSceneElements() ?? [];
+        if (api && (target || all.length)) {
+          api.scrollToContent(target ?? all, { fitToViewport: true, viewportZoomFactor: 0.92, animate: false });
+        }
+      });
+    };
+    window.addEventListener('resize', refit);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', refit);
+    };
+  }, [presenting, api, slides, slideIdx]);
 
   /* -------------------------------- UI -------------------------------- */
 
@@ -390,8 +459,12 @@ export default function ArchEditor({
   };
 
   const pill = isDarkMode
-    ? 'bg-zinc-900 border-zinc-700 text-zinc-100 hover:bg-zinc-800'
-    : 'bg-white border-zinc-200 text-zinc-800 hover:bg-zinc-50';
+    ? 'bg-night-2 border-night-line text-zinc-100 hover:bg-night-3'
+    : 'bg-paper border-sand-line text-ink hover:bg-cream';
+
+  const headerMuted = isDarkMode
+    ? 'text-zinc-400 hover:bg-night-3'
+    : 'text-ink-soft hover:bg-cream';
 
   const renderTopRightUI = () => {
     if (presenting) return null;
@@ -403,13 +476,11 @@ export default function ArchEditor({
             <Minimize2 className="w-4 h-4" />
           </button>
         )}
-        {AI_ENABLED && (
-          <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
-            className="h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-sm">
-            <Sparkles className="w-4 h-4" />
-            <span className="hidden sm:inline">AI Diagram</span>
-          </button>
-        )}
+        <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
+          className="h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 shadow-sm">
+          <Sparkles className="w-4 h-4" />
+          <span className="hidden sm:inline">AI Diagram</span>
+        </button>
         <button onClick={startPresentation} title="Present (frames become slides)"
           className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${pill}`}>
           <Play className="w-4 h-4" />
@@ -425,18 +496,16 @@ export default function ArchEditor({
     <div className="flex-1 flex flex-col h-screen overflow-hidden">
       {showHeader && (
         <header className={`h-12 shrink-0 flex items-center gap-3 px-3 border-b ${
-          isDarkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-100' : 'bg-white border-zinc-200 text-zinc-900'
+          isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-paper border-sand-line text-ink'
         }`}>
           <button onClick={() => { flushSave(); onBack(); }} title="Back to boards"
-            className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-inherit hover:bg-zinc-500/10">
+            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold hover:text-inherit ${headerMuted}`}>
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Boards</span>
           </button>
-          <div className="w-px h-5 bg-zinc-500/20" />
+          <div className={`w-px h-5 ${isDarkMode ? 'bg-night-line' : 'bg-sand-line'}`} />
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 shrink-0 rounded-md bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white">
-              <Wand2 className="w-3.5 h-3.5" />
-            </div>
+            <BrandMark size={26} className="shrink-0" />
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
@@ -446,19 +515,19 @@ export default function ArchEditor({
                 if (e.key === 'Escape') { setTitle(project.title); (e.target as HTMLInputElement).blur(); }
               }}
               aria-label="Board title"
-              className="min-w-0 w-48 sm:w-72 bg-transparent px-2 py-1 rounded-md text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:bg-zinc-500/10"
+              className="min-w-0 w-48 sm:w-72 bg-transparent px-2 py-1 rounded-md text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 hover:bg-brand-500/10"
             />
-            <span className="hidden md:inline text-[11px] text-zinc-400 whitespace-nowrap">
+            <span className={`hidden md:inline text-[11px] whitespace-nowrap ${isDarkMode ? 'text-zinc-400' : 'text-ink-soft'}`}>
               {saveState === 'saving' ? 'Saving…' : 'Saved locally'}
             </span>
           </div>
           <div className="flex-1" />
           <button onClick={onToggleDarkMode} title="Toggle dark mode"
-            className="p-2 rounded-lg text-zinc-400 hover:text-inherit hover:bg-zinc-500/10">
+            className={`p-2 rounded-lg hover:text-inherit ${headerMuted}`}>
             {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <button onClick={onToggleFocus} title="Focus mode (hide the header bar)"
-            className="p-2 rounded-lg text-zinc-400 hover:text-inherit hover:bg-zinc-500/10">
+            className={`p-2 rounded-lg hover:text-inherit ${headerMuted}`}>
             <Maximize2 className="w-4 h-4" />
           </button>
         </header>
@@ -485,11 +554,9 @@ export default function ArchEditor({
             <MainMenu.Item icon={<ArrowLeft />} onSelect={() => { flushSave(); onBack(); }}>
               Back to boards
             </MainMenu.Item>
-            {AI_ENABLED && (
-              <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
-                Generate with AI
-              </MainMenu.Item>
-            )}
+            <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
+              Generate with AI
+            </MainMenu.Item>
             <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
               Present
             </MainMenu.Item>
@@ -520,16 +587,14 @@ export default function ArchEditor({
                 <span className="font-extrabold tracking-tight text-3xl">ArchDraw Studio</span>
               </WelcomeScreen.Center.Logo>
               <WelcomeScreen.Center.Heading>
-                {AI_ENABLED ? 'Sketch your system, or describe it and let AI draw it.' : 'Sketch your system architecture.'}
+                Sketch your system, or describe it and let AI draw it.
                 <br />
                 Shape library has servers, databases, queues and more.
               </WelcomeScreen.Center.Heading>
               <WelcomeScreen.Center.Menu>
-                {AI_ENABLED && (
-                  <WelcomeScreen.Center.MenuItem icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
-                    Generate with AI
-                  </WelcomeScreen.Center.MenuItem>
-                )}
+                <WelcomeScreen.Center.MenuItem icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
+                  Generate with AI
+                </WelcomeScreen.Center.MenuItem>
                 <WelcomeScreen.Center.MenuItemLoadScene />
                 <WelcomeScreen.Center.MenuItemHelp />
               </WelcomeScreen.Center.Menu>
@@ -562,26 +627,34 @@ export default function ArchEditor({
 
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
 
+        {presenting && laserOn && <LaserOverlay />}
         {presenting && (
-          <div data-present-control className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 px-2 py-1.5 rounded-full bg-zinc-900/95 text-zinc-100 border border-zinc-700 shadow-2xl backdrop-blur">
+          <div data-present-control className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 px-2 py-1.5 rounded-full bg-night-2/95 text-zinc-100 border border-night-line shadow-2xl backdrop-blur">
             <button onClick={() => step(-1)} disabled={slideIdx === 0 || !slides.length}
-              className="p-2 rounded-full hover:bg-zinc-800 disabled:opacity-30" title="Previous (←)">
+              className="p-2 rounded-full hover:bg-night-3 disabled:opacity-30" title="Previous (←)">
               <ChevronLeft className="w-4 h-4" />
             </button>
             <span className="px-2 text-xs font-semibold tabular-nums min-w-[92px] text-center">
               {slides.length ? `Slide ${slideIdx + 1} / ${slides.length}` : 'Whole board'}
             </span>
             <button onClick={() => step(1)} disabled={!slides.length || slideIdx === slides.length - 1}
-              className="p-2 rounded-full hover:bg-zinc-800 disabled:opacity-30" title="Next (→ / Space)">
+              className="p-2 rounded-full hover:bg-night-3 disabled:opacity-30" title="Next (→ / Space)">
               <ChevronRight className="w-4 h-4" />
             </button>
-            <div className="w-px h-5 bg-zinc-700 mx-1" />
+            <div className="w-px h-5 bg-night-line mx-1" />
+            <button
+              onClick={() => setViewLocked(v => !v)}
+              title={viewLocked ? 'View locked: drawing or scrolling won\'t move the slide (click to unlock)' : 'View unlocked: drag and scroll move the slide (click to lock)'}
+              aria-pressed={viewLocked}
+              className={`p-2 rounded-full ${viewLocked ? 'text-brand-400 hover:bg-night-3' : 'bg-brand-600 text-white'}`}>
+              {viewLocked ? <Lock className="w-4 h-4" /> : <LockOpen className="w-4 h-4" />}
+            </button>
             <button onClick={toggleLaser} title="Laser pointer (L)"
-              className={`p-2 rounded-full ${laserOn ? 'bg-red-600 text-white' : 'hover:bg-zinc-800'}`}>
+              className={`p-2 rounded-full ${laserOn ? 'bg-red-600 text-white' : 'hover:bg-night-3'}`}>
               <Zap className="w-4 h-4" />
             </button>
             <button onClick={exitPresentation} title="Exit (Esc)"
-              className="ml-1 flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-red-600 text-xs font-semibold">
+              className="ml-1 flex items-center gap-1 px-3 py-1.5 rounded-full bg-night-3 hover:bg-red-600 text-xs font-semibold">
               <X className="w-3.5 h-3.5" />
               Exit
             </button>
@@ -589,6 +662,7 @@ export default function ArchEditor({
         )}
         {presenting && (
           <button
+            data-present-toggle
             onClick={() => setControlsShown(v => !v)}
             title={controlsShown ? 'Hide controls' : 'Show controls'}
             aria-label={controlsShown ? 'Hide presentation controls' : 'Show presentation controls'}
@@ -596,27 +670,25 @@ export default function ArchEditor({
             className={`absolute bottom-5 right-5 z-[61] w-11 h-11 rounded-full flex items-center justify-center border shadow-2xl backdrop-blur transition-all ${
               controlsShown
                 ? 'bg-brand-600 border-brand-500 text-white hover:bg-brand-700'
-                : 'bg-zinc-900/80 border-zinc-700 text-zinc-300 opacity-60 hover:opacity-100 hover:text-white'
+                : 'bg-night-2/80 border-night-line text-zinc-300 opacity-60 hover:opacity-100 hover:text-white'
             }`}
           >
             {controlsShown ? <EyeOff className="w-[18px] h-[18px]" /> : <SlidersHorizontal className="w-[18px] h-[18px]" />}
           </button>
         )}
         {presenting && !slides.length && (
-          <div data-present-control className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-zinc-900/90 text-zinc-300 text-[11px] border border-zinc-700">
+          <div data-present-control className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-night-2/90 text-zinc-300 text-[11px] border border-night-line">
             Tip: draw frames (press F) around sections to turn them into slides.
           </div>
         )}
       </div>
 
-      {AI_ENABLED && (
-        <AiDiagramModal
-          isOpen={aiOpen}
-          onClose={() => setAiOpen(false)}
-          onDiagram={insertDiagram}
-          isDarkMode={isDarkMode}
-        />
-      )}
+      <AiDiagramModal
+        isOpen={aiOpen}
+        onClose={() => setAiOpen(false)}
+        onInsert={insertElements}
+        isDarkMode={isDarkMode}
+      />
     </div>
   );
 }
