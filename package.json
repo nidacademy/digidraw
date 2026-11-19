@@ -16,7 +16,7 @@
     "@anthropic-ai/sdk": "^1.10.0",
     "@excalidraw/excalidraw": "^0.18.1",
     "@google/genai": "^2.4.0",
-    "lucide-react": "^0.553.0",
+    "lucide-react": "^1.73.0",
     "next": "^15.4.9",
     "postcss": "^8.5.6",
     "react": "^19.2.1",
