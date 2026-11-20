@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-20
+
+### Added
+- **Windows app**: a 64-bit installer (`Skairo-<version>-Setup-x64.exe`) for Windows 10 and 11, with Start menu and desktop shortcuts. Same features as the Mac app; boards are stored in `%APPDATA%\Skairo`.
+- Release workflow that builds the Mac and Windows apps on GitHub Actions for each version tag.
+
+### Changed
+- **Mac app**: closing the window no longer quits the app; click the Dock icon to open it again, and quit with ⌘Q.
+
 ## [0.2.0] - 2026-11-19
 
 - **Skairo** · *Ideas deserve a canvas.* New name, tagline, logo and browser and Mac app icons, with neutral names for the course templates, AI looks and library pack. Boards, images, the shape library, keys and settings saved by earlier builds are moved over on first start.

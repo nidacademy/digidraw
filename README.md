@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/nidacademy/skairo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/skairo?style=flat-square&color=dd7a1f&label=release"></a>
-  <img alt="Platform: macOS and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20web-17181b?style=flat-square">
+  <img alt="Platform: macOS, Windows and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20web-17181b?style=flat-square">
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
@@ -25,7 +25,7 @@
   <a href="#screenshots">Screenshots</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#ai-providers">AI providers</a> ·
-  <a href="#mac-app">Mac app</a> ·
+  <a href="#desktop-app">Desktop app</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#data-and-privacy">Data &amp; privacy</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
@@ -33,7 +33,7 @@
 
 **Skairo** · *Ideas deserve a canvas.*
 
-An intelligent visual workspace to sketch, think, design and create: architecture diagrams, course lessons, mind maps and presentations. It is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac app**, and everything is stored on your own machine.
+An intelligent visual workspace to sketch, think, design and create: architecture diagrams, course lessons, mind maps and presentations. It is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac or Windows app**, and everything is stored on your own machine.
 
 ---
 
@@ -45,13 +45,17 @@ An intelligent visual workspace to sketch, think, design and create: architectur
     <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.dmg</code></td>
   </tr>
   <tr>
+    <td><b>Windows app</b> (Windows 10 or 11, 64-bit)</td>
+    <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>Setup-x64.exe</code></td>
+  </tr>
+  <tr>
     <td><b>Web app</b></td>
     <td>Run it locally, see <a href="#getting-started">Getting started</a></td>
   </tr>
 </table>
 
 > [!NOTE]
-> The Mac app is not signed with an Apple Developer certificate. The first time, right-click **Skairo** in Applications → **Open** → **Open**. After that it opens normally.
+> The apps are not code-signed. **Mac**: the first time, right-click **Skairo** in Applications → **Open** → **Open**; after that it opens normally. **Windows**: if SmartScreen says "Windows protected your PC", click **More info** → **Run anyway** once.
 
 ## Features
 
@@ -68,7 +72,7 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 | 🎞️ | **Presentation mode** | Frames become slides. Arrow keys, a laser pointer, a right-click presenter tools menu (laser, spotlight, pen, highlighter, shapes, arrows, text, zoom), an optional view lock and hidden controls. |
 | 🎨 | **Customization** | Your own logo, app name, tagline, accent colour and interface font, set in Settings. |
 | 💾 | **Local first** | Boards in localStorage, images and libraries in IndexedDB. Export a single board as `.excalidraw` or everything as a backup. |
-| 🖥️ | **Mac app** | The same app in its own window, with the AI server bundled inside. |
+| 🖥️ | **Mac and Windows apps** | The same app in its own window, with the AI server bundled inside. |
 
 ## Screenshots
 
@@ -102,7 +106,7 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 ### Requirements
 
 - **Node.js 20 or later** (22 LTS recommended, see `.nvmrc`) and npm
-- macOS, Windows or Linux for the web app; macOS on Apple Silicon for the Mac app build
+- macOS, Windows or Linux for the web app; macOS on Apple Silicon for the Mac app build, Windows for the Windows app build
 - An API key for at least one AI provider, only if you want AI generation
 
 ### Install and run
@@ -130,8 +134,8 @@ cp .env.example .env.local   # then set GEMINI_API_KEY
 | `npm run lint` | ESLint 9 with the React compiler rules |
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm run desktop:dev` | Electron window on a running `npm run dev` |
-| `npm run desktop:app` | Build the Mac `.app` only (fast) |
-| `npm run desktop:build` | Build the Mac `.dmg` into `dist-desktop/` |
+| `npm run desktop:app` | Build the desktop app folder only (fast) |
+| `npm run desktop:build` | Build the installer for this platform into `dist-desktop/` (`.dmg` on a Mac, `.exe` on Windows) |
 
 > [!WARNING]
 > `npm run build` writes to the same `.next` folder as `npm run dev`. If a dev server is running, it starts answering 500: stop it, delete `.next` and start it again. The Mac app build uses its own folder (`desktop-next/`) and does not have this problem.
@@ -159,13 +163,16 @@ The user picks one service that **writes the diagram** and, optionally, one that
 
 Every model field is editable, and **Test** checks a key and lists the models it can use.
 
-## Mac app
+## Desktop app
 
-The Mac app is the same Next.js app running as a local server inside Electron, so AI generation works exactly as on the web.
+The Mac and Windows apps are the same Next.js app running as a local server inside Electron, so AI generation works exactly as on the web.
 
 ```bash
-npm run desktop:build      # → dist-desktop/Skairo-<version>-arm64.dmg
+npm run desktop:build      # on a Mac → dist-desktop/Skairo-<version>-arm64.dmg
+                           # on Windows → dist-desktop/Skairo-<version>-Setup-x64.exe
 ```
+
+Each app is built on its own platform. Pushing a `v<version>` tag builds both on GitHub Actions and attaches them to a draft release.
 
 - Data lives in the app's own storage, separate from your browser. Move boards with **Settings → Export backup** in the browser and **Restore backup** in the app.
 - `.env` files are not bundled; enter keys in Settings.
@@ -215,9 +222,9 @@ app/                 Next.js App Router: page, layout, global styles, API routes
 components/          WhiteboardApp, ArchEditor, Sidebar, library panels, AI dialog
 components/screens/  Home, My Whiteboards, Templates, Settings and the shared look (techUi.tsx)
 lib/                 Composition, layouts, composer, templates, AI providers, storage, library packs
-electron/            Mac app main process
-scripts/             Mac app build and packaging hooks
-docs/                Architecture, AI providers, Mac app
+electron/            Desktop app main process
+scripts/             Desktop app build and packaging hooks
+docs/                Architecture, AI providers, desktop app
 ```
 
 ## Keyboard shortcuts
@@ -268,7 +275,13 @@ The app is not signed. Right-click it in Applications → <b>Open</b> → <b>Ope
 </details>
 
 <details>
-<summary><b>The Mac app starts with no boards</b></summary>
+<summary><b>Windows says "Windows protected your PC"</b></summary>
+
+The installer is not signed. Click <b>More info</b> → <b>Run anyway</b> once.
+</details>
+
+<details>
+<summary><b>The desktop app starts with no boards</b></summary>
 
 The app has its own storage. Export a backup in the browser (Settings → Export backup) and restore it in the app.
 </details>

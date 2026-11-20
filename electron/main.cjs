@@ -1,5 +1,5 @@
 /**
- * Skairo as a Mac app (Electron).
+ * Skairo as a desktop app (Electron), on macOS and Windows.
  *
  * The app is the Next.js production build (standalone output) running as a
  * local server inside the app, so the AI routes work like on the web. The
@@ -22,8 +22,11 @@ const APP_URL = DEV_URL || `http://${HOST}:${PORT}`;
 const APP_ORIGIN = new URL(APP_URL).origin;
 /** Excalidraw's library catalog, opened inside the app so "Add to Excalidraw" comes back here. */
 const CATALOG_HOST = 'libraries.excalidraw.com';
+const isMac = process.platform === 'darwin';
 
 app.setName('Skairo');
+// Windows groups the taskbar button and shortcuts by this id (the appId in package.json).
+if (process.platform === 'win32') app.setAppUserModelId('app.skairo.desktop');
 // Boards, images and keys live in the app's data folder. Copies installed under the
 // app's earlier name have theirs in the old folder: move it once (lib/legacyData.ts
 // then renames the keys inside); if it can't be moved, keep using it.
@@ -200,8 +203,9 @@ function createWindow() {
 /* ---------------------------------- menu --------------------------------- */
 
 function buildMenu() {
+  // The app menu (About, Hide, Quit…) exists only on the Mac; Windows has Exit under File.
   const template = [
-    { role: 'appMenu' },
+    ...(isMac ? [{ role: 'appMenu' }] : []),
     { role: 'fileMenu' },
     { role: 'editMenu' },
     {
@@ -250,6 +254,10 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   // Mac apps stay open without windows; clicking the Dock icon reopens one.
+  // Elsewhere, closing the last window quits (and stops the server).
+  app.on('window-all-closed', () => {
+    if (!isMac) app.quit();
+  });
   app.on('activate', () => {
     if (!mainWindow && app.isReady() && (DEV_URL || server)) createWindow();
   });

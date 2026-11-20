@@ -50,14 +50,11 @@ AI providers, technical screen design and Mac app
 ## Releases
 
 1. Update the version in `package.json` and move **Unreleased** in `CHANGELOG.md` under the new version.
-2. `npm run desktop:build` → `dist-desktop/Skairo-<version>-arm64.dmg`.
-3. Tag and publish:
+2. Commit, then tag and push: `git tag v<version> && git push origin master v<version>`.
+3. The Release workflow (`.github/workflows/release.yml`) builds the Mac `.dmg` and the Windows `Setup-x64.exe` and attaches them to a draft release for the tag.
+4. Add the notes and publish it: `gh release edit v<version> --notes-file <notes.md> --draft=false`.
 
-```bash
-git tag v<version> && git push origin v<version>
-gh release create v<version> "dist-desktop/Skairo-<version>-arm64.dmg#Skairo-<version>-arm64.dmg" \
-  --title "Skairo <version>" --notes-file <notes.md>
-```
+To build one app locally, run `npm run desktop:build` on that platform (`.dmg` on a Mac, `.exe` on Windows).
 
 ## Secrets
 

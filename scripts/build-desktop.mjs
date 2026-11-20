@@ -1,5 +1,8 @@
 /**
- * Builds the Mac app: `npm run desktop:build`.
+ * Builds the desktop app for the platform it runs on: `npm run desktop:build`.
+ * On a Mac it makes the Mac app, on Windows the Windows installer. Each needs
+ * to be built on its own platform: the server's sharp binaries are per platform
+ * (the release workflow builds both, see .github/workflows/release.yml).
  *
  * 1. Next.js production build into `desktop-next/` (not `.next/`, so a running
  *    `npm run dev` keeps working).
@@ -7,8 +10,9 @@
  *    Next leaves out on purpose.
  * 3. Packages it with electron-builder (config in package.json → "build").
  *
- * Result: dist-desktop/Skairo-<version>-arm64.dmg (and the .app under dist-desktop/mac-arm64).
- * Pass --dir to skip the .dmg and only make the .app (faster).
+ * Result: dist-desktop/Skairo-<version>-arm64.dmg (and the .app under dist-desktop/mac-arm64),
+ * or dist-desktop/Skairo-<version>-Setup-x64.exe (and the app under dist-desktop/win-unpacked).
+ * Pass --dir to skip the installer and only make the app folder (faster).
  */
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, rmSync } from 'node:fs';
@@ -18,8 +22,11 @@ const root = path.resolve(import.meta.dirname, '..');
 const distDir = 'desktop-next';
 const standalone = path.join(root, distDir, 'standalone');
 
+const isWindows = process.platform === 'win32';
+
 function run(cmd, args, env = {}) {
-  const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } });
+  // On Windows `npx` is `npx.cmd`, which only runs through a shell.
+  const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit', shell: isWindows, env: { ...process.env, ...env } });
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
@@ -37,5 +44,11 @@ for (const f of ['.env', '.env.local', '.env.production', '.env.production.local
   rmSync(path.join(standalone, f), { force: true });
 }
 
+const platform = { darwin: '--mac', win32: '--win' }[process.platform];
+if (!platform) {
+  console.error(`The desktop app is built on macOS or Windows, not ${process.platform}.`);
+  process.exit(1);
+}
 const dirOnly = process.argv.includes('--dir');
-run('npx', ['electron-builder', '--mac', ...(dirOnly ? ['--dir'] : [])]);
+// Never upload from here (electron-builder would on a CI tag build); releases are made separately.
+run('npx', ['electron-builder', platform, '--publish', 'never', ...(dirOnly ? ['--dir'] : [])]);

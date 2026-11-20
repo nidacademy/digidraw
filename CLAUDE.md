@@ -15,7 +15,7 @@ Skairo ("Ideas deserve a canvas.") is an intelligent visual workspace: a whitebo
 - `npm run build`: production build (`output: 'standalone'`). It fails on TypeScript errors but ignores ESLint. It writes to the same `.next` folder as `npm run dev`, so a running dev server starts answering 500 afterwards: stop it, delete `.next` and restart it.
 - `npm run lint`: ESLint 9 flat config. It includes the React-compiler rules, so calling `setState` synchronously inside `useEffect` or writing refs during render is an error.
 - `npm run typecheck`: type-check only (`tsc --noEmit`)
-- `npm run desktop:build`: the Mac app (`dist-desktop/Skairo-<version>-arm64.dmg`, unsigned, for personal use). `npm run desktop:app` makes only the `.app` (faster). `npm run desktop:dev` opens an Electron window on a running `npm run dev`.
+- `npm run desktop:build`: the desktop app for the platform it runs on, unsigned: `dist-desktop/Skairo-<version>-arm64.dmg` on a Mac, `dist-desktop/Skairo-<version>-Setup-x64.exe` (NSIS) on Windows. Each must be built on its own platform (sharp's binaries are per platform). `npm run desktop:app` makes only the app folder (faster). `npm run desktop:dev` opens an Electron window on a running `npm run dev`.
 
 CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `typecheck` and `build`. There is no test suite. To check UI changes, run the app and drive it in a browser, in light and dark mode; check AI changes with one left-to-right and one Arabic description.
 
@@ -117,12 +117,14 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 
 Use the `@/*` path alias for imports from the repo root.
 
-**Mac app** (`electron/main.cjs`, `scripts/build-desktop.mjs`, `scripts/after-pack.cjs`, electron-builder config under `build` in `package.json`):
+**Desktop app, Mac and Windows** (`electron/main.cjs`, `scripts/build-desktop.mjs`, `scripts/after-pack.cjs`, electron-builder config under `build` in `package.json`, `.github/workflows/release.yml`):
+- Releases: pushing a `v<version>` tag runs the Release workflow, which builds the `.dmg` on macos-latest and the `.exe` on windows-latest and attaches both to a draft release. `build-desktop.mjs` passes `--publish never`, so electron-builder never uploads by itself.
+- Platform differences in `main.cjs`: the `appMenu` role and staying open without windows are Mac only; on Windows closing the last window quits, and `setAppUserModelId` matches the `appId`.
 - The app runs the Next.js standalone server inside Electron (`utilityProcess`) and loads it in a window, so the AI routes work unchanged.
 - The app is named Skairo (`app.setName`), but an existing `~/Library/Application Support/Skairo` data folder is kept as `userData`, so copies installed before the rename keep their boards.
 - The server listens on a fixed `127.0.0.1:38917`. Boards, images and keys live in localStorage/IndexedDB for that address, so changing the port makes the app start empty.
 - The desktop build uses `NEXT_DIST_DIR=desktop-next` (`distDir` in `next.config.ts`) so it doesn't touch the `.next` folder of a running dev server.
 - `.env*` files are stripped from the bundled server; keys come from Settings.
-- electron-builder drops `node_modules` from `extraResources`, so the after-pack hook copies the standalone server's `node_modules` in.
+- electron-builder drops `node_modules` from `extraResources`, so the after-pack hook copies the standalone server's `node_modules` in (into `Skairo.app/Contents/Resources/app-server` on the Mac, `resources/app-server` on Windows).
 - Links to other sites open in the default browser. libraries.excalidraw.com opens in an app window, and its `#addLibrary=…` return link is handed to the main window's hash (`deliverLibraryHash`).
 - The icon is `build-resources/icon.png` (padded, transparent, 1024 px).

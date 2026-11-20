@@ -1,6 +1,6 @@
 {
   "name": "skairo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -72,6 +72,27 @@
     },
     "dmg": {
       "title": "Skairo"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-resources/icon.png",
+      "artifactName": "Skairo-${version}-Setup-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Skairo",
+      "uninstallDisplayName": "Skairo"
     },
     "afterPack": "scripts/after-pack.cjs"
   },
