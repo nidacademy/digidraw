@@ -9,15 +9,17 @@ Skairo ("Ideas deserve a canvas.") is an intelligent visual workspace: a whitebo
 ## Commands
 
 - `npm install`. AI keys are entered in Settings → AI integration; `GEMINI_API_KEY` in `.env.local` (see `.env.example`) is only the fallback when Gemini is chosen without a key.
-- Requires Node.js 20 or later.
+- Requires Node.js 20 or later (`.nvmrc` pins 22 LTS, which CI uses).
 - `npm run dev`: start the dev server (http://localhost:3000)
 - `npm start`: serve a production build
 - `npm run build`: production build (`output: 'standalone'`). It fails on TypeScript errors but ignores ESLint. It writes to the same `.next` folder as `npm run dev`, so a running dev server starts answering 500 afterwards: stop it, delete `.next` and restart it.
 - `npm run lint`: ESLint 9 flat config. It includes the React-compiler rules, so calling `setState` synchronously inside `useEffect` or writing refs during render is an error.
-- `npx tsc --noEmit`: type-check only
+- `npm run typecheck`: type-check only (`tsc --noEmit`)
 - `npm run desktop:build`: the Mac app (`dist-desktop/Skairo-<version>-arm64.dmg`, unsigned, for personal use). `npm run desktop:app` makes only the `.app` (faster). `npm run desktop:dev` opens an Electron window on a running `npm run dev`.
 
-There is no test suite. To check UI changes, run the app and drive it in a browser.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `typecheck` and `build`. There is no test suite. To check UI changes, run the app and drive it in a browser, in light and dark mode; check AI changes with one left-to-right and one Arabic description.
+
+Conventions (from `CONTRIBUTING.md`): branch from `master` as `feature/…`, `fix/…` or `docs/…`; short imperative commit subjects; add a line under **Unreleased** in `CHANGELOG.md` for anything a user would notice. Don't hard-code new colours: use the `app/globals.css` tokens (and their hex copies in `editor-theme.css`). Longer write-ups live in `docs/` (`architecture.md`, `ai-providers.md`, `desktop-app.md`).
 
 ## Architecture
 
