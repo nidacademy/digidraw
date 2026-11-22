@@ -5,7 +5,7 @@
  * storyboard from a topic, and "My style", a style guide learned from the
  * user's own scripts that every script can follow. Mounted only while open.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CaptureUpdateAction } from '@excalidraw/excalidraw';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
@@ -83,6 +83,17 @@ export default function ScriptDialog({ api, boardTitle, isDarkMode, onClose, onI
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
+
+  // Esc closes the dialog, like the close button (and before Excalidraw sees the key).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const ai = loadAiSettings();
   const textInfo = getTextProvider(ai.textProvider);
