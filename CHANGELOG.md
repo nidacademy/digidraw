@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **AI Script** speaker notes now match the chosen talk time: each slide gets its share of the words, so two slides no longer run a third over, and short Arabic notes are topped up.
+
 ## [0.4.0] - 2026-11-22
 
 ### Added

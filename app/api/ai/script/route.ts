@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     const target = targetWords(r);
     // Light models write well under the asked length; a far-too-short answer gets
     // one request for ADDITIONS only (asked to rewrite longer, they return about the same).
-    const tooShort = (got: number) => got < target * 0.7 && Date.now() - started < 40_000;
+    const tooShort = (got: number) => got < target * 0.85 && Date.now() - started < 40_000;
 
     if (r.mode === 'storyboard') {
       const board = sanitizeStoryboard(answer, r.topic.slice(0, 60));

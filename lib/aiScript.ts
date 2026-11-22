@@ -83,6 +83,17 @@ const isArabic = (r: ScriptRequest) =>
 export const targetWords = (r: ScriptRequest) => Math.round(r.seconds * (isArabic(r) ? 2.1 : 2.5));
 export const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
+/**
+ * Words per slide: the target shared by how much each slide shows (square root,
+ * so a busy slide gets more but doesn't take everything). Asked for one total,
+ * models give each slide a full-length note and overshoot.
+ */
+export function slideBudgets(r: ScriptRequest): number[] {
+  const weights = r.slides.map(s => Math.sqrt(Math.max(4, words(`${s.title} ${s.text}`))));
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  return weights.map(w => Math.max(8, Math.round((targetWords(r) * w) / sum)));
+}
+
 const LANGUAGE: Record<AiLanguageId, string> = {
   auto: 'Write in the same language as the slides or the topic.',
   en: 'Write in English.',
@@ -129,7 +140,7 @@ Answer with JSON only:
   return `You write speaker notes: the words a presenter says over each slide of a board.
 ${VOICE}
 Plan:
-- About ${targetWords(r)} words in total for ${r.slides.length} slide(s) (${r.seconds} seconds of talking). Give slides with more content more words; a title-only slide can get one or two sentences.
+- ${r.seconds} seconds of talking: about ${targetWords(r)} words in total for ${r.slides.length} slide(s). Each slide below has its own word budget; write close to it (within 10%), never far over. Count the words.
 - The first slide opens with a hook; the last one ends with the takeaway.
 - Keep to what each slide shows. If a slide has no text, use its title and the slides around it.
 ${LANGUAGE[r.language]}${styleBlock(r)}
@@ -140,8 +151,9 @@ Answer with JSON only, one entry per slide id, in order:
 export function buildScriptUserPrompt(r: ScriptRequest): string {
   if (r.mode === 'style') return `Example scripts by the author (separated by ---):\n\n${r.samples}`;
   if (r.mode === 'storyboard') return `Topic of the video:\n${r.topic}`;
+  const budgets = slideBudgets(r);
   const slides = r.slides
-    .map((s, i) => `Slide ${i + 1} (id: ${s.id}) — ${s.title || 'untitled'}\n${s.text || '(no text on this slide)'}`)
+    .map((s, i) => `Slide ${i + 1} (id: ${s.id}, about ${budgets[i]} words) — ${s.title || 'untitled'}\n${s.text || '(no text on this slide)'}`)
     .join('\n\n');
   return `Board: ${r.board || 'untitled'}\n\n${slides}`;
 }
