@@ -1,6 +1,7 @@
-import { CaptureUpdateAction, getCommonBounds, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw';
+import { CaptureUpdateAction, getCommonBounds, restoreElements, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { ExcalidrawImperativeAPI, LibraryItem } from '@excalidraw/excalidraw/types';
+import { realignNidRows } from '@/lib/nidStyle';
 
 const randomId = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
 const randomInt = () => Math.floor(Math.random() * 2 ** 31);
@@ -61,7 +62,11 @@ export function insertLibraryItem(api: ExcalidrawImperativeAPI, item: LibraryIte
     appState,
   );
   const [minX, minY, maxX, maxY] = getCommonBounds(elements);
-  const created = cloneWithNewIds(elements, center.x - (minX + maxX) / 2, center.y - (minY + maxY) / 2);
+  const cloned = cloneWithNewIds(elements, center.x - (minX + maxX) / 2, center.y - (minY + maxY) / 2);
+  // Library items were measured when they were made, maybe before the font loaded:
+  // measure the text again and re-space multi-colour rows (`realignNidRows`).
+  const measured = restoreElements(cloned, null, { refreshDimensions: true, repairBindings: true });
+  const created = realignNidRows(measured) ?? measured;
 
   api.updateScene({
     elements: [...api.getSceneElementsIncludingDeleted(), ...created],

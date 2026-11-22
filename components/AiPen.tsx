@@ -66,6 +66,8 @@ type View = { sx: number; sy: number; z: number };
 type Rect = { x: number; y: number; w: number; h: number };
 
 const BAR_W = 460;
+/** Width of the style panel docked at the top right of the canvas, plus its margin. */
+const PANEL_RESERVE = 248;
 const LENGTH_KEY = 'skairo_pen_length';
 
 function loadLength(): PenLength {
@@ -324,12 +326,16 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
   const chipOff = isDarkMode ? 'border-night-line text-zinc-300 hover:bg-night-3' : 'border-sand-line text-ink-soft hover:bg-cream';
   const chipOn = `border-brand-500 bg-brand-500/15 ${isDarkMode ? 'text-brand-400' : 'text-brand-700'}`;
 
+  // Excalidraw's style panel is docked at the top right (editor-theme.css), so the
+  // spark and the prompt bar keep clear of that strip.
+  const rightReserve = PANEL_RESERVE;
+
   // Prompt bar below the target (above it when there's no room), kept inside the canvas.
   let barStyle: React.CSSProperties | undefined;
   if (screen) {
     const below = screen.y + screen.h + 12;
     const top = below + 230 < size.h ? below : Math.max(8, screen.y - 242);
-    const left = Math.min(Math.max(8, screen.x), Math.max(8, size.w - BAR_W - 8));
+    const left = Math.min(Math.max(8, screen.x), Math.max(8, size.w - BAR_W - 8 - rightReserve));
     barStyle = { left, top: Math.min(Math.max(8, top), Math.max(8, size.h - 240)), width: BAR_W };
   }
 
@@ -373,7 +379,7 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
           title="AI Pen: write here"
           className="absolute z-[50] h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 shadow-lg"
           style={{
-            left: Math.min(Math.max(8, spark.x + spark.w - 4), size.w - 110),
+            left: Math.max(8, Math.min(spark.x + spark.w - 4, size.w - 110 - rightReserve)),
             top: Math.max(8, spark.y - 44),
           }}
         >

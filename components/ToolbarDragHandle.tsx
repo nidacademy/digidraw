@@ -10,27 +10,36 @@ import { GripVertical } from 'lucide-react';
  * CSS transform driven by the `--tb-x` / `--tb-y` variables on the editor
  * wrapper (see `.skairo-editor .App-toolbar` in globals.css), and render our
  * own grip next to it. The offset is remembered per browser.
+ *
+ * Until the user moves it, the toolbar is docked at the bottom centre of the
+ * canvas (`docked`); double-clicking the grip docks it again. In the lower half
+ * the wrapper gets `data-tb-low`, so the toolbar's dropdowns open upwards.
  */
 
-const STORAGE_KEY = 'skairo_toolbar_offset_v1';
+// v2: the default moved from Excalidraw's top position to the bottom dock.
+const STORAGE_KEY = 'skairo_toolbar_offset_v2';
 const MARGIN = 8;
+/** Extra space between the docked toolbar and the bottom edge. */
+const DOCK_GAP = 8;
 const GRIP_W = 22;
 
 type Offset = { x: number; y: number };
 
-function readOffset(): Offset {
+/** null = docked at the bottom centre. */
+function readOffset(): Offset | null {
   try {
     const v = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (v && Number.isFinite(v.x) && Number.isFinite(v.y)) return v;
   } catch {
     /* ignore */
   }
-  return { x: 0, y: 0 };
+  return null;
 }
 
-function writeOffset(o: Offset) {
+function writeOffset(o: Offset | null) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(o));
+    if (o) localStorage.setItem(STORAGE_KEY, JSON.stringify(o));
+    else localStorage.removeItem(STORAGE_KEY);
   } catch {
     /* ignore */
   }
@@ -43,7 +52,9 @@ interface Props {
 }
 
 export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }: Props) {
-  const offset = useRef<Offset>(readOffset());
+  const saved = useRef<Offset | null>(readOffset());
+  // The offset currently applied (what the CSS variables hold).
+  const offset = useRef<Offset>({ x: 0, y: 0 });
   const drag = useRef<{ startX: number; startY: number; from: Offset } | null>(null);
   const [grip, setGrip] = useState<{ left: number; top: number; height: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -53,12 +64,12 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
     [containerRef],
   );
 
-  /** Keep the toolbar fully inside the canvas area. */
+  /** Keep the toolbar fully inside the canvas area. `null` docks it at the bottom centre. */
   const clamp = useCallback(
-    (o: Offset): Offset => {
+    (o: Offset | null): Offset => {
       const container = containerRef.current;
       const tb = getToolbar();
-      if (!container || !tb) return o;
+      if (!container || !tb) return o ?? offset.current;
       const c = container.getBoundingClientRect();
       const r = tb.getBoundingClientRect();
       // Toolbar position without any offset applied.
@@ -68,6 +79,7 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
       const maxX = c.width - MARGIN - (left + r.width);
       const minY = MARGIN - top;
       const maxY = c.height - MARGIN - (top + r.height);
+      if (!o) return { x: 0, y: Math.round(Math.max(minY, maxY - DOCK_GAP)) };
       return {
         x: Math.round(Math.min(Math.max(o.x, minX), Math.max(minX, maxX))),
         y: Math.round(Math.min(Math.max(o.y, minY), Math.max(minY, maxY))),
@@ -83,8 +95,14 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
       if (!container) return;
       container.style.setProperty('--tb-x', `${o.x}px`);
       container.style.setProperty('--tb-y', `${o.y}px`);
+      const tb = getToolbar();
+      if (tb) {
+        const c = container.getBoundingClientRect();
+        const r = tb.getBoundingClientRect();
+        container.toggleAttribute('data-tb-low', r.top + r.height / 2 - c.top > c.height / 2);
+      }
     },
-    [containerRef],
+    [containerRef, getToolbar],
   );
 
   /** Place the grip just left of the toolbar (or hide it if there's no toolbar). */
@@ -118,7 +136,7 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
     const schedule = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (getToolbar()) apply(clamp(offset.current));
+        if (getToolbar()) apply(clamp(saved.current));
         syncGrip();
       });
     };
@@ -154,12 +172,14 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
     if (!drag.current) return;
     drag.current = null;
     setDragging(false);
-    writeOffset(offset.current);
+    saved.current = offset.current;
+    writeOffset(saved.current);
   };
 
   const reset = () => {
-    apply({ x: 0, y: 0 });
-    writeOffset({ x: 0, y: 0 });
+    saved.current = null;
+    writeOffset(null);
+    apply(clamp(null));
     requestAnimationFrame(syncGrip);
   };
 
@@ -169,13 +189,13 @@ export default function ToolbarDragHandle({ containerRef, isDarkMode, disabled }
     <div
       role="button"
       aria-label="Move toolbar"
-      title="Drag to move the toolbar · double-click to reset"
+      title="Drag to move the toolbar · double-click to dock it at the bottom"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onDoubleClick={reset}
-      className={`absolute z-[5] flex items-center justify-center rounded-[0.875rem] touch-none select-none transition-colors ${
+      className={`absolute z-[5] flex items-center justify-center rounded-2xl touch-none select-none transition-colors ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       } ${
         isDarkMode

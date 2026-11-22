@@ -63,7 +63,7 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
   const field = ts.field;
   const inner = `${ts.inset} p-4`;
   const smallBtn = `${ts.secondaryBtn} !px-3.5`;
-  const label = `block font-mono text-[10px] font-medium uppercase tracking-[0.14em] mb-1.5 ${ts.faint}`;
+  const label = `block text-[12px] font-medium mb-1.5 ${ts.muted}`;
 
   const text = getTextProvider(settings.textProvider);
   const image = settings.imageProvider === 'none' ? undefined : getImageProvider(settings.imageProvider);
@@ -155,9 +155,9 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
         </div>
       </div>
 
-      <p className={`font-mono text-[11px] font-medium uppercase tracking-[0.14em] mb-3 flex items-center gap-1.5 ${muted}`}>
-        <KeyRound className="w-3.5 h-3.5 text-brand-500" /> api_keys
-        <span className={ts.faint}>[{SERVICES.filter(svc => settings.keys[svc.id]).length}/{SERVICES.length} set]</span>
+      <p className={`text-[13px] font-semibold mb-3 flex items-center gap-1.5 ${muted}`}>
+        <KeyRound className="w-3.5 h-3.5 text-brand-500" /> API keys
+        <span className={`font-normal ${ts.faint}`}>{SERVICES.filter(svc => settings.keys[svc.id]).length} of {SERVICES.length} set</span>
       </p>
       <div className="space-y-3">
         {SERVICES.map(svc => {
@@ -170,8 +170,8 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
                 <label htmlFor={`ai-key-${svc.id}`} className="font-bold text-sm">
                   {svc.name}
                   {inUse && (
-                    <span className="ml-2 align-middle px-1.5 py-0.5 rounded border border-brand-500/40 bg-brand-500/10 text-brand-500 font-mono text-[10px] font-medium uppercase tracking-wider">
-                      in_use
+                    <span className="ml-2 align-middle px-1.5 py-0.5 rounded-md bg-brand-500/15 text-brand-500 text-[10.5px] font-medium">
+                      In use
                     </span>
                   )}
                 </label>
@@ -207,7 +207,7 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
                 </button>
               </div>
               {t && !t.busy && (
-                <p role="status" className={`mt-2 font-mono text-[11px] flex items-start gap-1.5 ${t.ok ? 'text-emerald-600' : 'text-red-500'}`}>
+                <p role="status" className={`mt-2 text-[12px] flex items-start gap-1.5 ${t.ok ? 'text-emerald-600' : 'text-red-500'}`}>
                   {t.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-px" /> : <XCircle className="w-3.5 h-3.5 shrink-0 mt-px" />}
                   <span className="break-words min-w-0">{t.message}</span>
                 </p>

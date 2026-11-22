@@ -16,7 +16,7 @@ export interface Appearance {
   tagline: string;
   /** A data URL (PNG, JPEG, WebP or SVG), or null for the neutral default mark (DefaultMark). */
   logo: string | null;
-  /** Hex accent colour, or null for the default copper. */
+  /** Hex accent colour, or null for the default blue. */
   accent: string | null;
   font: AppFont;
 }
@@ -29,11 +29,11 @@ export const DEFAULT_APPEARANCE: Appearance = {
   font: 'archivo',
 };
 
-export const DEFAULT_ACCENT = '#dd7a1f';
+export const DEFAULT_ACCENT = '#4c6ef5';
 
 export const ACCENT_PRESETS: { name: string; hex: string }[] = [
-  { name: 'Copper', hex: DEFAULT_ACCENT },
-  { name: 'Blue', hex: '#2563eb' },
+  { name: 'Blue', hex: DEFAULT_ACCENT },
+  { name: 'Copper', hex: '#dd7a1f' },
   { name: 'Violet', hex: '#7c3aed' },
   { name: 'Emerald', hex: '#059669' },
   { name: 'Rose', hex: '#e11d48' },
@@ -125,7 +125,7 @@ const toRgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 
 const toHex = (rgb: number[]) => '#' + rgb.map(v => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 
-/** A 50…900 scale around one colour (500), shaped like the default copper scale. */
+/** A 50…900 scale around one colour (500), the same steps as the default scale in globals.css. */
 export function brandScale(hex: string): Record<string, string> {
   const base = toRgb(hex);
   const white = [255, 255, 255];

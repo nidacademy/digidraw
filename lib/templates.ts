@@ -1,6 +1,10 @@
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { DiagramSpec } from '@/lib/diagramSpec';
 import { buildNidLesson, buildNidStrip } from '@/lib/nidStyle';
+import { diagramToElements } from '@/lib/archShapes';
+import { FRAMEWORK_TEMPLATES } from '@/lib/frameworkTemplates';
+import { buildExampleStoryboard } from '@/lib/storyboard';
+import { EXPLAINER_TEMPLATES } from '@/lib/explainerTemplates';
 
 interface TemplateInfo {
   title: string;
@@ -13,12 +17,13 @@ interface TemplateInfo {
 /**
  * A template is either an architecture diagram (`spec`, laid out by
  * lib/archShapes.ts) or free-form content built straight into Excalidraw
- * elements (`build`, e.g. the Nid Academy lesson layouts in lib/nidStyle.ts).
+ * elements (`build`: the Nid Academy lesson layouts in lib/nidStyle.ts and the
+ * framework boards of the Templates Library in lib/frameworkTemplates.ts).
  */
 export type BoardTemplate = TemplateInfo &
   ({ spec: DiagramSpec; build?: never; sizeLabel?: never } | { build: () => ExcalidrawElement[]; sizeLabel: string; spec?: never });
 
-export const TEMPLATES: BoardTemplate[] = [
+const BUILT_IN: BoardTemplate[] = [
   {
     title: 'Lesson (vertical)',
     category: 'Course',
@@ -39,7 +44,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'Microservices Architecture',
-    category: 'Software Architecture',
+    category: 'Software & Systems',
     description: 'Clients behind an API gateway, independent services with their own databases, and an event bus.',
     thumbnailColor: 'bg-indigo-500/10 text-indigo-500',
     isFavorite: true,
@@ -73,7 +78,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'OAuth 2.0 Authorization Code Flow',
-    category: 'API Workflows',
+    category: 'Software & Systems',
     description: 'The standard login flow: redirect, consent, code exchange and an authenticated API call.',
     thumbnailColor: 'bg-emerald-500/10 text-emerald-500',
     isFavorite: true,
@@ -95,7 +100,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'AWS Serverless Event-Driven System',
-    category: 'System Design',
+    category: 'Software & Systems',
     description: 'CDN-fronted SPA, API Gateway + Lambda, DynamoDB, and async processing through EventBridge and SQS.',
     thumbnailColor: 'bg-amber-500/10 text-amber-500',
     spec: {
@@ -124,7 +129,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'E-Commerce Database Schema',
-    category: 'Database Diagrams',
+    category: 'Software & Systems',
     description: 'Core tables for a store and their one-to-many relationships.',
     thumbnailColor: 'bg-rose-500/10 text-rose-500',
     spec: {
@@ -145,7 +150,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'CI/CD Pipeline',
-    category: 'System Design',
+    category: 'Software & Systems',
     description: 'From git push to production: tests, container build, registry and staged deploys.',
     thumbnailColor: 'bg-sky-500/10 text-sky-500',
     spec: {
@@ -170,7 +175,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'Real-time Chat Architecture',
-    category: 'Software Architecture',
+    category: 'Software & Systems',
     description: 'WebSocket servers behind a load balancer, Redis pub/sub fan-out and durable message storage.',
     thumbnailColor: 'bg-violet-500/10 text-violet-500',
     spec: {
@@ -194,7 +199,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'Mobile App Screen Flow',
-    category: 'Wireframes',
+    category: 'Software & Systems',
     description: 'User journey through the main screens of a shopping app.',
     thumbnailColor: 'bg-purple-500/10 text-purple-500',
     spec: {
@@ -217,7 +222,7 @@ export const TEMPLATES: BoardTemplate[] = [
   },
   {
     title: 'Product Launch Mind Map',
-    category: 'Mind Maps',
+    category: 'Brainstorming',
     description: 'Central goal with workstreams branching out.',
     thumbnailColor: 'bg-teal-500/10 text-teal-500',
     spec: {
@@ -245,3 +250,38 @@ export const TEMPLATES: BoardTemplate[] = [
     },
   },
 ];
+
+/** Every template: the framework library first, then the course and software templates. */
+/** Video storyboard: one frame per scene (picture, narration, length); the narration doubles as speaker notes. */
+const STORYBOARD_TEMPLATE: BoardTemplate = {
+  title: 'Video Storyboard',
+  category: 'Explainers',
+  description: 'Plan a short explainer video scene by scene: what to draw, what to say and how long. Present it to rehearse, with the narration as speaker notes.',
+  thumbnailColor: 'bg-rose-500/10 text-rose-500',
+  sizeLabel: '6 scene frames',
+  build: buildExampleStoryboard,
+};
+
+export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_TEMPLATES, STORYBOARD_TEMPLATE, ...BUILT_IN];
+
+/** Category order for the Templates Library filters. */
+export const TEMPLATE_CATEGORIES: string[] = [
+  'Research & Analysis',
+  'Strategy & Planning',
+  'Planners & Productivity',
+  'Agile Workflows',
+  'Meetings & Workshops',
+  'Brainstorming',
+  'Diagramming',
+  'Wireframes',
+  'Education',
+  'Explainers',
+  'Icebreakers & Games',
+  'Software & Systems',
+  'Course',
+].filter(c => TEMPLATES.some(t => t.category === c));
+
+/** Fresh Excalidraw elements for a template (new ids on every call). */
+export function templateElements(t: BoardTemplate): ExcalidrawElement[] {
+  return t.spec ? (diagramToElements(t.spec) as ExcalidrawElement[]) : t.build();
+}

@@ -2,6 +2,7 @@ import type { LibraryMigrationAdapter, LibraryPersistenceAdapter } from '@excali
 import type { LibraryItems } from '@excalidraw/excalidraw/types';
 import { buildArchLibrary } from '@/lib/archShapes';
 import { buildNidLibrary } from '@/lib/nidStyle';
+import { buildExplainerLibrary } from '@/lib/explainerTemplates';
 import { idbGet, idbSet } from '@/lib/storage';
 
 /**
@@ -16,6 +17,8 @@ import { idbGet, idbSet } from '@/lib/storage';
 const IDB_KEY = 'library';
 /** Set once the Nid Academy pieces were added, so removing them later sticks. */
 const NID_SEEDED_KEY = 'librarySeeded:nid-v1';
+/** Set once the explainer pieces were added. */
+const EXPLAINER_SEEDED_KEY = 'librarySeeded:explainer-v1';
 const LEGACY_LOCALSTORAGE_KEY = 'skairo_library_v1';
 
 let currentItems: LibraryItems = [];
@@ -46,6 +49,12 @@ export const libraryAdapter: LibraryPersistenceAdapter = {
       data.libraryItems = [...data.libraryItems, ...buildNidLibrary().filter(i => !have.has(i.id))];
       await idbSet(IDB_KEY, { libraryItems: data.libraryItems });
       await idbSet(NID_SEEDED_KEY, true);
+    }
+    if (!(await idbGet<boolean>(EXPLAINER_SEEDED_KEY))) {
+      const have = new Set(data.libraryItems.map(i => i.id));
+      data.libraryItems = [...data.libraryItems, ...buildExplainerLibrary().filter(i => !have.has(i.id))];
+      await idbSet(IDB_KEY, { libraryItems: data.libraryItems });
+      await idbSet(EXPLAINER_SEEDED_KEY, true);
     }
     if (source === 'load') emit(data.libraryItems);
     return data;

@@ -27,6 +27,10 @@ import type {
 import type { ExcalidrawElement, OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import {
   ArrowLeft,
+  Home,
+  PanelLeftClose,
+  PanelLeftOpen,
+  LayoutTemplate,
   EyeOff,
   SlidersHorizontal,
   Library as LibraryIcon,
@@ -46,10 +50,13 @@ import {
   Undo2,
   Trash2,
   Check,
+  ScrollText,
+  StickyNote,
 } from 'lucide-react';
 import type { SavedAppState, WhiteboardProject } from '@/types/whiteboard';
 import type { DiagramSpec } from '@/lib/diagramSpec';
 import { loadFiles, saveFiles } from '@/lib/storage';
+import { getNotes, orderSlides, slideName, speakSeconds } from '@/lib/slides';
 import { isAllowedLibraryUrl, libraryAdapter, libraryMigrationAdapter } from '@/lib/libraryStore';
 import LibraryRecommendations from '@/components/LibraryRecommendations';
 import ArchLibrary from '@/components/ArchLibrary';
@@ -63,13 +70,15 @@ import {
   takePendingLibraryImport,
 } from '@/lib/libraryPacks';
 import AiDiagramModal from '@/components/AiDiagramModal';
+import ScriptDialog from '@/components/ScriptDialog';
+import TemplateDialog from '@/components/TemplateDialog';
+import { templateElements } from '@/lib/templates';
 import AiPen from '@/components/AiPen';
 import LaserOverlay from '@/components/LaserOverlay';
 import SpotlightOverlay from '@/components/SpotlightOverlay';
 import PresentToolsMenu, { EXCALIDRAW_TOOL, INK_COLORS, isDrawTool, type PresentAction, type PresentTool } from '@/components/PresentToolsMenu';
 
 import ToolbarDragHandle from '@/components/ToolbarDragHandle';
-import AppLogo from '@/components/AppLogo';
 import { useAppearance } from '@/lib/appearance';
 import { realignNidRows } from '@/lib/nidStyle';
 import { fitScene } from '@/lib/textFit';
@@ -87,6 +96,9 @@ interface ArchEditorProps {
   presenting: boolean;
   focusMode: boolean;
   onToggleFocus: () => void;
+  /** The app sidebar beside the editor (hidden when a board opens). */
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
   onToggleDarkMode: () => void;
   onSave: (projectId: string, payload: SavePayload) => void;
   onTitleChange: (title: string) => void;
@@ -97,31 +109,14 @@ interface ArchEditorProps {
 
 const SAVE_DELAY_MS = 400;
 
-const slideNumber = (el: ExcalidrawElement) => {
-  const name = 'name' in el && typeof el.name === 'string' ? el.name : '';
-  const m = name.match(/^\s*(\d+)/);
-  return m ? Number(m[1]) : null;
-};
-
-/**
- * Slide order: when every frame name starts with a number ("1 - مقدمة"), follow
- * the numbers, so right-to-left boards present correctly. Otherwise read like a
- * page: top-to-bottom rows, left-to-right within a row.
- */
-function orderSlides(elements: readonly ExcalidrawElement[]): ExcalidrawElement[] {
-  const frames = elements.filter(el => !el.isDeleted && (el.type === 'frame' || el.type === 'magicframe'));
-  if (frames.length && frames.every(f => slideNumber(f) !== null)) {
-    return [...frames].sort((a, b) => slideNumber(a)! - slideNumber(b)!);
-  }
-  return [...frames].sort((a, b) => (Math.abs(a.y - b.y) > 120 ? a.y - b.y : a.x - b.x));
-}
-
 export default function ArchEditor({
   project,
   isDarkMode,
   presenting,
   focusMode,
   onToggleFocus,
+  sidebarOpen,
+  onToggleSidebar,
   onToggleDarkMode,
   onSave,
   onTitleChange,
@@ -132,6 +127,10 @@ export default function ArchEditor({
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const [aiOpen, setAiOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [scriptOpen, setScriptOpen] = useState(false);
+  /** Speaker notes panel while presenting (N). */
+  const [notesShown, setNotesShown] = useState(false);
   /** AI Pen drag-a-box mode. */
   const [penDrawing, setPenDrawing] = useState(false);
   const { appName } = useAppearance();
@@ -164,6 +163,26 @@ export default function ArchEditor({
   useEffect(() => {
     presentingRef.current = presenting;
   }, [presenting]);
+
+  // A board opened for the first time (no saved view, e.g. fresh from a template) is
+  // zoomed to fit once, so big templates show whole instead of their top-left corner.
+  const fittedOnce = useRef(false);
+  useEffect(() => {
+    if (!api || fittedOnce.current) return;
+    fittedOnce.current = true;
+    const a = project.appState ?? {};
+    if (a.scrollX !== undefined && a.scrollY !== undefined) return;
+    // initialData loads asynchronously: wait (up to ~1 s) for the scene to arrive.
+    let frame = 0;
+    let tries = 0;
+    const tick = () => {
+      const els = api.getSceneElements();
+      if (els.length) api.scrollToContent(els, { fitToViewport: true, viewportZoomFactor: 0.85, animate: false });
+      else if (++tries < 60) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [api, project.appState]);
 
   // Loaded once per mount; the parent remounts this component per board (key = project id).
   const [initialData] = useState(() => async (): Promise<ExcalidrawInitialDataState> => {
@@ -351,6 +370,9 @@ export default function ArchEditor({
         const dy = (minY + maxY) / 2 - (cMinY + cMaxY) / 2;
         placed = created.map(el => ({ ...el, x: el.x + dx, y: el.y + dy }) as ExcalidrawElement);
       }
+      // Measure text with the loaded fonts, then re-space multi-colour rows (explainer and Nid pieces).
+      const measured = restoreElements(placed, null, { refreshDimensions: true, repairBindings: true });
+      placed = realignNidRows(measured) ?? measured;
       api.updateScene({
         elements: [...api.getSceneElementsIncludingDeleted(), ...placed],
         captureUpdate: CaptureUpdateAction.IMMEDIATELY, // undoable
@@ -434,6 +456,7 @@ export default function ArchEditor({
     setPresentMenu(false);
     setHasDrawings(false);
     setViewLocked(false);
+    setNotesShown(false);
     onStartPresentation();
   }, [api, flushSave, onStartPresentation]);
 
@@ -659,6 +682,8 @@ export default function ArchEditor({
         Escape: exitPresentation,
         l: toggleLaser,
         L: toggleLaser,
+        n: () => setNotesShown(v => !v),
+        N: () => setNotesShown(v => !v),
       };
       // Locked view: no keyboard zoom (Ctrl/⌘ + = - 0, Shift+1/2) either.
       const zoomKey =
@@ -730,41 +755,56 @@ export default function ArchEditor({
   };
 
   const pill = isDarkMode
-    ? 'bg-night-2 border-night-line text-zinc-100 hover:bg-night-3'
-    : 'bg-paper border-sand-line text-ink hover:bg-cream';
+    ? 'bg-night-3 border-night-line text-zinc-100 hover:bg-night-line'
+    : 'bg-cream border-sand-line text-ink hover:bg-sand';
 
   const headerMuted = isDarkMode
-    ? 'text-zinc-400 hover:bg-night-3'
-    : 'text-ink-soft hover:bg-cream';
+    ? 'text-zinc-400 hover:bg-night-3 hover:text-zinc-100'
+    : 'text-ink-soft hover:bg-cream hover:text-ink';
+
+  /** AI Diagram, AI Pen and Present: in the header, or over the canvas in focus mode (no header). */
+  const actionButtons = (
+    <>
+      <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
+        className="h-9 px-3 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 text-white bg-brand-500 hover:bg-brand-600 shadow-sm transition-colors">
+        <Sparkles className="w-4 h-4" />
+        <span className="hidden sm:inline whitespace-nowrap">AI Diagram</span>
+      </button>
+      <button onClick={() => setTemplatesOpen(true)} title="Templates Library: add a ready-made board"
+        className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
+        <LayoutTemplate className="w-4 h-4" />
+        <span className="hidden lg:inline">Templates</span>
+      </button>
+      <button onClick={() => setPenDrawing(v => !v)} aria-pressed={penDrawing}
+        title="AI Pen: drag a box where AI should write (or select something and click ✨ AI Pen)"
+        className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${
+          penDrawing ? 'bg-brand-500 border-brand-500 text-white' : pill
+        }`}>
+        <PenLine className="w-4 h-4" />
+        <span className="hidden lg:inline whitespace-nowrap">AI Pen</span>
+      </button>
+      <button onClick={() => setScriptOpen(true)} title="AI Script: speaker notes for your slides, or a new video storyboard"
+        className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
+        <ScrollText className="w-4 h-4" />
+        <span className="hidden lg:inline whitespace-nowrap">AI Script</span>
+      </button>
+      <button onClick={startPresentation} title="Present (frames become slides)"
+        className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
+        <Play className="w-4 h-4" />
+        <span className="hidden lg:inline">Present</span>
+      </button>
+    </>
+  );
 
   const renderTopRightUI = () => {
-    if (presenting) return null;
+    if (presenting || !focusMode) return null;
     return (
       <div className="flex items-center gap-2">
-        {focusMode && (
-          <button onClick={onToggleFocus} title="Exit focus mode"
-            className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${pill}`}>
-            <Minimize2 className="w-4 h-4" />
-          </button>
-        )}
-        <button onClick={() => setAiOpen(true)} title="Generate a diagram with AI"
-          className="h-9 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 shadow-sm">
-          <Sparkles className="w-4 h-4" />
-          <span className="hidden sm:inline whitespace-nowrap">AI Diagram</span>
+        <button onClick={onToggleFocus} title="Exit focus mode" aria-label="Exit focus mode"
+          className={`h-9 w-9 rounded-lg border flex items-center justify-center shadow-sm ${pill}`}>
+          <Minimize2 className="w-4 h-4" />
         </button>
-        <button onClick={() => setPenDrawing(v => !v)} aria-pressed={penDrawing}
-          title="AI Pen: drag a box where AI should write (or select something and click ✨ AI Pen)"
-          className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${
-            penDrawing ? 'bg-brand-600 border-brand-500 text-white' : pill
-          }`}>
-          <PenLine className="w-4 h-4" />
-          <span className="hidden sm:inline whitespace-nowrap">AI Pen</span>
-        </button>
-        <button onClick={startPresentation} title="Present (frames become slides)"
-          className={`h-9 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 shadow-sm ${pill}`}>
-          <Play className="w-4 h-4" />
-          <span className="hidden sm:inline">Present</span>
-        </button>
+        {actionButtons}
       </div>
     );
   };
@@ -772,19 +812,24 @@ export default function ArchEditor({
   const showHeader = !presenting && !focusMode;
 
   return (
-    <div className="flex-1 flex flex-col h-screen overflow-hidden">
+    <div className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
       {showHeader && (
-        <header className={`h-12 shrink-0 flex items-center gap-3 px-3 border-b ${
+        <header className={`h-14 shrink-0 flex items-center gap-2 px-3 sm:px-4 border-b ${
           isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-paper border-sand-line text-ink'
         }`}>
-          <button onClick={() => { flushSave(); onBack(); }} title="Back to boards"
-            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold hover:text-inherit ${headerMuted}`}>
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Boards</span>
-          </button>
-          <div className={`w-px h-5 ${isDarkMode ? 'bg-night-line' : 'bg-sand-line'}`} />
-          <div className="flex items-center gap-2 min-w-0">
-            <AppLogo size={26} className="shrink-0" />
+          {/* Breadcrumb: Home › board title (editable) */}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 min-w-0">
+            <button onClick={onToggleSidebar} aria-pressed={sidebarOpen}
+              title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar (switch boards)'}
+              aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+              className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${headerMuted}`}>
+              {sidebarOpen ? <PanelLeftClose className="w-[18px] h-[18px]" /> : <PanelLeftOpen className="w-[18px] h-[18px]" />}
+            </button>
+            <button onClick={() => { flushSave(); onBack(); }} title="Home" aria-label="Back to Home"
+              className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${headerMuted}`}>
+              <Home className="w-[18px] h-[18px]" />
+            </button>
+            <ChevronRight className={`w-4 h-4 shrink-0 ${isDarkMode ? 'text-zinc-600' : 'text-ink-soft/60'}`} />
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
@@ -794,21 +839,22 @@ export default function ArchEditor({
                 if (e.key === 'Escape') { setTitle(project.title); (e.target as HTMLInputElement).blur(); }
               }}
               aria-label="Board title"
-              className="min-w-0 w-48 sm:w-72 bg-transparent px-2 py-1 rounded-md text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 hover:bg-brand-500/10"
+              className={`min-w-0 w-40 sm:w-72 bg-transparent px-2 py-1.5 rounded-lg text-[15px] font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 ${
+                isDarkMode ? 'hover:bg-night-3' : 'hover:bg-cream'
+              }`}
             />
-            <span className={`hidden md:inline text-[11px] whitespace-nowrap ${isDarkMode ? 'text-zinc-400' : 'text-ink-soft'}`}>
-              {saveState === 'saving' ? 'Saving…' : 'Saved locally'}
+            <span className={`hidden md:inline text-[12px] whitespace-nowrap ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
+              {saveState === 'saving' ? 'Saving…' : 'Saved'}
             </span>
-          </div>
+          </nav>
           <div className="flex-1" />
-          <button onClick={onToggleDarkMode} title="Toggle dark mode"
-            className={`p-2 rounded-lg hover:text-inherit ${headerMuted}`}>
-            {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <button onClick={onToggleFocus} title="Focus mode (hide the header bar)"
-            className={`p-2 rounded-lg hover:text-inherit ${headerMuted}`}>
-            <Maximize2 className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={onToggleFocus} title="Focus mode (hide the sidebar and this bar)" aria-label="Focus mode"
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${pill}`}>
+              <Maximize2 className="w-4 h-4" />
+            </button>
+            {actionButtons}
+          </div>
         </header>
       )}
 
@@ -836,8 +882,14 @@ export default function ArchEditor({
             <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
               Generate with AI
             </MainMenu.Item>
+            <MainMenu.Item icon={<LayoutTemplate />} onSelect={() => setTemplatesOpen(true)}>
+              Templates Library
+            </MainMenu.Item>
             <MainMenu.Item icon={<PenLine />} onSelect={() => setPenDrawing(true)}>
               AI Pen
+            </MainMenu.Item>
+            <MainMenu.Item icon={<ScrollText />} onSelect={() => setScriptOpen(true)}>
+              AI Script
             </MainMenu.Item>
             <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
               Present
@@ -989,6 +1041,10 @@ export default function ArchEditor({
               className={`p-2 rounded-full ${viewLocked ? 'text-brand-400 hover:bg-night-3' : 'bg-brand-600 text-white'}`}>
               {viewLocked ? <Lock className="w-4 h-4" /> : <LockOpen className="w-4 h-4" />}
             </button>
+            <button onClick={() => setNotesShown(v => !v)} title="Speaker notes (N)" aria-pressed={notesShown}
+              className={`p-2 rounded-full ${notesShown ? 'bg-brand-600 text-white' : 'hover:bg-night-3'}`}>
+              <StickyNote className="w-4 h-4" />
+            </button>
             <button onClick={toggleLaser} title="Laser pointer (L)"
               className={`p-2 rounded-full ${laserOn ? 'bg-red-600 text-white' : 'hover:bg-night-3'}`}>
               <Zap className="w-4 h-4" />
@@ -1032,12 +1088,50 @@ export default function ArchEditor({
             <Zap className="w-[18px] h-[18px]" />
           </button>
         )}
+        {presenting && notesShown && (() => {
+          const frame = slides[slideIdx];
+          const notes = getNotes(frame);
+          return (
+            <div data-present-notes className={`absolute ${controlsShown ? 'top-20' : 'top-5'} left-5 z-[60] w-[min(440px,calc(100%-2.5rem))] max-h-[45%] flex flex-col rounded-2xl bg-night-2/95 text-zinc-100 border border-night-line shadow-2xl backdrop-blur`}>
+              <div className="flex items-center gap-2 px-4 pt-3 pb-2 text-xs text-zinc-400">
+                <StickyNote className="w-3.5 h-3.5" />
+                <span className="font-semibold truncate" dir="auto">
+                  {frame ? `${slideIdx + 1}. ${slideName(frame, slideIdx).replace(/^\s*\d+\s*[-–.:)]?\s*/, '') || slideName(frame, slideIdx)}` : 'Speaker notes'}
+                </span>
+                {notes && <span className="ml-auto tabular-nums whitespace-nowrap">~{speakSeconds(notes)} s</span>}
+                <button onClick={() => setNotesShown(false)} aria-label="Hide speaker notes" title="Hide (N)" className={`${notes ? '' : 'ml-auto'} p-1 rounded hover:bg-night-3`}>
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="px-4 pb-4 overflow-y-auto text-[15px] leading-relaxed whitespace-pre-wrap" dir="auto">
+                {notes || <span className="text-zinc-500 text-sm">No notes for this slide. Add them with AI Script.</span>}
+              </div>
+            </div>
+          );
+        })()}
         {presenting && !slides.length && (
           <div data-present-control className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-night-2/90 text-zinc-300 text-[11px] border border-night-line">
             Tip: draw frames (press F) around sections to turn them into slides.
           </div>
         )}
       </div>
+
+      <TemplateDialog
+        isOpen={templatesOpen}
+        isDarkMode={isDarkMode}
+        onClose={() => setTemplatesOpen(false)}
+        onInsert={t => insertElements(templateElements(t))}
+      />
+
+      {scriptOpen && api && (
+        <ScriptDialog
+          api={api}
+          boardTitle={title}
+          isDarkMode={isDarkMode}
+          onClose={() => setScriptOpen(false)}
+          onInsert={insertElements}
+        />
+      )}
 
       <AiDiagramModal
         isOpen={aiOpen}

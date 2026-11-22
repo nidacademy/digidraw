@@ -8,8 +8,9 @@
  *
  * Accent colours come from the brand tokens (--color-brand-*) in app/globals.css,
  * which Settings → Customization can override at runtime (lib/appearance.ts).
- * Palette mirrors the Nid Academy brand tokens in app/globals.css:
- * paper/cream/sand surfaces (night-* in dark mode) + copper-orange accent.
+ * Palette mirrors the tokens in app/globals.css: cool paper/cream/sand
+ * surfaces (navy-charcoal night-* in dark mode) + the brand accent (blue by default).
+ * Layout: tools float at the bottom centre, the style panel at the top right.
  */
 
 /* ------------------------------------------------------------------ */
@@ -17,22 +18,22 @@
 /* ------------------------------------------------------------------ */
 
 .skairo-editor .excalidraw {
-  --ad-surface: #fbf8f3;          /* paper */
-  --ad-border: #e4d9c9;           /* sand-line */
-  --ad-divider: #efe8dd;
-  --ad-btn: #f4f0ea;              /* cream */
-  --ad-btn-hover: #eadcc8;        /* sand */
-  --ad-icon: #2f3035;             /* ink, softened */
-  --ad-label: #62646a;            /* ink-soft */
-  --ad-accent: var(--color-brand-600, #c8650e);
-  --ad-accent-hover: var(--color-brand-700, #a3500c);
-  --ad-accent-soft: var(--color-brand-100, #fae5cc);
+  --ad-surface: #fbfbfd;          /* paper */
+  --ad-border: #e2e4eb;           /* sand-line */
+  --ad-divider: #eceef3;
+  --ad-btn: #f3f4f7;              /* cream */
+  --ad-btn-hover: #e6e8ee;        /* sand */
+  --ad-icon: #2b2d36;             /* ink, softened */
+  --ad-label: #5f6270;            /* ink-soft */
+  --ad-accent: var(--color-brand-500, #4c6ef5);
+  --ad-accent-hover: var(--color-brand-600, #4463dd);
+  --ad-accent-soft: var(--color-brand-100, #dbe2fd);
   --ad-on-accent: #ffffff;
-  --ad-ring: var(--color-brand-500, #dd7a1f);
-  --ad-accent-glow: color-mix(in srgb, var(--ad-accent) 50%, transparent);
-  --ad-swatch-border: rgba(23, 24, 27, 0.12);
-  --ad-track: #eadcc8;
-  --ad-shadow: 0 10px 30px -12px rgba(94, 48, 14, 0.22), 0 2px 6px -2px rgba(23, 24, 27, 0.08);
+  --ad-ring: var(--color-brand-500, #4c6ef5);
+  --ad-accent-glow: color-mix(in srgb, var(--ad-accent) 45%, transparent);
+  --ad-swatch-border: rgba(22, 23, 29, 0.12);
+  --ad-track: #e6e8ee;
+  --ad-shadow: 0 12px 32px -14px rgba(22, 23, 29, 0.22), 0 2px 6px -2px rgba(22, 23, 29, 0.08);
 
   /* Excalidraw variables mapped onto the tokens */
   --ui-font: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -42,8 +43,8 @@
   --sidebar-border-color: var(--ad-border);
   --default-border-color: var(--ad-border);
   --shadow-island: var(--ad-shadow);
-  --border-radius-md: 0.5rem;
-  --border-radius-lg: 0.625rem;
+  --border-radius-md: 0.625rem;
+  --border-radius-lg: 0.875rem;
   --color-primary: var(--ad-accent);
   --color-primary-darker: var(--ad-accent-hover);
   --color-primary-darkest: var(--ad-accent-hover);
@@ -64,21 +65,21 @@
 }
 
 .skairo-editor .excalidraw.theme--dark {
-  --ad-surface: #17181b;          /* night-2 */
-  --ad-border: #2c2d31;           /* night-line */
-  --ad-divider: #2c2d31;
-  --ad-btn: #212226;              /* night-3 */
-  --ad-btn-hover: #2c2d31;        /* night-line */
+  --ad-surface: #16171e;          /* night-2 */
+  --ad-border: #2a2b36;           /* night-line */
+  --ad-divider: #2a2b36;
+  --ad-btn: #1f2029;              /* night-3 */
+  --ad-btn-hover: #2a2b36;        /* night-line */
   --ad-icon: #d4d4d8;
   --ad-label: #a1a1aa;
-  --ad-accent: var(--color-brand-600, #c8650e);
-  --ad-accent-hover: var(--color-brand-500, #dd7a1f);
-  --ad-accent-soft: var(--color-brand-900, #5e300e);
+  --ad-accent: var(--color-brand-500, #4c6ef5);
+  --ad-accent-hover: var(--color-brand-400, #6985f7);
+  --ad-accent-soft: var(--color-brand-900, #212f69);
   --ad-on-accent: #ffffff;
-  --ad-ring: var(--color-brand-400, #e58e35);
-  --ad-accent-glow: color-mix(in srgb, var(--color-brand-500, #dd7a1f) 45%, transparent);
+  --ad-ring: var(--color-brand-400, #6985f7);
+  --ad-accent-glow: color-mix(in srgb, var(--color-brand-500, #4c6ef5) 45%, transparent);
   --ad-swatch-border: rgba(255, 255, 255, 0.14);
-  --ad-track: #2c2d31;
+  --ad-track: #2a2b36;
   --ad-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.2);
 
   --island-bg-color: var(--ad-surface);
@@ -87,20 +88,20 @@
   --color-surface-high: var(--ad-btn-hover);
   --color-surface-mid: var(--ad-btn);
   --color-surface-low: var(--ad-btn);
-  --color-surface-lowest: #0e0e10; /* night */
+  --color-surface-lowest: #101116; /* night */
   --color-on-surface: #e4e4e7;
-  --color-primary: var(--color-brand-400, #e58e35);
-  --color-primary-darker: #ecaa62;
-  --color-primary-darkest: #ecaa62;
-  --color-primary-hover: #ecaa62;
+  --color-primary: var(--color-brand-400, #6985f7);
+  --color-primary-darker: var(--color-brand-300, #90a5f9);
+  --color-primary-darkest: var(--color-brand-300, #90a5f9);
+  --color-primary-hover: var(--color-brand-300, #90a5f9);
   --color-primary-light: var(--ad-accent-soft);
-  --color-brand-hover: var(--color-brand-300, #ecaa62);
-  --color-brand-active: var(--color-brand-400, #e58e35);
+  --color-brand-hover: var(--color-brand-300, #90a5f9);
+  --color-brand-active: var(--color-brand-400, #6985f7);
   --color-surface-primary-container: var(--ad-accent);
   --color-on-primary-container: var(--ad-on-accent);
-  --input-bg-color: #0e0e10;
+  --input-bg-color: #101116;
   --input-border-color: var(--ad-border);
-  --color-selection: var(--color-brand-400, #e58e35);
+  --color-selection: var(--color-brand-400, #6985f7);
 }
 
 /* ------------------------------------------------------------------ */
@@ -116,10 +117,17 @@
 /* Properties panel                                                    */
 /* ------------------------------------------------------------------ */
 
+/* Docked at the top right, under the Library button (Excalidraw puts it on the left). */
 .skairo-editor .excalidraw .App-menu__left {
   width: 14rem;
   padding: 1rem;
   border-radius: 1rem;
+}
+
+.skairo-editor .excalidraw:not(.excalidraw--mobile) .App-menu__left {
+  left: auto;
+  right: 0;
+  top: 3.25rem;
 }
 
 .skairo-editor .excalidraw .App-menu__left .panelColumn {
@@ -277,7 +285,12 @@
 /* ------------------------------------------------------------------ */
 
 .skairo-editor .excalidraw .App-toolbar {
-  border-radius: 0.875rem;
+  border-radius: 1rem;
+  padding: 0.3rem;
+}
+
+.skairo-editor .excalidraw .App-toolbar .ToolIcon__icon {
+  border-radius: 0.625rem;
 }
 
 .skairo-editor .excalidraw .ToolIcon .ToolIcon_type_radio:checked + .ToolIcon__icon,
@@ -291,6 +304,16 @@
 
 .skairo-editor .App-menu_top .App-toolbar {
   transform: translate(var(--tb-x, 0px), var(--tb-y, 0px));
+}
+
+/* With the toolbar in the lower half (the default: docked at the bottom centre),
+   its dropdowns open upwards. ToolbarDragHandle sets data-tb-low. */
+.skairo-editor[data-tb-low] .App-menu_top .App-toolbar .dropdown-menu,
+.skairo-editor[data-tb-low] .App-menu_top .App-toolbar .HintViewer {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
 }
 
 /* Keep the (possibly moved) toolbar above Excalidraw's bottom bar so it stays clickable. */
