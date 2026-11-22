@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import BoardThumbnail from '@/components/BoardThumbnail';
 import AppLogo from '@/components/AppLogo';
+import { useAppearance } from '@/lib/appearance';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
 import type { ScreenType } from '@/components/Sidebar';
 import { ArrowRight, Clock, Copy, Heart, Plus, Terminal, Trash2 } from 'lucide-react';
-import { CornerMarks, ScreenShell, SearchBar, SectionTitle, StatsBar, techStyles, WindowBar } from '@/components/screens/techUi';
+import { CornerMarks, ScreenShell, SearchBar, SectionTitle, StatsBar, techStyles } from '@/components/screens/techUi';
 
 interface DashboardScreenProps {
   projects: WhiteboardProject[];
@@ -86,7 +87,7 @@ function BoardCard({
       </div>
       <div className="px-1.5 pt-3 pb-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-extrabold text-[15px] leading-snug tracking-tight truncate group-hover:text-brand-500 transition-colors">
+          <h3 className="font-semibold text-[15px] leading-snug tracking-tight truncate">
             {project.title}
           </h3>
           <button
@@ -99,14 +100,8 @@ function BoardCard({
           </button>
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between gap-2 font-mono">
-          <span
-            className={`text-[10px] font-medium uppercase tracking-[0.06em] px-2 py-0.5 rounded border truncate ${
-              isDarkMode ? 'border-night-line bg-night-3/60 text-zinc-400' : 'border-sand-line bg-cream text-ink-soft'
-            }`}
-          >
-            {(project.category || 'Diagram').toLowerCase().replace(/\s+/g, '-')}
-          </span>
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span className={techStyles(isDarkMode).tag}>{project.category || 'Diagram'}</span>
           <div className="flex items-center gap-0.5">
             <span className={`flex items-center gap-1 text-[11px] mr-1 group-hover:hidden ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
               <Clock className="w-3 h-3" />
@@ -122,8 +117,8 @@ function BoardCard({
             </div>
           </div>
         </div>
-        <div className={`mt-2 font-mono text-[11px] ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
-          <span className="text-brand-500">{count}</span> {count === 1 ? 'element' : 'elements'}
+        <div className={`mt-2 text-[12px] ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
+          {count} {count === 1 ? 'element' : 'elements'}
         </div>
       </div>
     </div>
@@ -234,6 +229,7 @@ export default function DashboardScreen({
   const lastEdit = projects.length ? Math.max(...projects.map(p => p.updatedAt)) : null;
 
   const muted = isDarkMode ? 'text-zinc-400' : 'text-ink-soft';
+  const appearance = useAppearance();
   const line = isDarkMode ? 'border-night-line' : 'border-sand-line';
   const card = (p: WhiteboardProject) => (
     <BoardCard
@@ -248,89 +244,76 @@ export default function DashboardScreen({
   );
 
   const stats = [
-    { label: 'boards', value: String(projects.length).padStart(2, '0') },
-    { label: 'favorites', value: String(favorites.length).padStart(2, '0') },
-    { label: 'elements', value: elementCount.toLocaleString() },
-    { label: 'last_edit', value: lastEdit ? timeAgo(lastEdit) : '—' },
+    { label: 'Boards', value: String(projects.length) },
+    { label: 'Favorites', value: String(favorites.length) },
+    { label: 'Elements', value: elementCount.toLocaleString() },
+    { label: 'Last edit', value: lastEdit ? timeAgo(lastEdit) : '—' },
   ];
 
   return (
     <ScreenShell isDarkMode={isDarkMode}>
         {/* ------------------------------ hero ------------------------------ */}
-        <section
-          className={`relative overflow-hidden rounded-2xl border ${
-            isDarkMode ? 'bg-night-2/85 border-night-line' : 'bg-paper/90 border-sand-line'
-          } backdrop-blur-[2px]`}
-        >
-          <WindowBar path="~/skairo/workspace" status="local · saved in browser" isDarkMode={isDarkMode} />
-
-          {/* orange glow behind the diagram */}
+        <section className="space-y-5">
           <div
-            aria-hidden
-            className={`pointer-events-none absolute -right-24 top-6 w-[30rem] h-[30rem] rounded-full blur-3xl ${
-              isDarkMode ? 'bg-brand-500/[0.09]' : 'bg-brand-200/40'
+            className={`relative overflow-hidden rounded-2xl border ${
+              isDarkMode ? 'bg-night-2 border-night-line' : 'bg-paper border-sand-line'
             }`}
-          />
-
-          <div className="relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] gap-6 lg:gap-10 items-center px-6 py-6 sm:px-8 sm:py-7">
-            <div className="min-w-0">
-              <div className="flex items-center gap-3">
-                <AppLogo size={44} className="w-11 h-11 shrink-0" />
-                <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.16em] text-brand-500">
-                  {'// ideas_deserve_a_canvas'}
+          >
+            <div className="relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] gap-6 lg:gap-10 items-center px-6 py-7 sm:px-8 sm:py-8">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <AppLogo size={36} className="w-9 h-9 shrink-0" />
+                  <p className={`text-sm font-medium ${muted}`}>{appearance.tagline || 'Your visual workspace'}</p>
+                </div>
+                <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{greeting()}.</h1>
+                <p className={`mt-2 text-base leading-relaxed max-w-xl ${muted}`}>
+                  An intelligent visual workspace to sketch, think, design and create.
                 </p>
-              </div>
-              <h1 className="mt-4 text-4xl sm:text-5xl font-black tracking-[-0.03em] leading-[0.95]">
-                {greeting()}.
-                <span className="ad-cursor ml-1 inline-block w-[0.45em] h-[0.8em] align-[-0.05em] bg-brand-500" aria-hidden />
-              </h1>
-              <p className={`mt-4 text-base sm:text-lg leading-relaxed max-w-xl ${muted}`}>
-                An intelligent visual workspace to sketch, think, design and create.
-              </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2">
-                <button
-                  onClick={onCreateNewBoard}
-                  className="h-10 px-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--color-brand-500)_80%,transparent)] transition-colors"
-                >
-                  <Plus className="w-4 h-4" strokeWidth={2.5} />
-                  New whiteboard
-                </button>
-                <button
-                  onClick={() => onNavigate('templates')}
-                  className={`h-10 px-4 inline-flex items-center gap-1.5 rounded-lg border text-sm font-bold transition-colors ${line} ${
-                    isDarkMode ? 'hover:bg-night-3' : 'hover:bg-white'
-                  }`}
-                >
-                  All templates
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={onCreateNewBoard}
+                    className="h-10 px-4 inline-flex items-center gap-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition-colors"
+                  >
+                    <Plus className="w-4 h-4" strokeWidth={2.5} />
+                    New whiteboard
+                  </button>
+                  <button
+                    onClick={() => onNavigate('templates')}
+                    className={`h-10 px-4 inline-flex items-center gap-1.5 rounded-lg border text-sm font-semibold transition-colors ${line} ${
+                      isDarkMode ? 'bg-night-3 hover:bg-night-line' : 'bg-white hover:bg-cream'
+                    }`}
+                  >
+                    All templates
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
 
-              <div className="mt-5">
-                <p className={`font-mono text-[10px] uppercase tracking-[0.14em] mb-2 ${muted}`}>quick start</p>
-                <div className="flex flex-wrap gap-2">
-                  {quickStarts.map(qs => (
-                    <button
-                      key={qs.title}
-                      onClick={() => onUseTemplate(qs.template)}
-                      title={`Start from the “${qs.title}” template`}
-                      className={`group/cmd h-8 px-3 inline-flex items-center gap-1.5 rounded-md border font-mono text-xs transition-colors ${
-                        isDarkMode
-                          ? 'border-night-line bg-night/60 text-zinc-300 hover:border-brand-500/60 hover:text-brand-400'
-                          : 'border-sand-line bg-white/80 text-ink hover:border-brand-300 hover:text-brand-700'
-                      }`}
-                    >
-                      <span className="text-brand-500">$</span>
-                      new --{qs.label.toLowerCase().replace(/\s+/g, '-')}
-                    </button>
-                  ))}
+                <div className="mt-6">
+                  <p className={`text-[12px] font-medium mb-2 ${muted}`}>Quick start</p>
+                  <div className="flex flex-wrap gap-2">
+                    {quickStarts.map(qs => (
+                      <button
+                        key={qs.title}
+                        onClick={() => onUseTemplate(qs.template)}
+                        title={`Start from the “${qs.title}” template`}
+                        className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors ${
+                          isDarkMode
+                            ? 'bg-night-3 text-zinc-300 hover:bg-night-line hover:text-white'
+                            : 'bg-cream text-ink hover:bg-sand'
+                        }`}
+                      >
+                        <Plus className="w-3.5 h-3.5 text-brand-500" strokeWidth={2.5} />
+                        {qs.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="hidden lg:block">
-              <SystemDiagram isDarkMode={isDarkMode} />
+              <div className="hidden lg:block">
+                <SystemDiagram isDarkMode={isDarkMode} />
+              </div>
             </div>
           </div>
 
@@ -362,8 +345,8 @@ export default function DashboardScreen({
                     <BoardThumbnail project={p} isDarkMode={isDarkMode} className="!h-16 !rounded-lg" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-extrabold text-sm leading-snug truncate group-hover:text-brand-500 transition-colors">{p.title}</p>
-                    <p className={`mt-1 font-mono text-[11px] flex items-center gap-1 ${muted}`}>
+                    <p className="font-semibold text-sm leading-snug truncate">{p.title}</p>
+                    <p className={`mt-1 text-[12px] flex items-center gap-1 ${muted}`}>
                       <Clock className="w-3 h-3" />
                       {timeAgo(p.updatedAt)}
                     </p>
@@ -386,9 +369,9 @@ export default function DashboardScreen({
             action={
               <button
                 onClick={() => onNavigate('boards')}
-                className="font-mono text-xs font-medium text-brand-500 hover:text-brand-400 inline-flex items-center gap-1"
+                className="text-[13px] font-medium text-brand-500 hover:text-brand-400 inline-flex items-center gap-1"
               >
-                view_all
+                View all
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             }
@@ -408,8 +391,8 @@ export default function DashboardScreen({
                   <span className={`w-10 h-10 rounded-lg border flex items-center justify-center ${isDarkMode ? 'border-night-line' : 'border-sand-line'} group-hover:border-brand-500/60`}>
                     <Plus className="w-5 h-5" />
                   </span>
-                  <span className="text-sm font-bold">New whiteboard</span>
-                  <span className="font-mono text-[11px] opacity-80">blank canvas</span>
+                  <span className="text-sm font-semibold">New whiteboard</span>
+                  <span className="text-[12px] opacity-80">Blank canvas</span>
                 </button>
               )}
             </div>
@@ -420,10 +403,8 @@ export default function DashboardScreen({
               }`}
             >
               <Terminal className={`w-6 h-6 mx-auto mb-3 ${muted}`} />
-              <p className="font-extrabold">{q ? 'No whiteboards match your search.' : 'No whiteboards yet.'}</p>
-              <p className={`font-mono text-xs mt-1.5 ${muted}`}>
-                <span className="text-brand-500">$</span> start a blank board or pick a template above
-              </p>
+              <p className="font-semibold">{q ? 'No whiteboards match your search.' : 'No whiteboards yet.'}</p>
+              <p className={`text-[13px] mt-1.5 ${muted}`}>Start a blank board or pick a template above.</p>
             </div>
           )}
         </section>

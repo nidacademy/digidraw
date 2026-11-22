@@ -80,8 +80,8 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
         title="Settings"
         subtitle="Appearance, customization, AI services and backups."
         stats={[
-          { label: 'theme', value: isDarkMode ? 'dark' : 'light' },
-          { label: 'boards', value: String(projects.length).padStart(2, '0') },
+          { label: 'Theme', value: isDarkMode ? 'Dark' : 'Light' },
+          { label: 'Boards', value: String(projects.length) },
         ]}
       />
 

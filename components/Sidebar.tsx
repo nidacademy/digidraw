@@ -1,135 +1,313 @@
 'use client';
 
-import React from 'react';
-import { 
-  Home, 
-  FolderKanban, 
-  Heart, 
-  LayoutTemplate, 
-  Settings, 
-  ChevronLeft, 
-  ChevronRight, 
+import React, { useState } from 'react';
+import {
+  Home,
+  FolderKanban,
+  Heart,
+  LayoutTemplate,
+  Settings,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronDown,
   Plus,
+  Moon,
+  Sun,
+  PanelsTopLeft,
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { useAppearance } from '@/lib/appearance';
+import type { WhiteboardProject } from '@/types/whiteboard';
 
 export type ScreenType = 'home' | 'boards' | 'favorites' | 'templates' | 'settings' | 'editor' | 'presentation';
+
+/** Boards listed under "Boards" (most recently edited first); the rest are on My whiteboards. */
+const RECENT_LIMIT = 12;
 
 interface SidebarProps {
   currentScreen: ScreenType;
   onNavigate: (screen: ScreenType) => void;
   isDarkMode: boolean;
+  onToggleDarkMode: () => void;
   onCreateNewBoard: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
+  projects: WhiteboardProject[];
+  /** The board open in the editor (highlighted while editing). */
+  currentBoardId: string;
+  onOpenBoard: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
 }
 
+/**
+ * App navigation: brand row, screens, and the boards as a list (favorites first),
+ * like a notes app's page tree. Shown on every screen, including the editor.
+ */
 export default function Sidebar({
   currentScreen,
   onNavigate,
   isDarkMode,
+  onToggleDarkMode,
   onCreateNewBoard,
   collapsed,
   onToggleCollapse,
+  projects,
+  currentBoardId,
+  onOpenBoard,
+  onToggleFavorite,
 }: SidebarProps) {
+  const appearance = useAppearance();
+  const [favoritesOpen, setFavoritesOpen] = useState(true);
+  const [boardsOpen, setBoardsOpen] = useState(true);
+
   const navItems = [
-    { id: 'home' as ScreenType, label: 'Home', icon: <Home className="w-4 h-4" /> },
-    { id: 'boards' as ScreenType, label: 'My whiteboards', icon: <FolderKanban className="w-4 h-4" /> },
-    { id: 'favorites' as ScreenType, label: 'Favorites', icon: <Heart className="w-4 h-4" /> },
-    { id: 'templates' as ScreenType, label: 'Templates', icon: <LayoutTemplate className="w-4 h-4" /> },
-    { id: 'settings' as ScreenType, label: 'Settings', icon: <Settings className="w-4 h-4" /> },
+    { id: 'home' as ScreenType, label: 'Home', icon: Home },
+    { id: 'boards' as ScreenType, label: 'My whiteboards', icon: FolderKanban },
+    { id: 'templates' as ScreenType, label: 'Templates', icon: LayoutTemplate },
   ];
 
-  const line = isDarkMode ? 'border-night-line' : 'border-sand-line';
-  const appearance = useAppearance();
+  const inEditor = currentScreen === 'editor' || currentScreen === 'presentation';
+  const favorites = projects.filter(p => p.isFavorite);
+  const recent = [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, RECENT_LIMIT);
+
+  const t = isDarkMode
+    ? {
+        aside: 'bg-night-2 text-zinc-100 border-night-line',
+        line: 'border-night-line',
+        row: 'text-zinc-300 hover:bg-night-3 hover:text-white',
+        active: 'bg-night-3 text-white',
+        heading: 'text-zinc-100',
+        muted: 'text-zinc-500',
+        iconBtn: 'bg-night-3 text-zinc-300 hover:text-white hover:bg-night-line',
+        ghostBtn: 'text-zinc-400 hover:text-white hover:bg-night-3',
+      }
+    : {
+        aside: 'bg-paper text-ink border-sand-line',
+        line: 'border-sand-line',
+        row: 'text-ink-soft hover:bg-cream hover:text-ink',
+        active: 'bg-sand/70 text-ink',
+        heading: 'text-ink',
+        muted: 'text-ink-soft/70',
+        iconBtn: 'bg-cream text-ink-soft hover:text-ink hover:bg-sand',
+        ghostBtn: 'text-ink-soft hover:text-ink hover:bg-cream',
+      };
+
+  /** Labels are hidden when collapsed, and on small screens (the sidebar is an icon rail there). */
+  const label = collapsed ? 'hidden' : 'truncate max-md:hidden';
+  const rowLayout = collapsed ? 'justify-center px-0' : 'px-3 max-md:justify-center max-md:px-0';
+
+  const sectionHeader = (title: string, open: boolean, onToggle: () => void, action?: React.ReactNode) => (
+    <div className="flex items-center gap-1 pl-3 pr-1.5 pt-4 pb-1 max-md:hidden">
+      <button
+        onClick={onToggle}
+        aria-expanded={open}
+        className={`flex-1 flex items-center justify-between text-left text-[14px] font-semibold ${t.heading}`}
+      >
+        <span>{title}</span>
+        <ChevronDown className={`w-4 h-4 transition-transform ${open ? '' : '-rotate-90'} ${t.muted}`} />
+      </button>
+      {action}
+    </div>
+  );
+
+  const boardRow = (p: WhiteboardProject) => {
+    const active = inEditor && p.id === currentBoardId;
+    return (
+      <div key={p.id} className={`group relative flex items-center h-9 rounded-lg transition-colors ${active ? t.active : t.row}`}>
+        <button
+          onClick={() => onOpenBoard(p.id)}
+          className="flex-1 min-w-0 h-full flex items-center gap-2.5 pl-3 pr-8 text-[13.5px] font-medium"
+          title={p.title}
+          aria-current={active ? 'page' : undefined}
+        >
+          <PanelsTopLeft className={`w-4 h-4 shrink-0 ${active ? 'text-brand-400' : t.muted}`} />
+          <span className="truncate">{p.title}</span>
+        </button>
+        <button
+          onClick={() => onToggleFavorite(p.id)}
+          title={p.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={p.isFavorite ? `Remove ${p.title} from favorites` : `Add ${p.title} to favorites`}
+          className={`absolute right-1.5 p-1 rounded-md transition-opacity ${t.ghostBtn} ${
+            p.isFavorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+          }`}
+        >
+          <Heart className={`w-3.5 h-3.5 ${p.isFavorite ? 'fill-brand-500 text-brand-500' : ''}`} />
+        </button>
+      </div>
+    );
+  };
 
   return (
-    <aside className={`h-screen flex flex-col border-r transition-all duration-300 select-none z-40 relative ${
-      collapsed ? 'w-16' : 'w-16 md:w-64'
-    } ${isDarkMode ? 'bg-night-2 text-zinc-100' : 'bg-paper text-ink'} ${line}`}>
-      {/* Brand */}
-      <div className={`h-16 px-4 flex items-center justify-between border-b ${line} max-md:justify-center max-md:px-0 ${collapsed ? 'flex-col justify-center h-auto py-3 gap-2' : ''}`}>
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <AppLogo size={34} className="shrink-0" />
+    <aside
+      className={`h-screen shrink-0 flex flex-col border-r transition-[width] duration-300 select-none z-40 relative ${
+        collapsed ? 'w-16' : 'w-16 md:w-64'
+      } ${t.aside}`}
+    >
+      {/* Brand row */}
+      <div
+        className={`h-14 shrink-0 flex items-center gap-2 ${
+          collapsed ? 'flex-col justify-center h-auto py-3' : 'px-4 max-md:justify-center max-md:px-0'
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0 flex-1 max-md:flex-none">
+          <AppLogo size={28} className="shrink-0" />
           {!collapsed && (
-            <div className="leading-none min-w-0 max-md:hidden">
-              <div className="font-black text-[15px] tracking-tight truncate">{appearance.appName}</div>
+            <div className="leading-tight min-w-0 max-md:hidden">
+              <div className="font-bold text-[17px] tracking-tight truncate">{appearance.appName}</div>
               {appearance.tagline && (
-                <div className="text-[11px] font-semibold text-brand-500 mt-1 truncate" title={appearance.tagline}>{appearance.tagline}</div>
+                <div className={`text-[10.5px] truncate ${t.muted}`} title={appearance.tagline}>{appearance.tagline}</div>
               )}
             </div>
           )}
         </div>
-
-        <button
-          onClick={onToggleCollapse}
-          className={`max-md:hidden p-1.5 rounded-lg transition-colors ${isDarkMode ? 'hover:bg-night-3 text-zinc-400' : 'hover:bg-cream text-ink-soft'}`}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-        </button>
+        <div className={`flex items-center gap-1.5 max-md:hidden ${collapsed ? 'flex-col' : ''}`}>
+          <button
+            onClick={onToggleDarkMode}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${t.iconBtn}`}
+            title={isDarkMode ? 'Light mode' : 'Dark mode'}
+            aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <button
+            onClick={onToggleCollapse}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${t.iconBtn}`}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronsRight className="w-4 h-4" /> : <ChevronsLeft className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
       {/* New whiteboard */}
-      <div className="p-3">
+      <div className="px-3 pt-1 pb-2">
         <button
           onClick={onCreateNewBoard}
-          className={`w-full flex items-center justify-center gap-2 h-10 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[13px] font-bold shadow-[0_8px_24px_-10px_color-mix(in_srgb,var(--color-brand-500)_80%,transparent)] transition-colors ${
-            collapsed ? 'px-0' : 'px-4 max-md:px-0'
+          className={`w-full flex items-center gap-2 h-9 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-[13px] font-semibold transition-colors ${
+            collapsed ? 'justify-center px-0' : 'px-3 max-md:justify-center max-md:px-0'
           }`}
           title="New whiteboard"
         >
           <Plus className="w-4 h-4 shrink-0" strokeWidth={2.5} />
-          {!collapsed && <span className="truncate max-md:hidden">New whiteboard</span>}
+          <span className={label}>New whiteboard</span>
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
-        {!collapsed && (
-          <p className={`max-md:hidden px-3 pt-1 pb-2 font-mono text-[10px] uppercase tracking-[0.14em] ${isDarkMode ? 'text-zinc-600' : 'text-ink-soft/70'}`}>
-            {'// navigate'}
-          </p>
-        )}
-        {navItems.map((item, index) => {
-          const isActive = currentScreen === item.id;
-          return (
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2 pb-3">
+        {/* Screens */}
+        <div className="space-y-0.5">
+          {navItems.map(item => {
+            const isActive = currentScreen === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => onNavigate(item.id)}
+                className={`w-full flex items-center gap-2.5 h-9 rounded-lg text-[14px] font-medium transition-colors ${
+                  isActive ? t.active : t.row
+                } ${rowLayout}`}
+                title={item.label}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-brand-400' : ''}`} />
+                <span className={label}>{item.label}</span>
+              </button>
+            );
+          })}
+          {/* Collapsed: favorites as an icon (the board lists need labels). */}
+          {collapsed && (
             <button
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className={`relative w-full flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] transition-colors ${
-                isActive
-                  ? isDarkMode
-                    ? 'bg-brand-500/10 text-brand-400 font-bold'
-                    : 'bg-brand-100/60 text-brand-700 font-bold'
-                  : isDarkMode
-                  ? 'text-zinc-400 hover:bg-night-3 hover:text-zinc-100 font-medium'
-                  : 'text-ink-soft hover:bg-cream hover:text-ink font-medium'
-              } ${collapsed ? 'justify-center px-0' : 'max-md:justify-center max-md:px-0'}`}
-              title={item.label}
-              aria-current={isActive ? 'page' : undefined}
+              onClick={() => onNavigate('favorites')}
+              className={`w-full flex items-center justify-center h-9 rounded-lg transition-colors ${currentScreen === 'favorites' ? t.active : t.row}`}
+              title="Favorites"
+              aria-current={currentScreen === 'favorites' ? 'page' : undefined}
             >
-              {isActive && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-brand-500" />}
-              <span className="shrink-0">{item.icon}</span>
-              {!collapsed && <span className="truncate max-md:hidden">{item.label}</span>}
-              {!collapsed && (
-                <span className={`ml-auto font-mono text-[10px] max-md:hidden ${isActive ? 'text-brand-500' : isDarkMode ? 'text-zinc-600' : 'text-ink-soft/60'}`}>
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-              )}
+              <Heart className="w-4 h-4" />
             </button>
-          );
-        })}
+          )}
+        </div>
+
+        {!collapsed && (
+          <>
+            {/* Favorites */}
+            {sectionHeader(
+              'Favorites',
+              favoritesOpen,
+              () => setFavoritesOpen(v => !v),
+              <button
+                onClick={() => onNavigate('favorites')}
+                className={`text-[11px] font-medium px-1.5 py-0.5 rounded-md ${t.ghostBtn}`}
+                title="Open Favorites"
+              >
+                All
+              </button>,
+            )}
+            {favoritesOpen && (
+              <div className="space-y-0.5 max-md:hidden">
+                {favorites.length ? (
+                  favorites.map(boardRow)
+                ) : (
+                  <p className={`px-3 py-1.5 text-[12px] ${t.muted}`}>Click the heart on a board to pin it here.</p>
+                )}
+              </div>
+            )}
+
+            {/* Boards */}
+            {sectionHeader(
+              'Boards',
+              boardsOpen,
+              () => setBoardsOpen(v => !v),
+              <button
+                onClick={onCreateNewBoard}
+                className="w-6 h-6 rounded-full flex items-center justify-center bg-brand-500/15 text-brand-400 hover:bg-brand-500 hover:text-white transition-colors"
+                title="New whiteboard"
+                aria-label="New whiteboard"
+              >
+                <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
+              </button>,
+            )}
+            {boardsOpen && (
+              <div className="space-y-0.5 max-md:hidden">
+                {recent.length ? (
+                  recent.map(boardRow)
+                ) : (
+                  <p className={`px-3 py-1.5 text-[12px] ${t.muted}`}>No boards yet.</p>
+                )}
+                {projects.length > RECENT_LIMIT && (
+                  <button
+                    onClick={() => onNavigate('boards')}
+                    className={`w-full text-left px-3 h-8 rounded-lg text-[12.5px] font-medium ${t.row}`}
+                  >
+                    All {projects.length} boards…
+                  </button>
+                )}
+              </div>
+            )}
+          </>
+        )}
       </nav>
 
-      {!collapsed && (
-        <div className={`max-md:hidden px-4 py-3 border-t ${line} font-mono text-[10.5px] flex items-center gap-2 ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>
-          <span className="ad-pulse w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-          <span className="truncate">local · saved in this browser</span>
-        </div>
-      )}
+      {/* Footer */}
+      <div className={`shrink-0 px-2 py-2 border-t ${t.line}`}>
+        <button
+          onClick={() => onNavigate('settings')}
+          className={`w-full flex items-center gap-2.5 h-9 rounded-lg text-[14px] font-medium transition-colors ${
+            currentScreen === 'settings' ? t.active : t.row
+          } ${rowLayout}`}
+          title="Settings"
+          aria-current={currentScreen === 'settings' ? 'page' : undefined}
+        >
+          <Settings className={`w-4 h-4 shrink-0 ${currentScreen === 'settings' ? 'text-brand-400' : ''}`} />
+          <span className={label}>Settings</span>
+        </button>
+        {!collapsed && (
+          <div className={`max-md:hidden flex items-center gap-2 px-3 pt-2 pb-1 text-[11.5px] ${t.muted}`}>
+            <span className="ad-pulse w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            <span className="truncate">Saved in this browser</span>
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

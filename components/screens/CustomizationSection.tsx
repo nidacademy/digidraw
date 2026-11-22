@@ -174,12 +174,12 @@ export default function CustomizationSection({ isDarkMode, index }: { isDarkMode
 
         {/* Live preview of the sidebar brand */}
         <div className="min-w-0">
-          <p className={`font-mono text-[10px] uppercase tracking-[0.14em] mb-2 ${t.muted}`}>preview</p>
+          <p className={`text-[12px] font-medium mb-2 ${t.muted}`}>Preview</p>
           <div className={`${t.inset} overflow-hidden`}>
             <div className={`h-16 px-4 flex items-center gap-2.5 border-b ${t.line}`}>
               <AppLogo size={34} className="shrink-0" />
               <div className="leading-none min-w-0">
-                <div className="font-black text-[15px] tracking-tight truncate">{a.appName || DEFAULT_APPEARANCE.appName}</div>
+                <div className="font-bold text-[15px] tracking-tight truncate">{a.appName || DEFAULT_APPEARANCE.appName}</div>
                 {a.tagline && (
                   <div className="text-[11px] font-semibold text-brand-500 mt-1 truncate">{a.tagline}</div>
                 )}
@@ -199,7 +199,7 @@ export default function CustomizationSection({ isDarkMode, index }: { isDarkMode
           )}
         </div>
       </div>
-      {error && <p className="mt-3 font-mono text-xs text-red-500">{error}</p>}
+      {error && <p className="mt-3 text-[13px] text-red-500">{error}</p>}
     </Panel>
   );
 }

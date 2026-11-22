@@ -25,6 +25,7 @@ import { applyAppearance, useAppearance } from '@/lib/appearance';
 
 const DARK_MODE_KEY = 'skairo_dark_mode_v1';
 const FOCUS_MODE_KEY = 'skairo_focus_mode_v1';
+const SIDEBAR_COLLAPSED_KEY = 'skairo_sidebar_collapsed_v1';
 
 function readBool(key: string, fallback: boolean): boolean {
   try {
@@ -54,10 +55,12 @@ export default function WhiteboardApp() {
     const s = getStoredCurrentScreen() as ScreenType;
     return s === 'presentation' ? 'editor' : s;
   });
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readBool(SIDEBAR_COLLAPSED_KEY, false));
   const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, true));
   const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_MODE_KEY, false));
   const [storageFull, setStorageFull] = useState(false);
+  // Sidebar inside the editor: hidden whenever a board opens, shown with the button in the editor's top bar.
+  const [editorSidebar, setEditorSidebar] = useState(false);
 
   const currentProject = projects.find(p => p.id === currentBoardId) ?? projects[0];
 
@@ -88,6 +91,13 @@ export default function WhiteboardApp() {
     });
   };
 
+  const toggleSidebar = () => {
+    setSidebarCollapsed(v => {
+      writeBool(SIDEBAR_COLLAPSED_KEY, !v);
+      return !v;
+    });
+  };
+
   const toggleFocusMode = () => {
     setFocusMode(v => {
       writeBool(FOCUS_MODE_KEY, !v);
@@ -110,6 +120,8 @@ export default function WhiteboardApp() {
     updateProjects(prev => prev.map(p => (p.id === id ? { ...p, title, updatedAt: Date.now() } : p)));
 
   const handleOpenBoard = (id: string) => {
+    // Opening or creating a board hides the sidebar so the canvas gets the whole width.
+    setEditorSidebar(false);
     setCurrentBoardId(id);
     saveStoredCurrentBoardId(id);
     handleNavigate('editor');
@@ -163,7 +175,8 @@ export default function WhiteboardApp() {
   const screen: ScreenType =
     (currentScreen === 'editor' || currentScreen === 'presentation') && !currentProject ? 'home' : currentScreen;
   const inEditor = screen === 'editor' || screen === 'presentation';
-  const showSidebar = !inEditor;
+  // In the editor the sidebar is hidden unless opened from the top bar; presenting and focus mode always hide it.
+  const showSidebar = !inEditor || (editorSidebar && screen === 'editor' && !focusMode);
 
   const boardListProps = {
     onOpenBoard: handleOpenBoard,
@@ -181,13 +194,18 @@ export default function WhiteboardApp() {
           currentScreen={screen}
           onNavigate={handleNavigate}
           isDarkMode={isDarkMode}
+          onToggleDarkMode={toggleDarkMode}
           onCreateNewBoard={handleCreateNewBoard}
           collapsed={sidebarCollapsed}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          onToggleCollapse={toggleSidebar}
+          projects={projects}
+          currentBoardId={currentProject?.id ?? ''}
+          onOpenBoard={handleOpenBoard}
+          onToggleFavorite={handleToggleFavorite}
         />
       )}
 
-      <main className="flex-1 h-screen overflow-hidden relative flex flex-col">
+      <main className="flex-1 min-w-0 h-screen overflow-hidden relative flex flex-col">
         {storageFull && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-xl">
             <AlertTriangle className="w-4 h-4" />
@@ -233,6 +251,8 @@ export default function WhiteboardApp() {
             presenting={screen === 'presentation'}
             focusMode={focusMode}
             onToggleFocus={toggleFocusMode}
+            sidebarOpen={showSidebar}
+            onToggleSidebar={() => setEditorSidebar(v => !v)}
             onToggleDarkMode={toggleDarkMode}
             onSave={handleSaveBoard}
             onTitleChange={title => renameBoard(currentProject.id, title)}

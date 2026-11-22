@@ -2,6 +2,7 @@ import { loadLibraryFromBlob } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI, LibraryItem } from '@excalidraw/excalidraw/types';
 import { NODE_KINDS } from '@/lib/diagramSpec';
 import { NID_ITEM_IDS, NID_PACK_ID } from '@/lib/nidStyle';
+import { EXPLAINER_ITEM_IDS, EXPLAINER_PACK_ID } from '@/lib/explainerTemplates';
 import { idbGet, idbSet } from '@/lib/storage';
 import { getLibraryItems } from '@/lib/libraryStore';
 import { RECOMMENDED_LIBRARIES, libraryFileUrl } from '@/lib/recommendedLibraries';
@@ -48,6 +49,16 @@ const nidPack = (): LibraryPack => ({
   addedAt: 1,
 });
 
+const EXPLAINER_PACK_SEEDED_KEY = 'packSeeded:explainer-v1';
+
+const explainerPack = (): LibraryPack => ({
+  id: EXPLAINER_PACK_ID,
+  name: 'Explainer pieces',
+  author: 'Skairo',
+  itemIds: EXPLAINER_ITEM_IDS,
+  addedAt: 2,
+});
+
 /* ----------------------------- store ------------------------------ */
 
 let packs: LibraryPack[] = [builtInPack()];
@@ -84,6 +95,10 @@ export function loadPacks(): Promise<void> {
       if (!(await idbGet<boolean>(NID_PACK_SEEDED_KEY))) {
         if (!packs.some(p => p.id === NID_PACK_ID)) setPacks([...packs, nidPack()]);
         await idbSet(NID_PACK_SEEDED_KEY, true);
+      }
+      if (!(await idbGet<boolean>(EXPLAINER_PACK_SEEDED_KEY))) {
+        if (!packs.some(p => p.id === EXPLAINER_PACK_ID)) setPacks([...packs, explainerPack()]);
+        await idbSet(EXPLAINER_PACK_SEEDED_KEY, true);
       }
     } catch (e) {
       console.error('Failed to load library packs:', e);

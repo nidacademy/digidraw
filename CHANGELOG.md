@@ -5,6 +5,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **AI Script** (editor header): writes speaker notes for the slides of a board, at a chosen talk time (30 s to 5 min) and language. Notes can be edited by hand and are saved with the board.
+- **Speaker notes while presenting**: press N (or the notes button in the slide bar) to show the current slide's notes and their speaking time.
+- **New storyboard**: AI Script plans a short explainer video from a topic, one frame per scene with a picture area, the narration and its length. The narration becomes the speaker notes. Arabic storyboards are laid out right to left.
+- **My style**: paste a few of your own scripts and the AI writes a style guide (tone, hooks, rhythm, endings) that later scripts follow. You can edit the guide.
+- A **Video Storyboard** template (Explainers) with a worked example.
+- **Templates Library**: 36 ready-made framework boards in 8 categories: research (SWOT, PESTLE, empathy map, customer journey, affinity diagram, competitor analysis), strategy (Lean and Business Model Canvas, value proposition, Eisenhower, BCG, Ansoff, OKRs, roadmap, timeline), agile (Kanban, Scrum board, retrospective, stand-up, story map), meetings (agenda & minutes, kick-off, RACI, What? So What? Now What?), brainstorming, diagramming (fishbone, Venn, org chart), education (Frayer, Cornell notes, KWL) and icebreakers. Each is fully editable and sits in its own frame, so it presents as a slide.
+- 32 more templates: retrospectives (Sailboat, Hot Air Balloon, Start/Stop/Continue, Starfish, 4L), Planning Poker, Magic Estimation, a social media pipeline, effort/impact and stakeholder matrices, a risk matrix, Strategy Diamond, Golden Circle, an objectives action plan, Lean UX Canvas, swim lanes, a site map, a service blueprint, Johari Window, Six Thinking Hats, 5 Whys, a Likert scale, a bull's eye, a workshop day plan, SCAMPER, a user persona, two icebreakers, and a new Planners & Productivity category (weekly, monthly and yearly planners, a to-do list).
+- 24 more templates, including a new **Wireframes** category (website, mobile app and dashboard wireframes), a system context diagram, a process flowchart, a user flow, SOAR analysis, a perceptual map, scenario planning, product-market fit, a marketing plan, a now/next/later roadmap, a stakeholder engagement matrix, a communication plan, a project status report, an event plan, a content calendar, one-on-one and weekly team meetings, a team working agreement, stepladder brainstorming, a skills matrix, a training needs analysis and user story cards.
+- Templates that matched a trademarked or separately licensed name or layout now have their own name and design: Business Model Overview, Startup Plan on a Page, Offer & Customer Fit, Product Hypothesis Board, Estimation Cards, Six Viewpoints, Purpose Circles and Growth-Share Matrix.
+- **Explainers**: 7 hand-drawn explainer sheets (tall pages that explain one topic): numbered sections, key principles, how it works, key cards, tips with examples, hub and spokes, and risks and actions.
+- An **Explainer pieces** pack in the Library: 14 drag-in parts for building your own explainer (title with underline, intro box, section label, numbered cards, icon columns, process steps, takeaway box, tip with example, checklist, term list, hub and spokes and more).
+- Text in pieces inserted from the Library, and in templates inserted into an open board, is measured with the loaded font, so multi-colour lines no longer run words together.
+- The Templates screen is now a browsable library with search, category filters, live previews and a detail view.
+- A **Templates** button in the editor's top bar (and the main menu) inserts a template into the open board.
+- A board opened for the first time is zoomed to fit, so big templates show whole.
+
+### Changed
+- **New look**: a calmer workspace design with navy-charcoal dark surfaces, soft rounded panels and a blue accent by default (copper is still available in Settings → Customization).
+- The sidebar lists your boards (favorites first). It hides when you open or create a board, so the canvas gets the full width; the sidebar button at the left of the editor's top bar shows it again to switch boards. Its collapsed state is remembered.
+- In the editor, the drawing tools float at the bottom centre and the style panel at the top right. Drag the grip to move the tools; double-click it to dock them at the bottom again.
+- The editor's top bar is a breadcrumb (Home › board title) with AI Diagram, AI Pen, Present and focus mode on the right. Focus mode also hides the sidebar button.
+
 ## [0.3.0] - 2026-11-20
 
 ### Added

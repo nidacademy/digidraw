@@ -1,40 +1,40 @@
 @import "tailwindcss";
 
 /*
- * Nid Academy brand tokens (from public/brand/logo.svg and banner.svg).
+ * Brand tokens. Keep the hex copies in components/editor-theme.css in sync.
  * Use them as Tailwind colours: bg-cream, text-ink, bg-brand-600, border-sand…
  */
 @theme {
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* copper-orange accent */
-  --color-brand-50: #fdf4e9;
-  --color-brand-100: #fae5cc;
-  --color-brand-200: #f4cb9c;
-  --color-brand-300: #ecaa62;
-  --color-brand-400: #e58e35;
-  --color-brand-500: #dd7a1f;
-  --color-brand-600: #c8650e;
-  --color-brand-700: #a3500c;
-  --color-brand-800: #7f3f0e;
-  --color-brand-900: #5e300e;
+  /* blue accent (Settings → Customization can override it) */
+  --color-brand-50: #f1f3fe;
+  --color-brand-100: #dbe2fd;
+  --color-brand-200: #b7c5fb;
+  --color-brand-300: #90a5f9;
+  --color-brand-400: #6985f7;
+  --color-brand-500: #4c6ef5;
+  --color-brand-600: #4463dd;
+  --color-brand-700: #3750b3;
+  --color-brand-800: #2b3f8c;
+  --color-brand-900: #212f69;
 
-  /* light surfaces */
-  --color-cream: #f4f0ea;
-  --color-paper: #fbf8f3;
-  --color-sand: #eadcc8;
-  --color-sand-line: #e4d9c9;
+  /* light surfaces (cool neutrals) */
+  --color-cream: #f3f4f7;
+  --color-paper: #fbfbfd;
+  --color-sand: #e6e8ee;
+  --color-sand-line: #e2e4eb;
 
   /* ink */
-  --color-ink: #17181b;
-  --color-ink-soft: #62646a;
+  --color-ink: #16171d;
+  --color-ink-soft: #5f6270;
 
-  /* dark surfaces */
-  --color-night: #0e0e10;
-  --color-night-2: #17181b;
-  --color-night-3: #212226;
-  --color-night-line: #2c2d31;
+  /* dark surfaces (navy charcoal) */
+  --color-night: #101116;
+  --color-night-2: #16171e;
+  --color-night-3: #1f2029;
+  --color-night-line: #2a2b36;
 }
 
 /* ---------- Home screen: blueprint grid and animated data flow ---------- */

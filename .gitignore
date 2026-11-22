@@ -11,3 +11,6 @@ my-templates/
 # Mac app build
 desktop-next/
 dist-desktop/
+
+# Third-party reference images (private, not ours to publish)
+design-refs/

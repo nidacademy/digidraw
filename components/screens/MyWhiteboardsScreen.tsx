@@ -127,8 +127,8 @@ export default function MyWhiteboardsScreen({
           </>
         }
         stats={[
-          { label: 'showing', value: `${filteredProjects.length}/${projects.length}` },
-          { label: 'elements', value: elementCount.toLocaleString() },
+          { label: 'Showing', value: `${filteredProjects.length} of ${projects.length}` },
+          { label: 'Elements', value: elementCount.toLocaleString() },
         ]}
       />
 
@@ -139,11 +139,9 @@ export default function MyWhiteboardsScreen({
       {filteredProjects.length === 0 ? (
         <div className={`rounded-xl border border-dashed py-12 text-center ${isDarkMode ? 'border-night-line bg-night-2/60' : 'border-sand bg-paper/70'}`}>
           <Terminal className={`w-6 h-6 mx-auto mb-3 ${t.muted}`} />
-          <p className="font-extrabold">{searchQuery ? 'No whiteboards match your search.' : emptyText}</p>
+          <p className="font-semibold">{searchQuery ? 'No whiteboards match your search.' : emptyText}</p>
           {!searchQuery && (
-            <p className={`font-mono text-xs mt-1.5 ${t.muted}`}>
-              <span className="text-brand-500">$</span> new --whiteboard
-            </p>
+            <p className={`text-[13px] mt-1.5 ${t.muted}`}>Create one with New whiteboard.</p>
           )}
         </div>
       ) : (
@@ -191,7 +189,7 @@ export default function MyWhiteboardsScreen({
                     </div>
                   ) : (
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-extrabold text-[15px] leading-snug tracking-tight truncate group-hover:text-brand-500 transition-colors">
+                      <h3 className="font-semibold text-[15px] leading-snug tracking-tight truncate">
                         {proj.title}
                       </h3>
                       <button
@@ -206,7 +204,7 @@ export default function MyWhiteboardsScreen({
                   )}
 
                   <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <span className={t.tag}>{slugify(proj.category || 'architecture')}</span>
+                    <span className={t.tag}>{proj.category || 'Architecture'}</span>
                     <div className="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                       <button onClick={stop(() => startRename(proj))} className={t.iconBtn} title="Rename" aria-label={`Rename ${proj.title}`}>
                         <Edit3 className="w-3.5 h-3.5" />
@@ -229,9 +227,9 @@ export default function MyWhiteboardsScreen({
                     </div>
                   </div>
 
-                  <div className={`mt-auto pt-3 flex items-center justify-between font-mono text-[11px] ${t.faint}`}>
+                  <div className={`mt-auto pt-3 flex items-center justify-between text-[12px] ${t.faint}`}>
                     <span>
-                      <span className="text-brand-500">{proj.elements.length}</span> {proj.elements.length === 1 ? 'element' : 'elements'}
+                      {proj.elements.length} {proj.elements.length === 1 ? 'element' : 'elements'}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />

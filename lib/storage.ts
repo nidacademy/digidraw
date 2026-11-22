@@ -1,7 +1,6 @@
 import type { BinaryFileData, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { WhiteboardProject } from '@/types/whiteboard';
-import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
-import { diagramToElements } from '@/lib/archShapes';
+import { TEMPLATES, templateElements, type BoardTemplate } from '@/lib/templates';
 import { normalizeProjects } from '@/lib/legacyMigration';
 import { moveLegacyIndexedDb, moveLegacyLocalStorage } from '@/lib/legacyData';
 
@@ -23,7 +22,7 @@ export function projectFromTemplate(t: BoardTemplate, id = newProjectId(), now =
     isFavorite: false,
     createdAt: now,
     updatedAt: now,
-    elements: t.spec ? diagramToElements(t.spec) : t.build(),
+    elements: templateElements(t),
   };
 }
 
