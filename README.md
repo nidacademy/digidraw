@@ -55,7 +55,7 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 </table>
 
 > [!NOTE]
-> The apps are not code-signed. **Mac**: the first time, right-click **Skairo** in Applications → **Open** → **Open**; after that it opens normally. **Windows**: if SmartScreen says "Windows protected your PC", click **More info** → **Run anyway** once.
+> The apps are not signed with a paid developer certificate. **Mac**: the first time, open **Skairo**, click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 14 and earlier, right-click **Skairo** in Applications → **Open** → **Open**); after that it opens normally. **Windows**: if SmartScreen says "Windows protected your PC", click **More info** → **Run anyway** once.
 
 ## Features
 
@@ -271,7 +271,13 @@ The selected text provider has no key. Add one in Settings and press <b>Test</b>
 <details>
 <summary><b>The Mac app says it is from an unidentified developer</b></summary>
 
-The app is not signed. Right-click it in Applications → <b>Open</b> → <b>Open</b> once.
+The app has no paid developer certificate. Open it once, then <b>System Settings → Privacy &amp; Security → Open Anyway</b> (on macOS 14 and earlier: right-click it in Applications → <b>Open</b> → <b>Open</b>).
+</details>
+
+<details>
+<summary><b>The Mac app is "damaged and can't be opened"</b></summary>
+
+Versions 0.5.1 and earlier had a broken signature. Install 0.5.2 or later. To open an older copy anyway, run <code>xattr -cr /Applications/Skairo.app</code> in Terminal.
 </details>
 
 <details>

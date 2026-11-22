@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-22
+
+### Fixed
+- **Mac app**: a downloaded copy no longer says "Skairo is damaged and can't be opened". The app is now signed (ad hoc), so macOS treats it as an app from an unidentified developer: open it once from System Settings → Privacy & Security → Open Anyway.
+
 ## [0.5.1] - 2026-11-22
 
 ### Changed
@@ -85,7 +90,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/nidacademy/skairo/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/nidacademy/skairo/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/nidacademy/skairo/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/nidacademy/skairo/compare/v0.3.0...v0.4.0
