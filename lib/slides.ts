@@ -8,23 +8,31 @@ const slideNumber = (el: ExcalidrawElement) => {
 };
 
 /**
- * Slide order: when every frame name starts with a number ("1 - مقدمة"), follow
- * the numbers, so right-to-left boards present correctly. Otherwise read like a
- * page: top-to-bottom rows, left-to-right within a row.
+ * Slide order. Frames read like a page: top-to-bottom rows, left-to-right within
+ * a row. Frames whose name starts with a number ("1 - مقدمة") follow their numbers
+ * instead, as one block where the first of them sits, so a right-to-left strip or
+ * storyboard presents in order even next to unnumbered frames.
  */
 export function orderSlides(elements: readonly ExcalidrawElement[]): ExcalidrawElement[] {
   const frames = elements.filter(el => !el.isDeleted && (el.type === 'frame' || el.type === 'magicframe'));
-  if (frames.length && frames.every(f => slideNumber(f) !== null)) {
-    return [...frames].sort((a, b) => slideNumber(a)! - slideNumber(b)!);
+  const page = [...frames].sort((a, b) => (Math.abs(a.y - b.y) > 120 ? a.y - b.y : a.x - b.x));
+  const numbered = page.filter(f => slideNumber(f) !== null);
+  if (!numbered.length) return page;
+  // Stable sort: equal numbers keep their page order.
+  const block = [...numbered].sort((a, b) => slideNumber(a)! - slideNumber(b)!);
+  const out: ExcalidrawElement[] = [];
+  for (const f of page) {
+    if (slideNumber(f) === null) out.push(f);
+    else if (f === numbered[0]) out.push(...block);
   }
-  return [...frames].sort((a, b) => (Math.abs(a.y - b.y) > 120 ? a.y - b.y : a.x - b.x));
+  return out;
 }
 
-/** The number the next slide should get: after the highest frame number, when every frame is numbered. */
+/** The number the next slide should get: after the highest frame number (1 when no frame is numbered). */
 export function nextSlideNumber(elements: readonly ExcalidrawElement[]): number {
   const frames = elements.filter(el => !el.isDeleted && (el.type === 'frame' || el.type === 'magicframe'));
-  const numbers = frames.map(slideNumber);
-  return frames.length && numbers.every(n => n !== null) ? Math.max(...(numbers as number[])) + 1 : 1;
+  const numbers = frames.map(slideNumber).filter((n): n is number => n !== null);
+  return numbers.length ? Math.max(...numbers) + 1 : 1;
 }
 
 /** A frame's name, or "Slide n". */
