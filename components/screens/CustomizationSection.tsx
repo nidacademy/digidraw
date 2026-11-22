@@ -16,7 +16,7 @@ import {
 } from '@/lib/appearance';
 
 /** Settings → Customization: logo, name, tagline, accent colour and font. */
-export default function CustomizationSection({ isDarkMode, index }: { isDarkMode: boolean; index: string }) {
+export default function CustomizationSection({ isDarkMode }: { isDarkMode: boolean }) {
   const t = techStyles(isDarkMode);
   const a = useAppearance();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -46,7 +46,6 @@ export default function CustomizationSection({ isDarkMode, index }: { isDarkMode
   return (
     <Panel
       isDarkMode={isDarkMode}
-      index={index}
       title="Customization"
       icon={<Sparkles className="w-3.5 h-3.5" />}
       description="Make the app yours: logo, name, accent colour and font. Changes apply right away and are kept in this browser."

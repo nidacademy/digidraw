@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-22
+
+### Added
+- **Make slides** switch in the AI Diagram dialog: any template can come out as presentable 16:9 slides (an intro, one frame per section and a summary), or as one diagram with no frames. Picking Course Slides turns it on; the choice is remembered.
+
+### Changed
+- The **Phishing: Spot the Trap** explainer (Explainer: Risks and Actions) reads better: clearer wording, a real-versus-fake email comparison instead of an arrow, card text without lone words on the last line, and a tip box that fits its text.
+- A new install starts with no boards instead of six sample diagrams. The templates are still one click away in Templates.
+
+### Removed
+- **AI Script** (speaker notes, storyboards and My style), the speaker-notes panel while presenting (N) and the Video Storyboard template. Notes already saved on frames stay in the board data but are no longer shown.
+
 ## [0.4.0] - 2026-11-22
 
 ### Added
@@ -68,7 +80,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/nidacademy/skairo/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/nidacademy/skairo/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/nidacademy/skairo/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nidacademy/skairo/releases/tag/v0.2.0

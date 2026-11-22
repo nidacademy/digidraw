@@ -494,34 +494,48 @@ const DEFS: ExplainerDef[] = [
     sizeLabel: 'Tall page · risks + checklist',
     draw: b => {
       let y = title(b, CX, Y0, 'Phishing: Spot the Trap', 'pink', 'orange') + 20;
-      y = hero(b, X0, y, W, '🎣', 'orange', [[{ t: 'Fake messages try to steal' }], [{ t: 'your' }, k('passwords,', 'red'), k('money', 'red'), { t: 'and' }, k('data.', 'red')]]) + 40;
-      y = heading(b, CX, y, 'What Is Phishing?', 'pink') + 20;
-      para(b, X0, y + 20, 'Criminals send emails or texts that look like they come from a bank, a shop or a friend.', 400, 26);
-      const real = b.rect(X0 + 450, y, 220, 200, { stroke: INK, strokeWidth: 2, fill: '#ffffff', label: '✉️\n\nFrom:\nhelp@mybank.com', size: 18 });
-      const fake = b.rect(X0 + 760, y, 220, 200, { stroke: INK, strokeWidth: 2, fill: '#ffffff', label: '✉️\n\nFrom:\nhelp@mybank-login.co', size: 18 });
-      b.text(X0 + 500, y - 34, 'Real message', { size: 20, color: SOFT });
-      b.text(X0 + 810, y - 34, 'Fake message', { size: 20, color: SOFT });
-      b.rect(X0 + 900, y + 176, 100, 40, { fill: C.pink.solid, label: 'FAKE', size: 20, color: '#ffffff' });
-      b.arrow(real, fake, { color: C.pink.solid });
-      y += 260;
+      y = hero(b, X0, y, W, '🎣', 'orange', [
+        [{ t: 'A fake message that tricks you' }],
+        [{ t: 'into giving away' }, k('passwords,', 'red'), k('money', 'red'), { t: 'or' }, k('data.', 'red')],
+      ]) + 40;
+      y = heading(b, CX, y, 'What Is Phishing?', 'pink') + 30;
+      // Left: what it is. Right: a real and a fake sender side by side (a comparison, not a flow).
+      para(b, X0, y + 10, 'Criminals pretend to be\nyour bank, a delivery\ncompany or a friend.\nThe message looks real,\nbut one small detail\ngives it away.', 380, 26);
+      const mail = (x: number, from: string, line: string, tag: string, hue: Hue) => {
+        b.rect(x, y, 250, 210, { stroke: C[hue].solid, strokeWidth: 2, fill: '#ffffff' });
+        b.text(x + 20, y + 40, 'From:', { size: 18, color: SOFT });
+        b.text(x + 20, y + 66, from, { size: 18, color: C[hue].solid });
+        b.line(x + 20, y + 104, [[0, 0], [210, 0]], { color: DIVIDER, width: 1 });
+        b.text(x + 20, y + 120, wrap(line, 210, 20), { size: 20 });
+        b.rect(x + 20, y - 20, est(tag, 20) + 30, 40, { fill: C[hue].tint, stroke: C[hue].solid, label: tag, size: 20, color: C[hue].solid });
+      };
+      mail(X0 + 420, 'help@mybank.com', 'Your monthly statement is ready.', '✓ Real', 'green');
+      mail(X0 + 750, 'help@mybank-login.co', 'Your account is locked! Log in now.', '✗ Fake', 'red');
+      ctext(b, X0 + 710, y + 88, 'vs', 26, SOFT);
+      y += 270;
       y = heading(b, CX, y, 'Warning Signs', 'pink') + 26;
+      // Short lines broken by hand, so no card ends on a lone word.
       y = cards(b, X0, y, W, [
-        { icon: '⏰', title: 'Urgency', text: '"Act now or lose your account!"', hue: 'red' },
-        { icon: '🔗', title: 'Odd links', text: 'The address doesn’t match the sender.', hue: 'orange' },
-        { icon: '🎁', title: 'Too good', text: 'A prize you never entered for.', hue: 'violet' },
-        { icon: '📎', title: 'Attachments', text: 'Files you didn’t ask for.', hue: 'blue' },
+        { icon: '⏰', title: 'Urgency', text: '"Act now or\nlose access!"', hue: 'red' },
+        { icon: '🔗', title: 'Odd links', text: 'Links to a\nfake web page.', hue: 'orange' },
+        { icon: '🎁', title: 'Big prizes', text: 'A prize for a\ncontest you\nnever entered.', hue: 'violet' },
+        { icon: '📎', title: 'Attachments', text: 'Unexpected\nfiles to open.', hue: 'blue' },
       ], 400) + 40;
       y = heading(b, CX, y, 'How to Stay Safe', 'pink') + 26;
-      checks(b, X0, y, [
-        [k('Check', 'pink'), { t: 'the sender’s address.' }],
-        [k('Hover', 'pink'), { t: 'over links before clicking.' }],
-        [{ t: 'Never share' }, k('passwords', 'pink'), { t: 'by email.' }],
+      const listEnd = checks(b, X0, y, [
+        [k('Check', 'pink'), { t: 'who really sent it.' }],
+        [k('Hover', 'pink'), { t: 'over links before you click.' }],
+        [{ t: 'Never share' }, k('passwords', 'pink'), { t: 'or codes.' }],
         [{ t: 'Turn on' }, k('two-step sign-in.', 'pink')],
-        [k('Report', 'pink'), { t: 'suspicious messages.' }],
+        [k('Report', 'pink'), { t: 'it, then delete it.' }],
       ]);
-      b.rect(X0 + 660, y - 10, 340, 270, { stroke: C.violet.solid, strokeWidth: 2, dashed: true, fill: '#ffffff' });
-      b.text(X0 + 684, y + 80, '🛡️', { size: 60 });
-      b.text(X0 + 774, y + 40, wrap('When in doubt, contact the company directly.', 200, 22), { size: 22 });
+      // Tip box as tall as the list, icon and text centred in it.
+      const tipH = listEnd - y + 10;
+      const tip = 'Not sure? Contact the\ncompany through its\nown website or app,\nnever the link in\nthe message.';
+      const tipLines = tip.split('\n').length;
+      b.rect(X0 + 640, y - 10, 360, tipH, { stroke: C.violet.solid, strokeWidth: 2, dashed: true, fill: C.violet.tint });
+      b.text(X0 + 664, y - 10 + tipH / 2 - 36, '🛡️', { size: 56 });
+      b.text(X0 + 750, y - 10 + (tipH - tipLines * 22 * 1.25) / 2, tip, { size: 22 });
     },
   },
 ];

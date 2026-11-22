@@ -3,9 +3,8 @@
 /**
  * Shared look of the app screens (Home, My Whiteboards, Favorites, Templates,
  * Settings): a calm workspace style, plain surfaces, soft rounded cards, light
- * borders and one accent colour, matching the sidebar and editor. Some props
- * (`path`, `status`, `eyebrow`, `index`) are kept for the callers but are no
- * longer drawn. Animations live in app/globals.css (.ad-flow, .ad-cursor, .ad-pulse).
+ * borders and one accent colour, matching the sidebar and editor. Animations
+ * live in app/globals.css (.ad-flow, .ad-cursor, .ad-pulse).
  */
 import React from 'react';
 
@@ -42,35 +41,11 @@ export function techStyles(isDarkMode: boolean) {
   };
 }
 
-/** "My Whiteboards" → "my-whiteboards", for paths and command-style labels. */
-export const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
 /** Scrolling screen. `narrow` for form pages (Settings); board screens use the full width. */
 export function ScreenShell({ isDarkMode, narrow = false, children }: { isDarkMode: boolean; narrow?: boolean; children: React.ReactNode }) {
   return (
     <div className={`flex-1 h-screen overflow-y-auto ${isDarkMode ? 'bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
       <div className={`${narrow ? 'max-w-5xl' : 'max-w-[1500px]'} mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8`}>{children}</div>
-    </div>
-  );
-}
-
-/** Top bar of a window: traffic lights, a path and a live status. */
-export function WindowBar({ path, status, isDarkMode }: { path: string; status?: React.ReactNode; isDarkMode: boolean }) {
-  const t = techStyles(isDarkMode);
-  return (
-    <div className={`flex items-center gap-3 px-4 h-10 border-b font-mono text-[11px] ${t.line} ${t.muted}`}>
-      <span className="flex gap-1.5" aria-hidden>
-        <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-        <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-      </span>
-      <span className="truncate">{path}</span>
-      {status && (
-        <span className="ml-auto flex items-center gap-2 shrink-0">
-          <span className="ad-pulse w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          {status}
-        </span>
-      )}
     </div>
   );
 }
@@ -107,9 +82,6 @@ export function PageHeader({
 }: {
   isDarkMode: boolean;
   icon: React.ReactNode;
-  path: string;
-  status?: React.ReactNode;
-  eyebrow: string;
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
@@ -146,8 +118,6 @@ export function SectionTitle({
   action,
   isDarkMode,
 }: {
-  index: string;
-  eyebrow: string;
   title: string;
   count?: number;
   action?: React.ReactNode;
@@ -181,7 +151,6 @@ export function Panel({
   children,
 }: {
   isDarkMode: boolean;
-  index: string;
   title: string;
   icon?: React.ReactNode;
   description?: React.ReactNode;
@@ -199,11 +168,6 @@ export function Panel({
       {children}
     </section>
   );
-}
-
-/** Formerly corner marks on hovered cards; the workspace style shows none (kept so callers still compile). */
-export function CornerMarks() {
-  return null;
 }
 
 /** Status message (saved, exported, failed). */

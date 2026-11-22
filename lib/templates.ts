@@ -3,7 +3,6 @@ import type { DiagramSpec } from '@/lib/diagramSpec';
 import { buildNidLesson, buildNidStrip } from '@/lib/nidStyle';
 import { diagramToElements } from '@/lib/archShapes';
 import { FRAMEWORK_TEMPLATES } from '@/lib/frameworkTemplates';
-import { buildExampleStoryboard } from '@/lib/storyboard';
 import { EXPLAINER_TEMPLATES } from '@/lib/explainerTemplates';
 
 interface TemplateInfo {
@@ -11,7 +10,6 @@ interface TemplateInfo {
   category: string;
   description: string;
   thumbnailColor: string;
-  isFavorite?: boolean;
 }
 
 /**
@@ -47,7 +45,6 @@ const BUILT_IN: BoardTemplate[] = [
     category: 'Software & Systems',
     description: 'Clients behind an API gateway, independent services with their own databases, and an event bus.',
     thumbnailColor: 'bg-indigo-500/10 text-indigo-500',
-    isFavorite: true,
     spec: {
       nodes: [
         { id: 'web', kind: 'client', label: 'Web App' },
@@ -81,7 +78,6 @@ const BUILT_IN: BoardTemplate[] = [
     category: 'Software & Systems',
     description: 'The standard login flow: redirect, consent, code exchange and an authenticated API call.',
     thumbnailColor: 'bg-emerald-500/10 text-emerald-500',
-    isFavorite: true,
     spec: {
       nodes: [
         { id: 'user', kind: 'client', label: 'User Browser', x: 0, y: 0 },
@@ -252,17 +248,7 @@ const BUILT_IN: BoardTemplate[] = [
 ];
 
 /** Every template: the framework library first, then the course and software templates. */
-/** Video storyboard: one frame per scene (picture, narration, length); the narration doubles as speaker notes. */
-const STORYBOARD_TEMPLATE: BoardTemplate = {
-  title: 'Video Storyboard',
-  category: 'Explainers',
-  description: 'Plan a short explainer video scene by scene: what to draw, what to say and how long. Present it to rehearse, with the narration as speaker notes.',
-  thumbnailColor: 'bg-rose-500/10 text-rose-500',
-  sizeLabel: '6 scene frames',
-  build: buildExampleStoryboard,
-};
-
-export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_TEMPLATES, STORYBOARD_TEMPLATE, ...BUILT_IN];
+export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_TEMPLATES, ...BUILT_IN];
 
 /** Category order for the Templates Library filters. */
 export const TEMPLATE_CATEGORIES: string[] = [

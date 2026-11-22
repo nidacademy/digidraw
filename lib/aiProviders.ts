@@ -69,7 +69,6 @@ export const IMAGE_PROVIDERS: ImageProviderInfo[] = [
   { id: 'kie', name: 'kie.ai', description: 'Generates a picture (10–60 s each).', defaultModel: 'google/nano-banana', suggestions: ['google/nano-banana', 'nano-banana-2', 'nano-banana-pro'] },
 ];
 
-export const getService = (id: ServiceId) => SERVICES.find(s => s.id === id)!;
 export const getTextProvider = (id: unknown): TextProviderInfo => TEXT_PROVIDERS.find(p => p.id === id) ?? TEXT_PROVIDERS[0];
 export const getImageProvider = (id: unknown): ImageProviderInfo | undefined => IMAGE_PROVIDERS.find(p => p.id === id);
 export const isServiceId = (id: unknown): id is ServiceId => SERVICES.some(s => s.id === id);

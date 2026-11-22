@@ -74,9 +74,6 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
       <PageHeader
         isDarkMode={isDarkMode}
         icon={<Settings className="w-5 h-5" />}
-        path="~/skairo/settings"
-        status="local · this browser"
-        eyebrow="config"
         title="Settings"
         subtitle="Appearance, customization, AI services and backups."
         stats={[
@@ -87,7 +84,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
 
       {status && <Notice ok={status.ok}>{status.text}</Notice>}
 
-      <Panel isDarkMode={isDarkMode} index="01" title="Appearance" icon={<Palette className="w-3.5 h-3.5" />}>
+      <Panel isDarkMode={isDarkMode} title="Appearance" icon={<Palette className="w-3.5 h-3.5" />}>
         <div className={`${t.inset} p-4 flex flex-wrap items-center justify-between gap-4`}>
           <div>
             <p className="font-bold text-sm">Theme</p>
@@ -100,13 +97,12 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
         </div>
       </Panel>
 
-      <CustomizationSection isDarkMode={isDarkMode} index="02" />
+      <CustomizationSection isDarkMode={isDarkMode} />
 
       <AiIntegrationSection isDarkMode={isDarkMode} />
 
       <Panel
         isDarkMode={isDarkMode}
-        index="04"
         title="Backup"
         icon={<HardDrive className="w-3.5 h-3.5" />}
         description="Your boards are saved in this browser only. Export a backup to keep them safe or move them to another computer; it includes the images on your boards."
