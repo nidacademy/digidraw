@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-22
+
 ### Added
 - **AI Script** (editor header): writes speaker notes for the slides of a board, at a chosen talk time (30 s to 5 min) and language. Notes can be edited by hand and are saved with the board.
 - **Speaker notes while presenting**: press N (or the notes button in the slide bar) to show the current slide's notes and their speaking time.
@@ -66,5 +68,7 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/nidacademy/skairo/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/nidacademy/skairo/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nidacademy/skairo/releases/tag/v0.2.0
