@@ -271,6 +271,25 @@ export function resolveStyle(t: VisualTemplate): VisualStyle {
   return s;
 }
 
+/**
+ * The template with slides turned on or off ("Make slides" in the AI dialog), so
+ * the look and the slides are separate choices. Off: a slides template becomes a
+ * board. On: any template becomes 16:9 slides with an agenda; a template not made
+ * for slides gets a slide sized to its text, in the proportions of Course Slides
+ * (24 px text on a 1600 px slide), so small-text looks don't float in big frames.
+ */
+export function withSlides(t: VisualTemplate, slides: boolean): VisualTemplate {
+  if (!slides) return t.format === 'slides' ? { ...t, format: 'board' } : t;
+  if (t.format === 'slides') return t;
+  const width = Math.round((1600 * resolveStyle(t).sizes.text) / 24);
+  return {
+    ...t,
+    format: 'slides',
+    agenda: true,
+    style: { ...t.style, canvas: { width, height: Math.round((width * 9) / 16) } },
+  };
+}
+
 const SHAPE_WORDS: Record<ShapeKind, string> = { rectangle: 'box', ellipse: 'ellipse', diamond: 'diamond' };
 
 /**

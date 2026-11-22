@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { countNodes, sanitizeComposition, type CompEdge, type CompNode, type CompSection, type Composition } from '@/lib/composition';
 import { buildSystemPrompt, getAiLanguage, getAiLength, LENGTH_TARGETS } from '@/lib/aiOptions';
-import { getVisualTemplate } from '@/lib/visualTemplates';
+import { getVisualTemplate, withSlides } from '@/lib/visualTemplates';
 import { parseModelJson, ProviderError, textProvider, TruncatedError } from '@/lib/aiServer';
 import type { ProviderRequest } from '@/lib/aiProviders';
 
@@ -50,7 +50,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const prompt = body?.prompt;
-    const template = getVisualTemplate(body?.template);
+    const picked = getVisualTemplate(body?.template);
+    // "Make slides" switch; older clients don't send it and get the template's own format.
+    const template = typeof body?.slides === 'boolean' ? withSlides(picked, body.slides) : picked;
     const language = getAiLanguage(body?.language);
     const length = getAiLength(body?.length);
     if (!prompt || typeof prompt !== 'string') {
