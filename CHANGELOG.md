@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Make slides** switch in the AI Diagram dialog: any template can come out as presentable 16:9 slides (an intro, one frame per section and a summary), or as one diagram with no frames. Picking Course Slides turns it on; the choice is remembered.
+
 ### Changed
 - The **Phishing: Spot the Trap** explainer (Explainer: Risks and Actions) reads better: clearer wording, a real-versus-fake email comparison instead of an arrow, card text without lone words on the last line, and a tip box that fits its text.
 

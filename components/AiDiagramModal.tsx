@@ -7,7 +7,7 @@ import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { sanitizeComposition } from '@/lib/composition';
 import { composeDiagram, loadTemplateFonts } from '@/lib/composer';
 import { AI_LANGUAGES, AI_LENGTHS, getAiLanguage, getAiLength, isRtl, type AiLanguageId, type AiLengthId } from '@/lib/aiOptions';
-import { getVisualTemplate, VISUAL_TEMPLATES, type VisualTemplate } from '@/lib/visualTemplates';
+import { getVisualTemplate, VISUAL_TEMPLATES, withSlides, type VisualTemplate } from '@/lib/visualTemplates';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
 import { imageProviderRequest, loadAiSettings, needsKey, textProviderRequest } from '@/lib/aiSettings';
 import { fillVisuals } from '@/lib/aiImages';
@@ -28,21 +28,30 @@ const TEMPLATE_ICONS: Record<VisualTemplate['icon'], React.ElementType> = {
   minimal: Square,
 };
 
-/** Last template / language, remembered per browser. */
+/** Last template / language / length / slides, remembered per browser. */
 const PREFS_KEY = 'skairo_ai_prefs_v1';
 
 interface Prefs {
   template: string;
   language: AiLanguageId;
   length: AiLengthId;
+  /** "Make slides": one frame per section. */
+  slides: boolean;
 }
 
 function loadPrefs(): Prefs {
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-    return { template: getVisualTemplate(raw.template).id, language: getAiLanguage(raw.language), length: getAiLength(raw.length) };
+    const template = getVisualTemplate(raw.template);
+    return {
+      template: template.id,
+      language: getAiLanguage(raw.language),
+      length: getAiLength(raw.length),
+      // Saved before the switch existed: slides only with the slides template, as before.
+      slides: typeof raw.slides === 'boolean' ? raw.slides : template.format === 'slides',
+    };
   } catch {
-    return { template: 'architecture', language: 'auto', length: 'standard' };
+    return { template: 'architecture', language: 'auto', length: 'standard', slides: false };
   }
 }
 
@@ -59,13 +68,15 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
   const [templateId, setTemplateId] = useState<string>(() => loadPrefs().template);
   const [language, setLanguage] = useState<AiLanguageId>(() => loadPrefs().language);
   const [length, setLength] = useState<AiLengthId>(() => loadPrefs().length);
+  const [slides, setSlides] = useState<boolean>(() => loadPrefs().slides);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<'text' | 'pictures'>('text');
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const template = getVisualTemplate(templateId);
+  // The look comes from the template; slides or not from the switch.
+  const template = withSlides(getVisualTemplate(templateId), slides);
   // Read on every open: Settings may have changed since the editor mounted.
   const ai = loadAiSettings();
   const textInfo = getTextProvider(ai.textProvider);
@@ -74,17 +85,25 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
   const pictureInfo = pictures ? getImageProvider(pictures.id) : undefined;
   const missingKey = needsKey(ai);
 
+  const current: Prefs = { template: templateId, language, length, slides };
   const chooseTemplate = (id: string) => {
+    // A template made for slides turns slides on; the switch can still turn them off.
+    const next = getVisualTemplate(id).format === 'slides' ? true : slides;
     setTemplateId(id);
-    savePrefs({ template: id, language, length });
+    setSlides(next);
+    savePrefs({ ...current, template: id, slides: next });
   };
   const chooseLanguage = (id: AiLanguageId) => {
     setLanguage(id);
-    savePrefs({ template: templateId, language: id, length });
+    savePrefs({ ...current, language: id });
   };
   const chooseLength = (id: AiLengthId) => {
     setLength(id);
-    savePrefs({ template: templateId, language, length: id });
+    savePrefs({ ...current, length: id });
+  };
+  const toggleSlides = () => {
+    setSlides(!slides);
+    savePrefs({ ...current, slides: !slides });
   };
 
   const handleGenerate = async (targetPrompt?: string) => {
@@ -111,6 +130,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
           length,
           provider: textProviderRequest(ai),
           images: !!pictures,
+          slides,
         }),
       });
 
@@ -189,7 +209,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {VISUAL_TEMPLATES.map(t => {
                 const Icon = TEMPLATE_ICONS[t.icon];
-                const active = t.id === template.id;
+                const active = t.id === templateId;
                 return (
                   <button
                     key={t.id}
@@ -211,6 +231,36 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
                 );
               })}
             </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={slides}
+              onClick={toggleSlides}
+              disabled={isLoading}
+              className={`mt-2 w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
+                isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
+              }`}
+            >
+              <GalleryHorizontal className={`w-4 h-4 shrink-0 ${slides ? 'text-brand-500' : 'text-zinc-400'}`} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-bold">Make slides</span>
+                <span className="block text-[11px] text-zinc-400 leading-snug">
+                  {slides
+                    ? 'One 16:9 frame per section, plus an intro and a summary, ready to present'
+                    : 'One diagram on the board, no frames'}
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
+                  slides ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${slides ? 'left-[18px]' : 'left-0.5'}`}
+                />
+              </span>
+            </button>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
