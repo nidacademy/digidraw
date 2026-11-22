@@ -134,4 +134,5 @@ Use the `@/*` path alias for imports from the repo root.
 - `.env*` files are stripped from the bundled server; keys come from Settings.
 - electron-builder drops `node_modules` from `extraResources`, so the after-pack hook copies the standalone server's `node_modules` in (into `Skairo.app/Contents/Resources/app-server` on the Mac, `resources/app-server` on Windows).
 - Links to other sites open in the default browser. libraries.excalidraw.com opens in an app window, and its `#addLibrary=…` return link is handed to the main window's hash (`deliverLibraryHash`).
+- The Mac app is ad-hoc signed (`mac.identity: "-"`, `hardenedRuntime: false` so the server's unsigned native modules load). With `identity: null` the after-pack copy breaks the linker signature and a downloaded copy is reported as "damaged".
 - The icon is `build-resources/icon.png` (padded, transparent, 1024 px).

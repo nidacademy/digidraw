@@ -6,7 +6,7 @@ The desktop app is Skairo in its own window. Inside, Electron runs the Next.js p
 
 1. Download the `.dmg` from the [latest release](https://github.com/nidacademy/skairo/releases/latest).
 2. Open it and drag **Skairo** to **Applications**.
-3. The app is not signed: the first time, right-click it → **Open** → **Open**.
+3. The app is ad-hoc signed (`identity: "-"`, no paid certificate): the first time, open it, then **System Settings → Privacy & Security → Open Anyway** (macOS 14 and earlier: right-click it → **Open** → **Open**). Without any signature, the Mac reports a downloaded copy as "damaged".
 
 Requires a Mac with Apple Silicon (M1 or later).
 
