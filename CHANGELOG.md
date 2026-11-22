@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-22
+
 ### Changed
 - **Windows app**: the File / Edit / View / Window menu bar and the white system title bar are gone. A slim title bar in the app's own colours (light or dark) holds the logo and name, with the window buttons at the right.
 
@@ -83,7 +85,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/nidacademy/skairo/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/nidacademy/skairo/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/nidacademy/skairo/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/nidacademy/skairo/compare/v0.2.0...v0.3.0
