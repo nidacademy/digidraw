@@ -20,6 +20,7 @@ import MyWhiteboardsScreen from '@/components/screens/MyWhiteboardsScreen';
 import TemplatesScreen from '@/components/screens/TemplatesScreen';
 import SettingsScreen from '@/components/screens/SettingsScreen';
 import ArchEditor, { SavePayload } from '@/components/ArchEditor';
+import DesktopTitleBar, { hasDesktopTitleBar } from '@/components/DesktopTitleBar';
 import { AlertTriangle } from 'lucide-react';
 import { applyAppearance, useAppearance } from '@/lib/appearance';
 
@@ -188,7 +189,9 @@ export default function WhiteboardApp() {
   };
 
   return (
-    <div className={`w-screen h-screen overflow-hidden flex ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
+    <div className={`w-screen h-screen overflow-hidden flex flex-col ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
+      {hasDesktopTitleBar && <DesktopTitleBar isDarkMode={isDarkMode} />}
+      <div className="flex-1 min-h-0 flex">
       {showSidebar && (
         <Sidebar
           currentScreen={screen}
@@ -205,7 +208,7 @@ export default function WhiteboardApp() {
         />
       )}
 
-      <main className="flex-1 min-w-0 h-screen overflow-hidden relative flex flex-col">
+      <main className="flex-1 min-w-0 h-full overflow-hidden relative flex flex-col">
         {storageFull && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold shadow-xl">
             <AlertTriangle className="w-4 h-4" />
@@ -262,6 +265,7 @@ export default function WhiteboardApp() {
           />
         )}
       </main>
+      </div>
     </div>
   );
 }

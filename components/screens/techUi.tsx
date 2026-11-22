@@ -44,7 +44,7 @@ export function techStyles(isDarkMode: boolean) {
 /** Scrolling screen. `narrow` for form pages (Settings); board screens use the full width. */
 export function ScreenShell({ isDarkMode, narrow = false, children }: { isDarkMode: boolean; narrow?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`flex-1 h-screen overflow-y-auto ${isDarkMode ? 'bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
+    <div className={`flex-1 h-full overflow-y-auto ${isDarkMode ? 'bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
       <div className={`${narrow ? 'max-w-5xl' : 'max-w-[1500px]'} mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-8`}>{children}</div>
     </div>
   );

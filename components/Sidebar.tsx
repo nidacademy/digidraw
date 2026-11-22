@@ -139,7 +139,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`h-screen shrink-0 flex flex-col border-r transition-[width] duration-300 select-none z-40 relative ${
+      className={`h-full shrink-0 flex flex-col border-r transition-[width] duration-300 select-none z-40 relative ${
         collapsed ? 'w-16' : 'w-16 md:w-64'
       } ${t.aside}`}
     >

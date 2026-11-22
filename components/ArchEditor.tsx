@@ -798,7 +798,7 @@ export default function ArchEditor({
   const showHeader = !presenting && !focusMode;
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
+    <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
       {showHeader && (
         <header className={`h-14 shrink-0 flex items-center gap-2 px-3 sm:px-4 border-b ${
           isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-paper border-sand-line text-ink'

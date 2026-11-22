@@ -10,7 +10,7 @@
  * Development: `npm run dev`, then `npm run desktop:dev` opens a window on
  * http://localhost:3000 instead of starting the bundled server.
  */
-const { app, BrowserWindow, dialog, shell, utilityProcess, Menu } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell, utilityProcess, Menu } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -23,6 +23,16 @@ const APP_ORIGIN = new URL(APP_URL).origin;
 /** Excalidraw's library catalog, opened inside the app so "Add to Excalidraw" comes back here. */
 const CATALOG_HOST = 'libraries.excalidraw.com';
 const isMac = process.platform === 'darwin';
+const isWindows = process.platform === 'win32';
+
+/**
+ * Windows: no system title bar or menu. The page draws a 32 px strip
+ * (components/DesktopTitleBar.tsx) and Windows draws its window buttons over it
+ * in these colours, the sidebar's surface in each theme.
+ */
+const TITLE_BAR_HEIGHT = 32;
+const titleBarColours = dark =>
+  dark ? { color: '#16171e', symbolColor: '#d4d4d8' } : { color: '#fbfbfd', symbolColor: '#16171d' };
 
 app.setName('Skairo');
 // Windows groups the taskbar button and shortcuts by this id (the appId in package.json).
@@ -159,7 +169,11 @@ function createWindow() {
     title: 'Skairo',
     backgroundColor: '#0e0e10',
     show: false,
+    ...(isWindows
+      ? { titleBarStyle: 'hidden', titleBarOverlay: { ...titleBarColours(true), height: TITLE_BAR_HEIGHT } }
+      : {}),
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -203,6 +217,12 @@ function createWindow() {
 /* ---------------------------------- menu --------------------------------- */
 
 function buildMenu() {
+  // Windows: no menu bar. Copy, paste and undo still work in the page; the
+  // window buttons are Windows' own (see TITLE_BAR_HEIGHT).
+  if (isWindows) {
+    Menu.setApplicationMenu(null);
+    return;
+  }
   // The app menu (About, Hide, Quit…) exists only on the Mac; Windows has Exit under File.
   const template = [
     ...(isMac ? [{ role: 'appMenu' }] : []),
@@ -222,6 +242,12 @@ function buildMenu() {
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
+
+// The page reports its theme so the window buttons match the title bar.
+ipcMain.on('skairo:titlebar-theme', (event, dark) => {
+  if (!isWindows || !mainWindow || event.sender !== mainWindow.webContents) return;
+  mainWindow.setTitleBarOverlay({ ...titleBarColours(!!dark), height: TITLE_BAR_HEIGHT });
+});
 
 /* -------------------------------- lifecycle ------------------------------- */
 
