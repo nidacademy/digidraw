@@ -63,9 +63,9 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 |---|---|---|
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Excalidraw editor** | The full hand-drawn editor, with a movable toolbar and a Skairo skin in light and dark. |
-| 🧩 | **Templates** | 10 starting points: microservices, OAuth 2.0, serverless, database schema, API workflows, wireframes, mind maps and course lesson layouts. |
-| 📚 | **Shape library** | Architecture shapes, course lesson pieces and community packs from libraries.excalidraw.com, each in its own section. |
-| ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. |
+| 🧩 | **Templates Library** | 109 ready-made boards in 13 categories, with search and live previews: SWOT, Kanban, retrospectives, roadmaps, planners, meeting agendas, wireframes, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
+| 📚 | **Shape library** | Architecture shapes, course lesson pieces, explainer pieces and community packs from libraries.excalidraw.com, each in its own section. |
+| ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. Turn on **Make slides** to get presentable 16:9 frames instead of one diagram. |
 | 🖊️ | **AI Pen** | Select a frame, text or shape (or drag a box) and tell the pen what to write: paragraphs, bullet lists, steps, definitions or cards, in the board's own style. It can also rewrite selected text. |
 | 🔌 | **Bring your own AI** | Gemini, OpenRouter, Anthropic (Claude), OpenAI or Pollinations for the text, and Pexels, Pollinations or kie.ai for pictures. |
 | 🌍 | **Five languages** | English, Arabic (right to left, mirrored layouts), French, Spanish, or the language of your description. |
@@ -89,7 +89,7 @@ An intelligent visual workspace to sketch, think, design and create: architectur
     <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/templates.webp" alt="Template gallery"><br><sub><b>Templates</b>: architecture patterns and course layouts.</sub></td>
+    <td><img src=".github/images/templates.webp" alt="Template gallery"><br><sub><b>Templates</b>: ready-made boards to start from.</sub></td>
     <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
   </tr>
   <tr>

@@ -4,7 +4,7 @@ import BoardThumbnail from '@/components/BoardThumbnail';
 import React, { useState } from 'react';
 import { WhiteboardProject } from '@/types/whiteboard';
 import { Check, Clock, Copy, Download, Edit3, FolderKanban, Heart, Loader2, Plus, Terminal, Trash2 } from 'lucide-react';
-import { CornerMarks, Notice, PageHeader, ScreenShell, SearchBar, SectionTitle, slugify, techStyles } from '@/components/screens/techUi';
+import { Notice, PageHeader, ScreenShell, SearchBar, SectionTitle, techStyles } from '@/components/screens/techUi';
 import { exportBackup, exportBoard } from '@/lib/boardExport';
 
 interface MyWhiteboardsScreenProps {
@@ -104,9 +104,6 @@ export default function MyWhiteboardsScreen({
       <PageHeader
         isDarkMode={isDarkMode}
         icon={isFavorites ? <Heart className="w-5 h-5" /> : <FolderKanban className="w-5 h-5" />}
-        path={`~/skairo/${slugify(title)}`}
-        status="local · saved in browser"
-        eyebrow={isFavorites ? 'pinned_boards' : 'workspace'}
         title={title}
         subtitle={subtitle}
         actions={
@@ -147,8 +144,6 @@ export default function MyWhiteboardsScreen({
       ) : (
         <section>
           <SectionTitle
-            index="01"
-            eyebrow={searchQuery ? 'search' : 'all_boards'}
             title={searchQuery ? `Results for “${searchQuery.trim()}”` : 'Boards'}
             count={filteredProjects.length}
             isDarkMode={isDarkMode}
@@ -163,7 +158,6 @@ export default function MyWhiteboardsScreen({
                 onKeyDown={e => e.key === 'Enter' && editingId !== proj.id && onOpenBoard(proj.id)}
                 className={`${t.card} p-2.5 cursor-pointer flex flex-col`}
               >
-                <CornerMarks />
                 <div className={`rounded-lg overflow-hidden border ${isDarkMode ? 'border-night-line' : 'border-sand-line/70'}`}>
                   <BoardThumbnail project={proj} isDarkMode={isDarkMode} />
                 </div>

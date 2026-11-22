@@ -8,7 +8,7 @@ import type { WhiteboardProject } from '@/types/whiteboard';
 import { TEMPLATES, type BoardTemplate } from '@/lib/templates';
 import type { ScreenType } from '@/components/Sidebar';
 import { ArrowRight, Clock, Copy, Heart, Plus, Terminal, Trash2 } from 'lucide-react';
-import { CornerMarks, ScreenShell, SearchBar, SectionTitle, StatsBar, techStyles } from '@/components/screens/techUi';
+import { ScreenShell, SearchBar, SectionTitle, StatsBar, techStyles } from '@/components/screens/techUi';
 
 interface DashboardScreenProps {
   projects: WhiteboardProject[];
@@ -81,7 +81,6 @@ function BoardCard({
       onKeyDown={e => e.key === 'Enter' && onOpen()}
       className={`${techStyles(isDarkMode).card} p-2.5 cursor-pointer`}
     >
-      <CornerMarks />
       <div className={`rounded-lg overflow-hidden border ${isDarkMode ? 'border-night-line' : 'border-sand-line/70'}`}>
         <BoardThumbnail project={project} isDarkMode={isDarkMode} />
       </div>
@@ -333,7 +332,7 @@ export default function DashboardScreen({
         {/* ---------------------------- favorites ---------------------------- */}
         {favorites.length > 0 && !q && (
           <section>
-            <SectionTitle index="01" eyebrow="pinned" title="Favorites" count={favorites.length} isDarkMode={isDarkMode} />
+            <SectionTitle title="Favorites" count={favorites.length} isDarkMode={isDarkMode} />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {favorites.map(p => (
                 <button
@@ -361,8 +360,6 @@ export default function DashboardScreen({
         {/* ------------------------------ recent ----------------------------- */}
         <section>
           <SectionTitle
-            index={favorites.length > 0 && !q ? '02' : '01'}
-            eyebrow={q ? 'search' : 'continue_working'}
             title={q ? `Results for “${searchQuery.trim()}”` : 'Recent whiteboards'}
             count={recent.length}
             isDarkMode={isDarkMode}
