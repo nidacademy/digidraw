@@ -10,10 +10,6 @@ Skairo's framework templates (`lib/frameworkTemplates.ts`) were planned by looki
 
 The explainer templates and the Explainer pieces pack follow a general visual style the user collected as reference images in `design-refs/`: hand-drawn tall pages with section labels, cards, icon columns and a takeaway box. Those images belong to their creator (AiTechWorlds) and are kept only as private reference. `design-refs/` is gitignored, so it is never published. From them we took only the general style, which is common to many educational infographics. The topics, all text, the layouts and the icons (system emoji) are Skairo's own, and none of their branding appears.
 
-## AI Script and storyboards
-
-The idea of planning explainer videos scene by scene, and of teaching the AI your own writing style from sample scripts, came from a public guide the user shared. Storyboards and style guides are common practice. Skairo's prompts (`lib/aiScript.ts`), the storyboard layout (`lib/storyboard.ts`) and the example storyboard were written from scratch; nothing from that page was copied.
-
 ## Methods versus names
 
 A method (asking "why?" five times, sorting tasks by urgency and importance) is an idea. Copyright doesn't cover ideas, only a specific drawing or text, so anyone can make a board for a method. Some names and some published layouts are owned by someone, though. Those templates were given our own names and, where the layout itself is the protected part, our own layout:

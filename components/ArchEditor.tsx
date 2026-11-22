@@ -50,13 +50,11 @@ import {
   Undo2,
   Trash2,
   Check,
-  ScrollText,
-  StickyNote,
 } from 'lucide-react';
 import type { SavedAppState, WhiteboardProject } from '@/types/whiteboard';
 import type { DiagramSpec } from '@/lib/diagramSpec';
 import { loadFiles, saveFiles } from '@/lib/storage';
-import { getNotes, orderSlides, slideName, speakSeconds } from '@/lib/slides';
+import { orderSlides } from '@/lib/slides';
 import { isAllowedLibraryUrl, libraryAdapter, libraryMigrationAdapter } from '@/lib/libraryStore';
 import LibraryRecommendations from '@/components/LibraryRecommendations';
 import ArchLibrary from '@/components/ArchLibrary';
@@ -70,7 +68,6 @@ import {
   takePendingLibraryImport,
 } from '@/lib/libraryPacks';
 import AiDiagramModal from '@/components/AiDiagramModal';
-import ScriptDialog from '@/components/ScriptDialog';
 import TemplateDialog from '@/components/TemplateDialog';
 import { templateElements } from '@/lib/templates';
 import AiPen from '@/components/AiPen';
@@ -128,9 +125,6 @@ export default function ArchEditor({
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
-  const [scriptOpen, setScriptOpen] = useState(false);
-  /** Speaker notes panel while presenting (N). */
-  const [notesShown, setNotesShown] = useState(false);
   /** AI Pen drag-a-box mode. */
   const [penDrawing, setPenDrawing] = useState(false);
   const { appName } = useAppearance();
@@ -456,7 +450,6 @@ export default function ArchEditor({
     setPresentMenu(false);
     setHasDrawings(false);
     setViewLocked(false);
-    setNotesShown(false);
     onStartPresentation();
   }, [api, flushSave, onStartPresentation]);
 
@@ -682,8 +675,6 @@ export default function ArchEditor({
         Escape: exitPresentation,
         l: toggleLaser,
         L: toggleLaser,
-        n: () => setNotesShown(v => !v),
-        N: () => setNotesShown(v => !v),
       };
       // Locked view: no keyboard zoom (Ctrl/⌘ + = - 0, Shift+1/2) either.
       const zoomKey =
@@ -782,11 +773,6 @@ export default function ArchEditor({
         }`}>
         <PenLine className="w-4 h-4" />
         <span className="hidden lg:inline whitespace-nowrap">AI Pen</span>
-      </button>
-      <button onClick={() => setScriptOpen(true)} title="AI Script: speaker notes for your slides, or a new video storyboard"
-        className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
-        <ScrollText className="w-4 h-4" />
-        <span className="hidden lg:inline whitespace-nowrap">AI Script</span>
       </button>
       <button onClick={startPresentation} title="Present (frames become slides)"
         className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
@@ -887,9 +873,6 @@ export default function ArchEditor({
             </MainMenu.Item>
             <MainMenu.Item icon={<PenLine />} onSelect={() => setPenDrawing(true)}>
               AI Pen
-            </MainMenu.Item>
-            <MainMenu.Item icon={<ScrollText />} onSelect={() => setScriptOpen(true)}>
-              AI Script
             </MainMenu.Item>
             <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
               Present
@@ -1041,10 +1024,6 @@ export default function ArchEditor({
               className={`p-2 rounded-full ${viewLocked ? 'text-brand-400 hover:bg-night-3' : 'bg-brand-600 text-white'}`}>
               {viewLocked ? <Lock className="w-4 h-4" /> : <LockOpen className="w-4 h-4" />}
             </button>
-            <button onClick={() => setNotesShown(v => !v)} title="Speaker notes (N)" aria-pressed={notesShown}
-              className={`p-2 rounded-full ${notesShown ? 'bg-brand-600 text-white' : 'hover:bg-night-3'}`}>
-              <StickyNote className="w-4 h-4" />
-            </button>
             <button onClick={toggleLaser} title="Laser pointer (L)"
               className={`p-2 rounded-full ${laserOn ? 'bg-red-600 text-white' : 'hover:bg-night-3'}`}>
               <Zap className="w-4 h-4" />
@@ -1088,27 +1067,6 @@ export default function ArchEditor({
             <Zap className="w-[18px] h-[18px]" />
           </button>
         )}
-        {presenting && notesShown && (() => {
-          const frame = slides[slideIdx];
-          const notes = getNotes(frame);
-          return (
-            <div data-present-notes className={`absolute ${controlsShown ? 'top-20' : 'top-5'} left-5 z-[60] w-[min(440px,calc(100%-2.5rem))] max-h-[45%] flex flex-col rounded-2xl bg-night-2/95 text-zinc-100 border border-night-line shadow-2xl backdrop-blur`}>
-              <div className="flex items-center gap-2 px-4 pt-3 pb-2 text-xs text-zinc-400">
-                <StickyNote className="w-3.5 h-3.5" />
-                <span className="font-semibold truncate" dir="auto">
-                  {frame ? `${slideIdx + 1}. ${slideName(frame, slideIdx).replace(/^\s*\d+\s*[-–.:)]?\s*/, '') || slideName(frame, slideIdx)}` : 'Speaker notes'}
-                </span>
-                {notes && <span className="ml-auto tabular-nums whitespace-nowrap">~{speakSeconds(notes)} s</span>}
-                <button onClick={() => setNotesShown(false)} aria-label="Hide speaker notes" title="Hide (N)" className={`${notes ? '' : 'ml-auto'} p-1 rounded hover:bg-night-3`}>
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <div className="px-4 pb-4 overflow-y-auto text-[15px] leading-relaxed whitespace-pre-wrap" dir="auto">
-                {notes || <span className="text-zinc-500 text-sm">No notes for this slide. Add them with AI Script.</span>}
-              </div>
-            </div>
-          );
-        })()}
         {presenting && !slides.length && (
           <div data-present-control className="absolute top-5 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-full bg-night-2/90 text-zinc-300 text-[11px] border border-night-line">
             Tip: draw frames (press F) around sections to turn them into slides.
@@ -1122,16 +1080,6 @@ export default function ArchEditor({
         onClose={() => setTemplatesOpen(false)}
         onInsert={t => insertElements(templateElements(t))}
       />
-
-      {scriptOpen && api && (
-        <ScriptDialog
-          api={api}
-          boardTitle={title}
-          isDarkMode={isDarkMode}
-          onClose={() => setScriptOpen(false)}
-          onInsert={insertElements}
-        />
-      )}
 
       <AiDiagramModal
         isOpen={aiOpen}
