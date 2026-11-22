@@ -3,7 +3,6 @@ import type { DiagramSpec } from '@/lib/diagramSpec';
 import { buildNidLesson, buildNidStrip } from '@/lib/nidStyle';
 import { diagramToElements } from '@/lib/archShapes';
 import { FRAMEWORK_TEMPLATES } from '@/lib/frameworkTemplates';
-import { buildExampleStoryboard } from '@/lib/storyboard';
 import { EXPLAINER_TEMPLATES } from '@/lib/explainerTemplates';
 
 interface TemplateInfo {
@@ -252,17 +251,7 @@ const BUILT_IN: BoardTemplate[] = [
 ];
 
 /** Every template: the framework library first, then the course and software templates. */
-/** Video storyboard: one frame per scene (picture, narration, length); the narration doubles as speaker notes. */
-const STORYBOARD_TEMPLATE: BoardTemplate = {
-  title: 'Video Storyboard',
-  category: 'Explainers',
-  description: 'Plan a short explainer video scene by scene: what to draw, what to say and how long. Present it to rehearse, with the narration as speaker notes.',
-  thumbnailColor: 'bg-rose-500/10 text-rose-500',
-  sizeLabel: '6 scene frames',
-  build: buildExampleStoryboard,
-};
-
-export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_TEMPLATES, STORYBOARD_TEMPLATE, ...BUILT_IN];
+export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_TEMPLATES, ...BUILT_IN];
 
 /** Category order for the Templates Library filters. */
 export const TEMPLATE_CATEGORIES: string[] = [
