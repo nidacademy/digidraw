@@ -26,13 +26,6 @@ export function projectFromTemplate(t: BoardTemplate, id = newProjectId(), now =
   };
 }
 
-function initialProjects(): WhiteboardProject[] {
-  return TEMPLATES.filter(t => t.spec).slice(0, 6).map((t, idx) => ({
-    ...projectFromTemplate(t, `proj-${idx + 1}`, Date.now() - 3600000 * idx),
-    isFavorite: !!t.isFavorite,
-  }));
-}
-
 export function getStoredProjects(): WhiteboardProject[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -41,12 +34,13 @@ export function getStoredProjects(): WhiteboardProject[] {
 
     // First run on the Excalidraw engine: migrate boards from the old format.
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-    const projects = legacy ? normalizeProjects(JSON.parse(legacy)) : initialProjects();
+    // A new install starts with no boards.
+    const projects = legacy ? normalizeProjects(JSON.parse(legacy)) : [];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
     return projects;
   } catch (e) {
     console.error('Failed to load projects:', e);
-    return initialProjects();
+    return [];
   }
 }
 

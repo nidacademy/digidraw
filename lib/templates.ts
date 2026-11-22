@@ -10,7 +10,6 @@ interface TemplateInfo {
   category: string;
   description: string;
   thumbnailColor: string;
-  isFavorite?: boolean;
 }
 
 /**
@@ -46,7 +45,6 @@ const BUILT_IN: BoardTemplate[] = [
     category: 'Software & Systems',
     description: 'Clients behind an API gateway, independent services with their own databases, and an event bus.',
     thumbnailColor: 'bg-indigo-500/10 text-indigo-500',
-    isFavorite: true,
     spec: {
       nodes: [
         { id: 'web', kind: 'client', label: 'Web App' },
@@ -80,7 +78,6 @@ const BUILT_IN: BoardTemplate[] = [
     category: 'Software & Systems',
     description: 'The standard login flow: redirect, consent, code exchange and an authenticated API call.',
     thumbnailColor: 'bg-emerald-500/10 text-emerald-500',
-    isFavorite: true,
     spec: {
       nodes: [
         { id: 'user', kind: 'client', label: 'User Browser', x: 0, y: 0 },
