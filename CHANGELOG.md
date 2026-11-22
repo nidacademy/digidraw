@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Windows app**: the File / Edit / View / Window menu bar and the white system title bar are gone. A slim title bar in the app's own colours (light or dark) holds the logo and name, with the window buttons at the right.
+
 ## [0.5.0] - 2026-11-22
 
 ### Added

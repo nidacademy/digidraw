@@ -50,6 +50,11 @@
 }
 
 /* Dashes travelling along a connector. */
+/* Drag area of the Windows app's title bar (components/DesktopTitleBar.tsx). */
+.app-drag {
+  -webkit-app-region: drag;
+}
+
 .ad-flow {
   stroke-dasharray: 4 6;
   animation: ad-flow 1.1s linear infinite;
