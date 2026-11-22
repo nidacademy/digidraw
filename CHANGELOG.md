@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The **Phishing: Spot the Trap** explainer (Explainer: Risks and Actions) reads better: clearer wording, a real-versus-fake email comparison instead of an arrow, card text without lone words on the last line, and a tip box that fits its text.
+
 ## [0.4.0] - 2026-11-22
 
 ### Added
