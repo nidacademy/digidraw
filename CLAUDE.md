@@ -37,6 +37,8 @@ Conventions (from `CONTRIBUTING.md`): branch from `master` as `feature/…`, `fi
 
 **WhiteboardApp** owns the project list and persists it through `updateProjects(fn)`. It renders `<ArchEditor key={project.id}>`, and the key makes the editor remount whenever the board changes.
 
+**Welcome page** (`components/WelcomeScreen.tsx`): shown instead of the app on the first launch, when there are no boards and localStorage `skairo_welcome_seen_v1` is unset (a copy that already has boards sets it and skips the page). English or Arabic from `navigator.language`, with a switch. Name, logo and tagline follow Customization; the credit ("Developed by Nid Academy", `lib/credits.ts`, `components/CreditLinks.tsx`) stays when the app is renamed, and also shows in Settings → About with the version (`NEXT_PUBLIC_APP_VERSION`, from `package.json` in `next.config.ts`).
+
 **Sidebar** (`components/Sidebar.tsx`) is shown on the app screens. In the editor it is hidden whenever a board opens or is created (`editorSidebar` in `WhiteboardApp`, reset in `handleOpenBoard`) and shown with the panel button at the left of the editor header; presenting and focus mode always hide it. It has the screens, then Favorites and Boards (most recent first, `RECENT_LIMIT`) as lists, so boards can be switched from the editor; switching remounts `ArchEditor`, which flushes the pending save. Collapsed state is localStorage `skairo_sidebar_collapsed_v1`. The editor's own header is a breadcrumb (Home › title) with AI Diagram / AI Pen / Present; in focus mode those buttons move into Excalidraw's `renderTopRightUI`.
 
 **ArchEditor** (`components/ArchEditor.tsx`) wraps `<Excalidraw>` as an uncontrolled component:
