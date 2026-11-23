@@ -5,6 +5,7 @@ import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { Download, HardDrive, Info, Moon, Palette, Settings, Sun, Upload } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import CreditLinks from '@/components/CreditLinks';
+import NidMark from '@/components/NidMark';
 import { useAppearance } from '@/lib/appearance';
 import { APP_VERSION, DEVELOPER } from '@/lib/credits';
 import { Notice, PageHeader, Panel, ScreenShell, techStyles } from '@/components/screens/techUi';
@@ -134,8 +135,11 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
                 {appearance.appName}
                 {APP_VERSION && <span className={`ms-2 font-medium ${t.muted}`}>v{APP_VERSION}</span>}
               </p>
-              <p className={`text-xs ${t.muted}`}>
-                Developed by <span className="font-semibold">{DEVELOPER}</span> · © {new Date().getFullYear()} {DEVELOPER}. All rights reserved.
+              <p className={`text-xs ${t.muted} flex flex-wrap items-center gap-x-1.5 gap-y-0.5`}>
+                Developed by
+                <NidMark size={16} className="shrink-0" />
+                <span className="font-semibold">{DEVELOPER}</span>
+                <span aria-hidden>·</span>© {new Date().getFullYear()} {DEVELOPER}. All rights reserved.
               </p>
             </div>
           </div>
