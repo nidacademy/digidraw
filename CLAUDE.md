@@ -14,12 +14,22 @@ Skairo ("Ideas deserve a canvas.") is an intelligent visual workspace: a whitebo
 - `npm start`: serve a production build
 - `npm run build`: production build (`output: 'standalone'`). It fails on TypeScript errors but ignores ESLint. It writes to the same `.next` folder as `npm run dev`, so a running dev server starts answering 500 afterwards: stop it, delete `.next` and restart it.
 - `npm run lint`: ESLint 9 flat config. It includes the React-compiler rules, so calling `setState` synchronously inside `useEffect` or writing refs during render is an error.
-- `npm run typecheck`: type-check only (`tsc --noEmit`)
-- `npm run desktop:build`: the desktop app for the platform it runs on, unsigned: `dist-desktop/Skairo-<version>-arm64.dmg` on a Mac, `dist-desktop/Skairo-<version>-Setup-x64.exe` (NSIS) on Windows. Each must be built on its own platform (sharp's binaries are per platform). `npm run desktop:app` makes only the app folder (faster). `npm run desktop:dev` opens an Electron window on a running `npm run dev`.
+- `npm run typecheck`: type-check only (`tsc --noEmit`). `tsconfig.json` includes `.next/types` and `desktop-next/types`, so after deleting an `app/api/...` route, its stale generated types fail both `typecheck` and `desktop:build` until those folders are deleted (CI builds clean).
+- `npm run desktop:build`: the desktop app for the platform it runs on (Mac: ad-hoc signed, no certificate; Windows: unsigned): `dist-desktop/Skairo-<version>-arm64.dmg` on a Mac, `dist-desktop/Skairo-<version>-Setup-x64.exe` (NSIS) on Windows. Each must be built on its own platform (sharp's binaries are per platform). `npm run desktop:app` makes only the app folder (faster). `npm run desktop:dev` opens an Electron window on a running `npm run dev`.
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `typecheck` and `build`. There is no test suite; the pure layout code (`lib/diagramLayouts.ts`) can be run directly in Node. To check UI changes, run the app and drive it in a browser, in light and dark mode; check AI changes with one left-to-right and one Arabic description.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `typecheck` and `build`. There is no test suite; the pure layout code (`lib/diagramLayouts.ts`) can be run directly in Node. To check UI changes, run the app and drive it in a browser, in light and dark mode. `localhost:3000` holds the user's real boards: save and restore `skairo_current_board_id_v3` / `skairo_current_screen_v3` around tests and remove test boards. `127.0.0.1:3000` is a separate origin with its own (empty) storage, so use it to see a fresh install. Check AI changes with one left-to-right and one Arabic description.
 
 Conventions (from `CONTRIBUTING.md`): branch from `master` as `feature/…`, `fix/…` or `docs/…`; short imperative commit subjects; add a line under **Unreleased** in `CHANGELOG.md` for anything a user would notice. Don't hard-code new colours: use the `app/globals.css` tokens (and their hex copies in `editor-theme.css`). Longer write-ups live in `docs/` (`architecture.md`, `ai-providers.md`, `desktop-app.md`, `templates-originality.md`).
+
+**Don't break these** (each is explained further down):
+- Don't rename the `skairo_*` localStorage keys or the `skairo-files` IndexedDB database: saved boards and settings are lost.
+- Import `components/editor-theme.css` after `@excalidraw/excalidraw/index.css`; import order decides several specificity ties.
+- Convert arrows in the same `convertToExcalidrawElements` call as the shapes they bind to, or they float.
+- Frame x/y must not be 0, or Excalidraw refits the frame to its children.
+- `restoreElements(..., { refreshDimensions: true })` does nothing without `repairBindings: true`.
+- No `responseSchema` for Gemini Flash-Lite: with one it loops on Arabic text until the token limit. The JSON shape goes in the prompt.
+- The desktop server stays on `127.0.0.1:38917`; another port starts the app with empty storage.
+- The toolbar and panel moves rely on Excalidraw's internal class names: re-check them after upgrading the package.
 
 ## Architecture
 
@@ -102,7 +112,7 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 - Excalidraw's SVG export anchors right-aligned RTL text wrongly; single-line texts are stored left-aligned and `ArchLibrary` thumbnails patch the anchor.
 
 **Persistence** (`lib/storage.ts`; board types `WhiteboardProject` / `SavedAppState` in `types/whiteboard.ts`):
-- Boards are stored in localStorage under `skairo_boards_v4`. A board holds Excalidraw elements (non-deleted only) and a small `appState`: scroll, zoom, background and grid.
+- A new install starts with no boards (no samples). Boards are stored in localStorage under `skairo_boards_v4`. A board holds Excalidraw elements (non-deleted only) and a small `appState`: scroll, zoom, background and grid.
 - Images are stored in IndexedDB (`skairo-files`), keyed by Excalidraw FileId.
 - The shape library is stored in the same IndexedDB database, in the `kv` store under the key `library`. See the Shape library section.
 - `saveStoredProjects` returns false when the browser storage quota is exceeded, and the UI shows a banner.
@@ -116,6 +126,7 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 - The ✨ tab lists curated packs from `lib/recommendedLibraries.ts`, fetched on click, not bundled. The catalog is MIT (github.com/excalidraw/excalidraw-libraries).
 
 **Reference boards.** `my-templates/*.excalidraw` are the user's hand-made course boards, which the Nid style copies. The folder is gitignored and the files are 4–14 MB (embedded images), so search them with `grep`/`jq` for specific values instead of reading them whole.
+`design-refs/*.webp` (also gitignored) are third-party hand-drawn explainer sheets kept as style references for the Explainers; take only the general look from them, never their text or artwork (see `docs/templates-originality.md`).
 
 **Legacy data.** Boards saved before Excalidraw was added (key `skairo_boards_v3`, a custom element model) are converted on first load by `lib/legacyMigration.ts`. Backup files restored in Settings go through `normalizeProjects`, so old backups still import.
 
@@ -124,7 +135,7 @@ This depends on Excalidraw's internal class names, so re-check it after upgradin
 Use the `@/*` path alias for imports from the repo root.
 
 **Desktop app, Mac and Windows** (`electron/main.cjs`, `scripts/build-desktop.mjs`, `scripts/after-pack.cjs`, electron-builder config under `build` in `package.json`, `.github/workflows/release.yml`):
-- Releases: pushing a `v<version>` tag runs the Release workflow, which builds the `.dmg` on macos-latest and the `.exe` on windows-latest and attaches both to a draft release. `build-desktop.mjs` passes `--publish never`, so electron-builder never uploads by itself.
+- Releases: pushing a `v<version>` tag runs the Release workflow, which builds the `.dmg` on macos-latest and the `.exe` on windows-latest and attaches both to a draft release. `build-desktop.mjs` passes `--publish never`, so electron-builder never uploads by itself. Installer names come from `package.json`'s version, so before tagging: bump it (`npm version X.Y.Z --no-git-tag-version`) and turn **Unreleased** in `CHANGELOG.md` into a dated section with a compare link. Commit the bump, `package-lock.json` and the changelog together as `Skairo X.Y.Z`, then tag that commit. The draft stays hidden until published (`gh release edit vX.Y.Z --draft=false --latest`). Running the workflow by hand on a branch (`gh workflow run release.yml --ref <branch>`) builds both installers as run artifacts only, for testing before a release.
 - Platform differences in `main.cjs`: the `appMenu` role and staying open without windows are Mac only; on Windows closing the last window quits, and `setAppUserModelId` matches the `appId`.
 - Windows has no system title bar or menu bar: `titleBarStyle: 'hidden'` with a `titleBarOverlay` (Windows' own window buttons, 32 px). The page draws the strip under them (`components/DesktopTitleBar.tsx`, shown only when `window.skairoDesktop.platform` is `win32`, with the `.app-drag` region) and reports its theme through `electron/preload.cjs` so the buttons' colours follow light and dark. The app's screens therefore use `h-full`, not `h-screen`.
 - The app runs the Next.js standalone server inside Electron (`utilityProcess`) and loads it in a window, so the AI routes work unchanged.
