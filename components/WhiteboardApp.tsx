@@ -58,7 +58,7 @@ export default function WhiteboardApp() {
     return s === 'presentation' ? 'editor' : s;
   });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readBool(SIDEBAR_COLLAPSED_KEY, false));
-  const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, true));
+  const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, false));
   const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_MODE_KEY, false));
   const [storageFull, setStorageFull] = useState(false);
   // Sidebar inside the editor: hidden whenever a board opens, shown with the button in the editor's top bar.

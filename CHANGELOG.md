@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **About** in Settings: the app version and who made it, with links to the website, YouTube and GitHub.
 
 ### Changed
+- **Light mode** is now the default theme for new installs. Dark mode is one click away in the sidebar or Settings, and an existing choice is kept.
 - **Mac app**: the grey system title bar is gone. A slim title bar in the app's own colours (light or dark) holds the name, with the window buttons at the left.
 
 ## [0.5.2] - 2026-11-22
