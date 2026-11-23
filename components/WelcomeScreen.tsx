@@ -240,16 +240,28 @@ export default function WelcomeScreen({
           </div>
         </main>
 
-        {/* Status bar: the credit */}
+        {/* The credit: a signature card with the developer's links. */}
         <footer
-          className={`mb-6 rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 backdrop-blur ${surface}`}
+          className={`relative mb-6 overflow-hidden rounded-2xl border p-4 sm:px-5 flex flex-wrap items-center justify-between gap-4 backdrop-blur ${surface}`}
         >
-          <p className={`text-xs ${muted}`}>
-            <span className={`font-mono me-2 ${faint}`} dir="ltr">
-              {'//'}
+          <span
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/70 to-transparent"
+            aria-hidden
+          />
+          <div className="flex items-center gap-3">
+            <span
+              className="w-10 h-10 shrink-0 rounded-xl inline-flex items-center justify-center font-mono text-[13px] font-bold text-white shadow-[0_8px_20px_-8px_var(--color-brand-500)]"
+              style={{ backgroundImage: 'linear-gradient(135deg, var(--color-brand-400), var(--color-brand-700))' }}
+              dir="ltr"
+              aria-hidden
+            >
+              {DEVELOPER.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()}
             </span>
-            {tx.credit} <span className={`font-semibold ${isDarkMode ? 'text-zinc-100' : 'text-ink'}`}>{DEVELOPER}</span>
-          </p>
+            <div className="leading-tight">
+              <p className={`text-[11px] ${faint} ${rtl ? '' : 'font-mono uppercase tracking-[0.14em]'}`}>{tx.credit}</p>
+              <p className="mt-1 text-[15px] font-semibold tracking-tight">{DEVELOPER}</p>
+            </div>
+          </div>
           <CreditLinks isDarkMode={isDarkMode} />
         </footer>
       </div>
