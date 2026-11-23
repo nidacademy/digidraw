@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
-- **Welcome page**: the first launch opens a welcome page (English or Arabic, from the system language, with a switch) with Get started and Set up AI, before Home.
+- **Welcome page**: the first launch opens a welcome page (English or Arabic, from the system language, with a switch) before Home, with Get started and the Nid Academy credit.
 - **About** in Settings: the app version and who made it, with links to the website, YouTube and GitHub.
 
 ### Changed

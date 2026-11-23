@@ -93,10 +93,10 @@ export default function WhiteboardApp() {
     saveStoredCurrentScreen(screen === 'presentation' ? 'editor' : screen);
   };
 
-  const closeWelcome = (next: ScreenType) => {
+  const closeWelcome = () => {
     writeBool(WELCOME_SEEN_KEY, true);
     setShowWelcome(false);
-    handleNavigate(next);
+    handleNavigate('home');
   };
 
   const toggleDarkMode = () => {
@@ -208,11 +208,7 @@ export default function WhiteboardApp() {
       {showWelcome ? (
         <WelcomeScreen
           isDarkMode={isDarkMode}
-          onStart={() => closeWelcome('home')}
-          onSetUpAi={() => {
-            closeWelcome('settings');
-            setTimeout(() => document.getElementById('ai-integration')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-          }}
+          onStart={closeWelcome}
         />
       ) : (
       <div className="flex-1 min-h-0 flex">

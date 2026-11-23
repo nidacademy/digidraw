@@ -36,7 +36,6 @@ const TEXT = {
     ],
     pipelineTitle: 'pipeline',
     start: 'Get started',
-    ai: 'Set up AI',
     enter: 'or press Enter',
     credit: 'Developed by',
     other: 'العربية',
@@ -54,7 +53,6 @@ const TEXT = {
     ],
     pipelineTitle: 'pipeline',
     start: 'ابدأ الآن',
-    ai: 'إعداد الذكاء الاصطناعي',
     enter: 'أو اضغط Enter',
     credit: 'تم التطوير بواسطة',
     other: 'English',
@@ -89,11 +87,9 @@ function Connector() {
 export default function WelcomeScreen({
   isDarkMode,
   onStart,
-  onSetUpAi,
 }: {
   isDarkMode: boolean;
   onStart: () => void;
-  onSetUpAi: () => void;
 }) {
   const appearance = useAppearance();
   const [lang, setLang] = useState<Lang>(systemLang);
@@ -188,15 +184,6 @@ export default function WelcomeScreen({
               >
                 {tx.start}
                 <Arrow className="w-4 h-4" />
-              </button>
-              <button
-                onClick={onSetUpAi}
-                className={`h-12 px-5 inline-flex items-center gap-2 rounded-xl border text-sm font-semibold backdrop-blur transition-colors ${surface} ${
-                  isDarkMode ? 'hover:bg-night-3' : 'hover:bg-white'
-                }`}
-              >
-                <Sparkles className="w-4 h-4 text-brand-500" />
-                {tx.ai}
               </button>
               <span className={`hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] ${faint}`}>
                 <kbd className={`inline-flex items-center justify-center w-6 h-6 rounded-md border ${surface}`}>

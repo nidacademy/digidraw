@@ -104,10 +104,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
 
       <CustomizationSection isDarkMode={isDarkMode} />
 
-      {/* The welcome page's "Set up AI" scrolls here. */}
-      <div id="ai-integration" className="scroll-mt-6">
-        <AiIntegrationSection isDarkMode={isDarkMode} />
-      </div>
+      <AiIntegrationSection isDarkMode={isDarkMode} />
 
       <Panel
         isDarkMode={isDarkMode}
