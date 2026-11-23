@@ -8,7 +8,6 @@ import {
   Languages,
   Lightbulb,
   Presentation,
-  Shapes,
   Sparkles,
   Workflow,
 } from 'lucide-react';
@@ -28,11 +27,6 @@ const TEXT = {
     welcome: 'Welcome to',
     tagline: 'Ideas deserve a canvas.',
     intro: 'An intelligent visual workspace: sketch, generate with AI and present, all on one board.',
-    features: [
-      { tag: 'draw', title: 'Draw', body: 'Diagrams, lessons and mind maps on an endless whiteboard, with templates and a shape library.' },
-      { tag: 'generate', title: 'Generate with AI', body: 'Describe a topic and get a full diagram, or let the AI Pen write text into your board.' },
-      { tag: 'present', title: 'Present', body: 'Frames become slides, with a laser pointer, spotlight and drawing tools.' },
-    ],
     pipeline: [
       { label: 'Your idea', meta: 'input' },
       { label: 'AI composer', meta: 'processing' },
@@ -51,11 +45,6 @@ const TEXT = {
     welcome: 'مرحبًا بك في',
     tagline: 'أفكارك تستحق لوحة.',
     intro: 'مساحة عمل بصرية ذكية: ارسم، وأنشئ بالذكاء الاصطناعي، واعرض، كل ذلك على لوحة واحدة.',
-    features: [
-      { tag: 'draw', title: 'ارسم', body: 'مخططات ودروس وخرائط ذهنية على سبورة بلا حدود، مع قوالب ومكتبة أشكال.' },
-      { tag: 'generate', title: 'أنشئ بالذكاء الاصطناعي', body: 'صف موضوعًا واحصل على مخطط كامل، أو دع قلم الذكاء الاصطناعي يكتب في لوحتك.' },
-      { tag: 'present', title: 'اعرض', body: 'تتحول الإطارات إلى شرائح، مع مؤشر ليزر وإضاءة وأدوات رسم.' },
-    ],
     pipeline: [
       { label: 'فكرتك', meta: 'input' },
       { label: 'الذكاء الاصطناعي', meta: 'processing' },
@@ -71,7 +60,6 @@ const TEXT = {
   },
 } as const;
 
-const FEATURE_ICONS = [Shapes, Sparkles, Presentation];
 const PIPELINE_ICONS = [Lightbulb, Sparkles, Workflow, Presentation];
 
 function systemLang(): Lang {
@@ -263,32 +251,6 @@ export default function WelcomeScreen({
             </div>
           </div>
         </main>
-
-        {/* Features */}
-        <section className="grid sm:grid-cols-3 gap-3 pb-10">
-          {tx.features.map((f, i) => {
-            const Icon = FEATURE_ICONS[i];
-            return (
-              <div
-                key={f.tag}
-                className={`group rounded-2xl border p-5 backdrop-blur transition-colors ${surface} ${
-                  isDarkMode ? 'hover:border-brand-500/50' : 'hover:border-brand-500/40'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-9 h-9 rounded-lg inline-flex items-center justify-center bg-brand-500/15 text-brand-500">
-                    <Icon className="w-[18px] h-[18px]" />
-                  </span>
-                  <span className={`font-mono text-[11px] ${faint}`} dir="ltr">
-                    0{i + 1} / {f.tag}
-                  </span>
-                </div>
-                <p className="mt-4 font-semibold">{f.title}</p>
-                <p className={`mt-1.5 text-[13px] leading-relaxed ${muted}`}>{f.body}</p>
-              </div>
-            );
-          })}
-        </section>
 
         {/* Status bar: the credit */}
         <footer
