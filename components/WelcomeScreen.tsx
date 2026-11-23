@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import CreditLinks from '@/components/CreditLinks';
+import NeuralBackground from '@/components/NeuralBackground';
 import { DEFAULT_APPEARANCE, useAppearance } from '@/lib/appearance';
 import { APP_VERSION, DEVELOPER } from '@/lib/credits';
 
@@ -117,12 +118,8 @@ export default function WelcomeScreen({
   const muted = isDarkMode ? 'text-zinc-400' : 'text-ink-soft';
   const faint = isDarkMode ? 'text-zinc-500' : 'text-ink-soft/70';
   const surface = isDarkMode ? 'bg-night-2/80 border-night-line' : 'bg-white/80 border-sand-line';
-  const gridStyle = {
-    '--grid-line': isDarkMode ? 'rgb(255 255 255 / 0.05)' : 'rgb(22 23 29 / 0.06)',
-    '--grid-line-soft': isDarkMode ? 'rgb(255 255 255 / 0.025)' : 'rgb(22 23 29 / 0.03)',
-    maskImage: 'radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 100%)',
-    WebkitMaskImage: 'radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 100%)',
-  } as React.CSSProperties;
+  // Fade the network out towards the edges so it never competes with the text.
+  const fade = 'radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%)';
 
   return (
     <div
@@ -130,8 +127,12 @@ export default function WelcomeScreen({
       lang={lang}
       className={`relative flex-1 h-full overflow-y-auto overflow-x-hidden ${isDarkMode ? 'bg-night text-zinc-100' : 'bg-cream text-ink'}`}
     >
-      {/* Blueprint grid and accent glow behind everything. */}
-      <div className="pointer-events-none absolute inset-0 ad-blueprint" style={gridStyle} aria-hidden />
+      {/* A neural network (forward pass) and an accent glow behind everything. */}
+      <NeuralBackground
+        isDarkMode={isDarkMode}
+        className="pointer-events-none !absolute inset-0"
+        style={{ maskImage: fade, WebkitMaskImage: fade }}
+      />
       <div
         className="pointer-events-none absolute -top-40 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[900px] h-[520px] rounded-full blur-3xl"
         style={{ background: `color-mix(in srgb, var(--color-brand-500) ${isDarkMode ? 22 : 14}%, transparent)` }}
