@@ -1,8 +1,7 @@
 /**
  * One-time move of data saved under the app's earlier name, so boards, images,
  * the shape library, AI keys and settings survive the rename to Skairo.
- * This file (and one line in electron/main.cjs, the Mac app's old data folder)
- * are the only places that name the old keys.
+ * This file is the only place that names the old keys.
  *
  * - localStorage: every `<old>_*` key becomes `skairo_*` (moved, not copied,
  *   so the boards don't take twice the storage quota).
