@@ -8,8 +8,6 @@
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="Excalidraw 0.18" src="https://img.shields.io/badge/Excalidraw-0.18-6965db?style=flat-square">
-  <a href="https://github.com/nidacademy/skairo/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/nidacademy/skairo/ci.yml?style=flat-square&label=CI"></a>
 </p>
 
 <p align="center">
