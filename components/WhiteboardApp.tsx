@@ -21,6 +21,7 @@ import TemplatesScreen from '@/components/screens/TemplatesScreen';
 import SettingsScreen from '@/components/screens/SettingsScreen';
 import ArchEditor, { SavePayload } from '@/components/ArchEditor';
 import DesktopTitleBar, { hasDesktopTitleBar } from '@/components/DesktopTitleBar';
+import WelcomeScreen, { WELCOME_SEEN_KEY } from '@/components/WelcomeScreen';
 import { AlertTriangle } from 'lucide-react';
 import { applyAppearance, useAppearance } from '@/lib/appearance';
 
@@ -57,11 +58,18 @@ export default function WhiteboardApp() {
     return s === 'presentation' ? 'editor' : s;
   });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readBool(SIDEBAR_COLLAPSED_KEY, false));
-  const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, true));
+  const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, false));
   const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_MODE_KEY, false));
   const [storageFull, setStorageFull] = useState(false);
   // Sidebar inside the editor: hidden whenever a board opens, shown with the button in the editor's top bar.
   const [editorSidebar, setEditorSidebar] = useState(false);
+  // First launch: a welcome page before Home. A copy that already has boards skips it for good.
+  const [showWelcome, setShowWelcome] = useState(() => {
+    if (readBool(WELCOME_SEEN_KEY, false)) return false;
+    if (projects.length === 0 && !hasPendingLibraryImport()) return true;
+    writeBool(WELCOME_SEEN_KEY, true);
+    return false;
+  });
 
   const currentProject = projects.find(p => p.id === currentBoardId) ?? projects[0];
 
@@ -83,6 +91,12 @@ export default function WhiteboardApp() {
   const handleNavigate = (screen: ScreenType) => {
     setCurrentScreen(screen);
     saveStoredCurrentScreen(screen === 'presentation' ? 'editor' : screen);
+  };
+
+  const closeWelcome = () => {
+    writeBool(WELCOME_SEEN_KEY, true);
+    setShowWelcome(false);
+    handleNavigate('home');
   };
 
   const toggleDarkMode = () => {
@@ -191,6 +205,12 @@ export default function WhiteboardApp() {
   return (
     <div className={`w-screen h-screen overflow-hidden flex flex-col ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
       {hasDesktopTitleBar && <DesktopTitleBar isDarkMode={isDarkMode} />}
+      {showWelcome ? (
+        <WelcomeScreen
+          isDarkMode={isDarkMode}
+          onStart={closeWelcome}
+        />
+      ) : (
       <div className="flex-1 min-h-0 flex">
       {showSidebar && (
         <Sidebar
@@ -266,6 +286,7 @@ export default function WhiteboardApp() {
         )}
       </main>
       </div>
+      )}
     </div>
   );
 }

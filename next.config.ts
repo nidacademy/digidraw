@@ -1,7 +1,10 @@
 import type { NextConfig } from 'next';
+import { version } from './package.json';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Shown in Settings → About (lib/credits.ts).
+  env: { NEXT_PUBLIC_APP_VERSION: version },
   // The floating Next.js dev badge covered the sidebar's storage note.
   devIndicators: false,
   eslint: {

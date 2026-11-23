@@ -2,7 +2,12 @@
 
 import React, { useState } from 'react';
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
-import { Download, HardDrive, Moon, Palette, Settings, Sun, Upload } from 'lucide-react';
+import { Download, HardDrive, Info, Moon, Palette, Settings, Sun, Upload } from 'lucide-react';
+import AppLogo from '@/components/AppLogo';
+import CreditLinks from '@/components/CreditLinks';
+import NidMark from '@/components/NidMark';
+import { useAppearance } from '@/lib/appearance';
+import { APP_VERSION, DEVELOPER } from '@/lib/credits';
 import { Notice, PageHeader, Panel, ScreenShell, techStyles } from '@/components/screens/techUi';
 import CustomizationSection from '@/components/screens/CustomizationSection';
 import type { WhiteboardProject } from '@/types/whiteboard';
@@ -21,6 +26,7 @@ interface SettingsScreenProps {
 export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects, onRestoreProjects }: SettingsScreenProps) {
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const appearance = useAppearance();
 
   const flash = (ok: boolean, text: string) => {
     setStatus({ ok, text });
@@ -117,6 +123,27 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
             Restore backup
             <input type="file" accept=".json,application/json" onChange={handleImport} className="hidden" />
           </label>
+        </div>
+      </Panel>
+
+      <Panel isDarkMode={isDarkMode} title="About" icon={<Info className="w-3.5 h-3.5" />}>
+        <div className={`${t.inset} p-4 flex flex-wrap items-center justify-between gap-4`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <AppLogo size={36} className="shrink-0" />
+            <div className="min-w-0">
+              <p className="font-bold text-sm truncate">
+                {appearance.appName}
+                {APP_VERSION && <span className={`ms-2 font-medium ${t.muted}`}>v{APP_VERSION}</span>}
+              </p>
+              <p className={`text-xs ${t.muted} flex flex-wrap items-center gap-x-1.5 gap-y-0.5`}>
+                Developed by
+                <NidMark size={16} className="shrink-0" />
+                <span className="font-semibold">{DEVELOPER}</span>
+                <span aria-hidden>·</span>© {new Date().getFullYear()} {DEVELOPER}. All rights reserved.
+              </p>
+            </div>
+          </div>
+          <CreditLinks isDarkMode={isDarkMode} />
         </div>
       </Panel>
     </ScreenShell>

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 const WhiteboardApp = dynamic(() => import('@/components/WhiteboardApp'), {
   ssr: false,
   loading: () => (
-    <div className="w-screen h-screen bg-zinc-950 flex items-center justify-center text-zinc-400 font-sans">
+    <div className="w-screen h-screen bg-cream flex items-center justify-center text-ink-soft font-sans">
       Loading Skairo…
     </div>
   ),
