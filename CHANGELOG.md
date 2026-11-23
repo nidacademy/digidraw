@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-23
+
 ### Added
 - **Welcome page**: the first launch opens a welcome page (English or Arabic, from the system language, with a switch) before Home, with Get started and the Nid Academy credit.
 - **About** in Settings: the app version and who made it, with links to the website, YouTube and GitHub.
@@ -98,7 +100,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/nidacademy/skairo/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/nidacademy/skairo/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/nidacademy/skairo/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/nidacademy/skairo/compare/v0.4.0...v0.5.0
