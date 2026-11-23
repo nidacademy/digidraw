@@ -37,21 +37,7 @@ const titleBarColours = dark =>
 app.setName('Skairo');
 // Windows groups the taskbar button and shortcuts by this id (the appId in package.json).
 if (process.platform === 'win32') app.setAppUserModelId('app.skairo.desktop');
-// Boards, images and keys live in the app's data folder. Copies installed under the
-// app's earlier name have theirs in the old folder: move it once (lib/legacyData.ts
-// then renames the keys inside); if it can't be moved, keep using it.
-{
-  const legacy = path.join(app.getPath('appData'), 'ArchDraw Studio');
-  const current = app.getPath('userData');
-  if (fs.existsSync(legacy)) {
-    try {
-      if (fs.existsSync(current)) throw new Error('both folders exist');
-      fs.renameSync(legacy, current);
-    } catch {
-      app.setPath('userData', legacy);
-    }
-  }
-}
+// Boards, images and keys live in the app's data folder (userData): a new install starts empty.
 
 let mainWindow = null;
 let server = null;
