@@ -50,7 +50,7 @@
 }
 
 /* Dashes travelling along a connector. */
-/* Drag area of the Windows app's title bar (components/DesktopTitleBar.tsx). */
+/* Drag area of the desktop app's title bar (components/DesktopTitleBar.tsx). */
 .app-drag {
   -webkit-app-region: drag;
 }

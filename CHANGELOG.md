@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Mac app**: the grey system title bar is gone. A slim title bar in the app's own colours (light or dark) holds the name, with the window buttons at the left.
+
 ## [0.5.2] - 2026-11-22
 
 ### Fixed

@@ -155,9 +155,14 @@ function createWindow() {
     title: 'Skairo',
     backgroundColor: '#0e0e10',
     show: false,
+    // No system title bar: the page draws its own strip (components/DesktopTitleBar.tsx).
+    // Windows draws its window buttons over the right end, the Mac its traffic lights
+    // at the left, centred in the strip.
     ...(isWindows
       ? { titleBarStyle: 'hidden', titleBarOverlay: { ...titleBarColours(true), height: TITLE_BAR_HEIGHT } }
-      : {}),
+      : isMac
+        ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 12, y: (TITLE_BAR_HEIGHT - 14) / 2 } }
+        : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

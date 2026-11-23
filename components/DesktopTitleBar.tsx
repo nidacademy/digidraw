@@ -11,13 +11,17 @@ declare global {
   }
 }
 
+const platform = typeof window !== 'undefined' ? window.skairoDesktop?.platform : undefined;
+
 /**
- * The Windows app has no system title bar or menu (`titleBarStyle: 'hidden'` in
- * electron/main.cjs): this strip takes its place, and Windows draws its own
+ * The desktop app has no system title bar (`titleBarStyle: 'hidden'` in
+ * electron/main.cjs): this strip takes its place. Windows draws its own
  * minimise / maximise / close buttons over its right end (`titleBarOverlay`, the
- * same height and colours). The Mac app and the browser keep their own chrome.
+ * same height and colours); the Mac its traffic lights at the left, with the
+ * name centred as in Mac apps. The browser keeps its own chrome.
  */
-export const hasDesktopTitleBar = typeof window !== 'undefined' && window.skairoDesktop?.platform === 'win32';
+export const hasDesktopTitleBar = platform === 'win32' || platform === 'darwin';
+const isMac = platform === 'darwin';
 
 export default function DesktopTitleBar({ isDarkMode }: { isDarkMode: boolean }) {
   const appearance = useAppearance();
@@ -28,7 +32,9 @@ export default function DesktopTitleBar({ isDarkMode }: { isDarkMode: boolean })
 
   return (
     <div
-      className={`app-drag h-8 shrink-0 flex items-center gap-2 pl-3 pr-[150px] border-b text-xs select-none ${
+      className={`app-drag h-8 shrink-0 flex items-center gap-2 border-b text-xs select-none ${
+        isMac ? 'justify-center px-[80px]' : 'pl-3 pr-[150px]'
+      } ${
         isDarkMode ? 'bg-night-2 border-night-line text-zinc-400' : 'bg-paper border-sand-line text-ink-soft'
       }`}
     >
