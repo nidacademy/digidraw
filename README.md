@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nidacademy/skairo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/skairo?style=flat-square&color=dd7a1f&label=release"></a>
+  <a href="https://github.com/nidacademy/skairo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/skairo?style=flat-square&color=4c6ef5&label=release"></a>
   <img alt="Platform: macOS, Windows and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20web-17181b?style=flat-square">
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
@@ -16,7 +16,7 @@
   <a href="https://www.youtube.com/@Nid.Academy"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Nid%20Academy-ff0000?style=flat-square&logo=youtube&logoColor=white"></a>
   <a href="https://www.instagram.com/nidacademy_/"><img alt="Instagram" src="https://img.shields.io/badge/Instagram-nidacademy__-e4405f?style=flat-square&logo=instagram&logoColor=white"></a>
   <a href="https://www.facebook.com/nidacademy1"><img alt="Facebook" src="https://img.shields.io/badge/Facebook-nidacademy1-1877f2?style=flat-square&logo=facebook&logoColor=white"></a>
-  <a href="https://www.nidacademy.org"><img alt="Website" src="https://img.shields.io/badge/web-nidacademy.org-dd7a1f?style=flat-square"></a>
+  <a href="https://www.nidacademy.org"><img alt="Website" src="https://img.shields.io/badge/web-nidacademy.org-4c6ef5?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -34,6 +34,8 @@
 **Skairo** · *Ideas deserve a canvas.*
 
 An intelligent visual workspace to sketch, think, design and create: architecture diagrams, course lessons, mind maps and presentations. It is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac or Windows app**, and everything is stored on your own machine.
+
+New installs open on a **welcome page** (English or Arabic) and start in **light mode**; dark mode is one click away.
 
 ---
 
@@ -61,6 +63,7 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 
 | | Feature | |
 |---|---|---|
+| 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before Home. |
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Excalidraw editor** | The full hand-drawn editor, with a movable toolbar and a Skairo skin in light and dark. |
 | 🧩 | **Templates Library** | 109 ready-made boards in 13 categories, with search and live previews: SWOT, Kanban, retrospectives, roadmaps, planners, meeting agendas, wireframes, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
@@ -70,34 +73,39 @@ An intelligent visual workspace to sketch, think, design and create: architectur
 | 🔌 | **Bring your own AI** | Gemini, OpenRouter, Anthropic (Claude), OpenAI or Pollinations for the text, and Pexels, Pollinations or kie.ai for pictures. |
 | 🌍 | **Five languages** | English, Arabic (right to left, mirrored layouts), French, Spanish, or the language of your description. |
 | 🎞️ | **Presentation mode** | Frames become slides. Arrow keys, a laser pointer, a right-click presenter tools menu (laser, spotlight, pen, highlighter, shapes, arrows, text, zoom), an optional view lock and hidden controls. |
-| 🎨 | **Customization** | Your own logo, app name, tagline, accent colour and interface font, set in Settings. |
+| 🎨 | **Customization** | Your own logo, app name, tagline, accent colour and interface font, set in Settings. Light mode by default, dark mode in one click. |
 | 💾 | **Local first** | Boards in localStorage, images and libraries in IndexedDB. Export a single board as `.excalidraw` or everything as a backup. |
-| 🖥️ | **Mac and Windows apps** | The same app in its own window, with the AI server bundled inside. |
+| 🖥️ | **Mac and Windows apps** | The same app in its own window, with the AI server bundled inside and a slim title bar in the app's own colours. |
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/images/home.webp" alt="Home screen"><br><sub><b>Home</b>: recent boards, quick start and stats.</sub></td>
-    <td width="50%"><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the Excalidraw canvas.</sub></td>
+    <td width="50%"><img src=".github/images/welcome.webp" alt="Welcome page"><br><sub><b>Welcome</b>: the first-launch page, with the Nid Academy credit.</sub></td>
+    <td width="50%"><img src=".github/images/welcome-ar.webp" alt="Welcome page in Arabic"><br><sub><b>مرحبًا</b>: the same page in Arabic, right to left.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, language, length and description.</sub></td>
+    <td><img src=".github/images/home.webp" alt="Home screen"><br><sub><b>Home</b>: recent boards, favorites, quick start and stats.</sub></td>
+    <td><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the Excalidraw canvas.</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, slides, language, length and description.</sub></td>
     <td><img src=".github/images/ai-pen.webp" alt="AI Pen prompt bar next to a selected shape"><br><sub><b>AI Pen</b>: select something and the AI writes there, in the board's style.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
+    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 109 ready-made boards in 13 categories.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/templates.webp" alt="Template gallery"><br><sub><b>Templates</b>: ready-made boards to start from.</sub></td>
     <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
-  </tr>
-  <tr>
     <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: your logo, name, accent colour and font.</sub></td>
-    <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: rename, export, duplicate and delete.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src=".github/images/home-light.webp" alt="Home screen in light mode" width="50%"><br><sub><b>Light mode</b>: every screen has both themes.</sub></td>
+    <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: rename, export, duplicate and delete.</sub></td>
+    <td><img src=".github/images/home-dark.webp" alt="Home screen in dark mode"><br><sub><b>Dark mode</b>: every screen has both themes.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src=".github/images/about.webp" alt="Settings, About" width="70%"><br><sub><b>About</b>: version, credit and links, in Settings.</sub></td>
   </tr>
 </table>
 
@@ -176,6 +184,7 @@ Each app is built on its own platform. Pushing a `v<version>` tag builds both on
 
 - Data lives in the app's own storage, separate from your browser. Move boards with **Settings → Export backup** in the browser and **Restore backup** in the app.
 - `.env` files are not bundled; enter keys in Settings.
+- On Windows and Mac the system title bar is replaced by a slim one in the app's colours (light or dark).
 - Outside links open in your default browser; the Excalidraw library catalog opens in an app window so **Add to Excalidraw** still works.
 
 More: [docs/desktop-app.md](docs/desktop-app.md).
@@ -298,6 +307,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, code style and checks. 
 
 ## Credits
 
+- Designed and developed by [Nid Academy](https://www.nidacademy.org) ([YouTube](https://www.youtube.com/@Nid.Academy), [GitHub](https://github.com/nidacademy)).
 - [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT): the drawing engine.
 - [Excalidraw libraries](https://github.com/excalidraw/excalidraw-libraries) (MIT): the community shape catalog.
 - Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open Font License).
