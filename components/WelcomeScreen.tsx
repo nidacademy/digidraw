@@ -14,6 +14,7 @@ import {
 import AppLogo from '@/components/AppLogo';
 import CreditLinks from '@/components/CreditLinks';
 import NeuralBackground from '@/components/NeuralBackground';
+import NidMark from '@/components/NidMark';
 import { DEFAULT_APPEARANCE, useAppearance } from '@/lib/appearance';
 import { APP_VERSION, DEVELOPER } from '@/lib/credits';
 
@@ -249,14 +250,7 @@ export default function WelcomeScreen({
             aria-hidden
           />
           <div className="flex items-center gap-3">
-            <span
-              className="w-10 h-10 shrink-0 rounded-xl inline-flex items-center justify-center font-mono text-[13px] font-bold text-white shadow-[0_8px_20px_-8px_var(--color-brand-500)]"
-              style={{ backgroundImage: 'linear-gradient(135deg, var(--color-brand-400), var(--color-brand-700))' }}
-              dir="ltr"
-              aria-hidden
-            >
-              {DEVELOPER.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()}
-            </span>
+            <NidMark size={40} className="shrink-0 rounded-full shadow-[0_8px_20px_-8px_rgba(224,120,18,0.7)]" />
             <div className="leading-tight">
               <p className={`text-[11px] ${faint} ${rtl ? '' : 'font-mono uppercase tracking-[0.14em]'}`}>{tx.credit}</p>
               <p className="mt-1 text-[15px] font-semibold tracking-tight">{DEVELOPER}</p>
