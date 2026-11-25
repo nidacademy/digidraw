@@ -7,7 +7,12 @@ import { useAppearance } from '@/lib/appearance';
 declare global {
   interface Window {
     /** Set by electron/preload.cjs in the desktop app. */
-    skairoDesktop?: { platform: string; setTitleBarTheme: (dark: boolean) => void };
+    skairoDesktop?: {
+      platform: string;
+      setTitleBarTheme: (dark: boolean) => void;
+      /** Missing in builds from before 0.6.1. */
+      setPresenting?: (on: boolean) => void;
+    };
   }
 }
 

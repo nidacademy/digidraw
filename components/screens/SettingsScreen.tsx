@@ -14,6 +14,7 @@ import type { WhiteboardProject } from '@/types/whiteboard';
 import { normalizeProjects } from '@/lib/legacyMigration';
 import { saveFiles } from '@/lib/storage';
 import { exportBackup } from '@/lib/boardExport';
+import { normalizeDocuments, replaceAllDocuments, useDocuments } from '@/lib/documents';
 import AiIntegrationSection from '@/components/screens/AiIntegrationSection';
 
 interface SettingsScreenProps {
@@ -27,6 +28,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const appearance = useAppearance();
+  const { docs } = useDocuments();
 
   const flash = (ok: boolean, text: string) => {
     setStatus({ ok, text });
@@ -36,9 +38,9 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
   const handleExport = async () => {
     setBusy(true);
     try {
-      // Format: { version: 2, projects, files } (see lib/boardExport.ts); old plain-array backups still restore.
-      const n = await exportBackup(projects);
-      flash(true, `Backup saved: ${projects.length} boards${n ? `, ${n} images` : ''}.`);
+      // Format: { version: 2, projects, files, documents } (see lib/boardExport.ts); old plain-array backups still restore.
+      const n = await exportBackup(projects, undefined, true);
+      flash(true, `Backup saved: ${projects.length} boards, ${docs.length} documents${n ? `, ${n} images` : ''}.`);
     } catch (e) {
       console.error('Backup export failed:', e);
       flash(false, 'Could not create the backup.');
@@ -56,15 +58,26 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
       const parsed = JSON.parse(await file.text());
       const rawProjects = Array.isArray(parsed) ? parsed : parsed?.projects;
       const restored = Array.isArray(rawProjects) ? normalizeProjects(rawProjects) : [];
-      if (!restored.length) {
+      // Backups from before Documents have no `documents`: the current ones are then kept.
+      const hasDocs = !Array.isArray(parsed) && Array.isArray(parsed?.documents);
+      const restoredDocs = hasDocs ? normalizeDocuments(parsed.documents) : [];
+      if (!restored.length && !restoredDocs.length) {
         flash(false, 'This file is not a Skairo backup.');
         return;
       }
-      if (!window.confirm(`Replace your ${projects.length} boards with the ${restored.length} boards in this backup?`)) return;
+      const parts = [
+        restored.length ? `your ${projects.length} boards with the ${restored.length} boards` : '',
+        hasDocs ? `your ${docs.length} documents with the ${restoredDocs.length} documents` : '',
+      ].filter(Boolean);
+      if (!window.confirm(`Replace ${parts.join(', and ')} in this backup?`)) return;
       const files = !Array.isArray(parsed) && parsed?.files ? (Object.values(parsed.files) as BinaryFileData[]) : [];
       await saveFiles(files);
-      onRestoreProjects(restored);
-      flash(true, `Restored ${restored.length} boards${files.length ? ` and ${files.length} images` : ''}.`);
+      if (restored.length) onRestoreProjects(restored);
+      if (hasDocs) await replaceAllDocuments(restoredDocs);
+      flash(
+        true,
+        `Restored ${restored.length} boards${hasDocs ? `, ${restoredDocs.length} documents` : ''}${files.length ? ` and ${files.length} images` : ''}.`,
+      );
     } catch (err) {
       console.error('Backup restore failed:', err);
       flash(false, 'Could not read this backup file.');
@@ -111,7 +124,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
         isDarkMode={isDarkMode}
         title="Backup"
         icon={<HardDrive className="w-3.5 h-3.5" />}
-        description="Your boards are saved in this browser only. Export a backup to keep them safe or move them to another computer; it includes the images on your boards."
+        description="Your boards and documents are saved in this browser only. Export a backup to keep them safe or move them to another computer; it includes their images."
       >
         <div className="flex flex-wrap gap-3">
           <button onClick={handleExport} disabled={busy} className={t.primaryBtn}>

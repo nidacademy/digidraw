@@ -14,12 +14,13 @@ import {
   Moon,
   Sun,
   PanelsTopLeft,
+  FileText,
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { useAppearance } from '@/lib/appearance';
 import type { WhiteboardProject } from '@/types/whiteboard';
 
-export type ScreenType = 'home' | 'boards' | 'favorites' | 'templates' | 'settings' | 'editor' | 'presentation';
+export type ScreenType = 'home' | 'boards' | 'favorites' | 'templates' | 'documents' | 'settings' | 'editor' | 'presentation';
 
 /** Boards listed under "Boards" (most recently edited first); the rest are on My whiteboards. */
 const RECENT_LIMIT = 12;
@@ -64,6 +65,7 @@ export default function Sidebar({
     { id: 'home' as ScreenType, label: 'Home', icon: Home },
     { id: 'boards' as ScreenType, label: 'My whiteboards', icon: FolderKanban },
     { id: 'templates' as ScreenType, label: 'Templates', icon: LayoutTemplate },
+    { id: 'documents' as ScreenType, label: 'Documents', icon: FileText },
   ];
 
   const inEditor = currentScreen === 'editor' || currentScreen === 'presentation';

@@ -10,7 +10,7 @@ const randomInt = () => Math.floor(Math.random() * 2 ** 31);
  * Copy library elements with fresh ids, keeping every internal reference
  * (groups, bound text, arrow bindings, frames) pointing at the copies.
  */
-function cloneWithNewIds(elements: readonly ExcalidrawElement[], dx: number, dy: number): ExcalidrawElement[] {
+export function cloneWithNewIds(elements: readonly ExcalidrawElement[], dx: number, dy: number): ExcalidrawElement[] {
   const ids = new Map<string, string>();
   const groups = new Map<string, string>();
   const newId = (id: string) => {

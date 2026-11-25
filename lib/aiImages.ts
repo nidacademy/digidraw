@@ -30,13 +30,13 @@ interface Picture {
   credit?: string;
 }
 
-async function fetchPicture(provider: ProviderRequest, node: CompNode): Promise<Picture> {
+async function fetchPicture(providers: ProviderRequest[], node: CompNode): Promise<Picture> {
   const subject = node.image || node.label;
   const res = await fetch('/api/ai/image', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      provider,
+      providers,
       query: subject,
       prompt: `${subject}${node.detail ? `. ${node.detail}` : ''}. Clear, simple picture for a whiteboard lesson, no text or letters in the image.`,
     }),
@@ -55,14 +55,15 @@ export interface FilledDiagram {
   error?: string;
 }
 
-export async function fillVisuals(elements: El[], composition: Composition, provider: ProviderRequest): Promise<FilledDiagram> {
+/** `providers`: the picture services to try in order (auto switch). */
+export async function fillVisuals(elements: El[], composition: Composition, providers: ProviderRequest[]): Promise<FilledDiagram> {
   const nodes = new Map(composition.sections.flatMap(s => s.nodes).map(n => [n.id, n]));
   const slots = elements
     .filter(e => typeof e.customData?.aiVisual === 'string' && nodes.has(e.customData.aiVisual as string))
     .slice(0, MAX_PICTURES);
   if (!slots.length) return { elements, files: [], failed: 0 };
 
-  const results = await Promise.allSettled(slots.map(rect => fetchPicture(provider, nodes.get(rect.customData!.aiVisual as string)!)));
+  const results = await Promise.allSettled(slots.map(rect => fetchPicture(providers, nodes.get(rect.customData!.aiVisual as string)!)));
 
   const files: BinaryFileData[] = [];
   const replaced = new Map<string, El>(); // rect id → updated rect

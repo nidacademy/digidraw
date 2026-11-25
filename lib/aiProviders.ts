@@ -78,4 +78,6 @@ export interface ProviderRequest {
   id: string;
   apiKey?: string;
   model?: string;
+  /** Tried after `model` when it is busy (auto switch). */
+  fallbackModels?: string[];
 }

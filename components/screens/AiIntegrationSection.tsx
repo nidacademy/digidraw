@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { CheckCircle2, ExternalLink, Eye, EyeOff, Image as ImageIcon, KeyRound, Loader2, Sparkles, XCircle } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, ExternalLink, Eye, EyeOff, Image as ImageIcon, KeyRound, Loader2, Shuffle, Sparkles, XCircle } from 'lucide-react';
 import {
   getImageProvider,
   getTextProvider,
@@ -26,22 +26,21 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
   const [settings, setSettings] = useState<AiSettings>(loadAiSettings);
   const [shown, setShown] = useState<Partial<Record<ServiceId, boolean>>>({});
   const [tests, setTests] = useState<Partial<Record<ServiceId, TestState>>>({});
-  const [models, setModels] = useState<Partial<Record<ServiceId, string[]>>>({});
   const [saveFailed, setSaveFailed] = useState(false);
+  // The newest settings, for answers that arrive after other edits.
+  const latest = useRef(settings);
+  const timers = useRef<Partial<Record<ServiceId, ReturnType<typeof setTimeout>>>>({});
 
   const update = (fn: (s: AiSettings) => AiSettings) => {
-    const next = fn(settings);
+    const next = fn(latest.current);
+    latest.current = next;
     setSettings(next);
     setSaveFailed(!saveAiSettings(next));
   };
 
-  const setKey = (id: ServiceId, value: string) => {
-    update(s => ({ ...s, keys: { ...s.keys, [id]: value } }));
-    setTests(t => ({ ...t, [id]: undefined }));
-  };
-
-  const test = async (id: ServiceId) => {
-    const apiKey = settings.keys[id]?.trim();
+  /** Check a key and load the models it can use, for the model pickers. */
+  const test = async (id: ServiceId, key?: string) => {
+    const apiKey = (key ?? latest.current.keys[id])?.trim();
     if (!apiKey) return;
     setTests(t => ({ ...t, [id]: { busy: true } }));
     try {
@@ -51,11 +50,44 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
         body: JSON.stringify({ service: id, apiKey }),
       });
       const data = await res.json();
+      // The key was changed while this one was being checked: its answer no longer applies.
+      if (latest.current.keys[id]?.trim() !== apiKey) return;
       setTests(t => ({ ...t, [id]: { busy: false, ok: !!data.ok, message: data.message || (data.ok ? 'Key works.' : 'Key rejected.') } }));
-      if (Array.isArray(data.models) && data.models.length) setModels(m => ({ ...m, [id]: data.models }));
+      const list = (v: unknown) => (Array.isArray(v) ? v.filter((m): m is string => typeof m === 'string') : []);
+      if (data.ok) update(s => ({ ...s, modelLists: { ...s.modelLists, [id]: { text: list(data.models), image: list(data.imageModels) } } }));
     } catch {
       setTests(t => ({ ...t, [id]: { busy: false, ok: false, message: 'Could not reach the app server.' } }));
     }
+  };
+
+  // Typing or pasting a key checks it shortly after, which loads its models.
+  const setKey = (id: ServiceId, value: string) => {
+    update(s => ({ ...s, keys: { ...s.keys, [id]: value } }));
+    setTests(t => ({ ...t, [id]: undefined }));
+    clearTimeout(timers.current[id]);
+    if (value.trim().length >= 8) timers.current[id] = setTimeout(() => test(id, value), 900);
+  };
+
+  // Keys saved before model lists existed: load their models once.
+  useEffect(() => {
+    const pending = timers.current;
+    const s = latest.current;
+    for (const svc of SERVICES) {
+      if (s.keys[svc.id] && !s.modelLists[svc.id] && svc.id !== 'pexels') pending[svc.id] = setTimeout(() => test(svc.id), 300);
+    }
+    return () => Object.values(pending).forEach(t => clearTimeout(t));
+    // Mount only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Loaded models for a service, or its built-in suggestions until then. */
+  const textModelsOf = (id: TextProviderId) => {
+    const loaded = settings.modelLists[id]?.text;
+    return loaded?.length ? loaded : getTextProvider(id).suggestions;
+  };
+  const imageModelsOf = (id: ImageProviderId) => {
+    const loaded = settings.modelLists[id]?.image;
+    return loaded?.length ? loaded : (getImageProvider(id)?.suggestions ?? []);
   };
 
   const ts = techStyles(isDarkMode);
@@ -111,7 +143,7 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
             className={`${field} w-full`}
           />
           <datalist id="ai-text-models">
-            {(models[text.id] ?? text.suggestions).map(m => <option key={m} value={m} />)}
+            {textModelsOf(text.id).map(m => <option key={m} value={m} />)}
           </datalist>
           {textKeyMissing && <p className="mt-2 text-xs font-semibold text-red-500">Add a {text.name} key below.</p>}
         </div>
@@ -146,13 +178,39 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
                 className={`${field} w-full`}
               />
               <datalist id="ai-image-models">
-                {(models[image.id] ?? image.suggestions).map(m => <option key={m} value={m} />)}
+                {imageModelsOf(image.id).map(m => <option key={m} value={m} />)}
               </datalist>
             </>
           )}
           {imageKeyMissing && <p className="mt-2 text-xs font-semibold text-red-500">Add a {image.name} key below.</p>}
         </div>
       </div>
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={settings.autoSwitch}
+        onClick={() => update(s => ({ ...s, autoSwitch: !s.autoSwitch }))}
+        className={`${inner} mb-6 w-full flex items-center gap-3 text-left`}
+      >
+        <Shuffle className={`w-4 h-4 shrink-0 ${settings.autoSwitch ? 'text-brand-500' : 'text-zinc-400'}`} />
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-bold">Switch automatically when busy</span>
+          <span className={`block text-xs leading-snug ${muted}`}>
+            {settings.autoSwitch
+              ? `When ${text.name} or its model is busy, Skairo tries its other models, then every other service with a key, so generating doesn't stop.`
+              : `Only ${text.name} with the chosen model is used; when it is busy, generating stops with an error.`}
+          </span>
+        </span>
+        <span
+          aria-hidden
+          className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
+            settings.autoSwitch ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
+          }`}
+        >
+          <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${settings.autoSwitch ? 'left-[18px]' : 'left-0.5'}`} />
+        </span>
+      </button>
 
       <p className={`text-[13px] font-semibold mb-3 flex items-center gap-1.5 ${muted}`}>
         <KeyRound className="w-3.5 h-3.5 text-brand-500" /> API keys
@@ -162,7 +220,12 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
         {SERVICES.map(svc => {
           const value = settings.keys[svc.id] ?? '';
           const t = tests[svc.id];
-          const inUse = settings.textProvider === svc.id || settings.imageProvider === svc.id;
+          const hasKey = !!value.trim();
+          // Only a service with a key is really in use (Gemini without one falls back to the server's key, if any).
+          const inUse = hasKey && (settings.textProvider === svc.id || settings.imageProvider === svc.id);
+          const textInfo = TEXT_PROVIDERS.find(p => p.id === svc.id);
+          const imageInfo = IMAGE_PROVIDERS.find(p => p.id === svc.id && p.defaultModel);
+          const loading = t?.busy && !settings.modelLists[svc.id];
           return (
             <div key={svc.id} className={inner}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2">
@@ -200,7 +263,7 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
                     {shown[svc.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <button onClick={() => test(svc.id)} disabled={!value.trim() || t?.busy} className={smallBtn}>
+                <button onClick={() => test(svc.id)} disabled={!hasKey || t?.busy} className={smallBtn}>
                   {t?.busy && <Loader2 className="w-4 h-4 animate-spin" />}
                   Test
                 </button>
@@ -211,10 +274,75 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
                   <span className="break-words min-w-0">{t.message}</span>
                 </p>
               )}
+              {hasKey && (textInfo || imageInfo) && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {textInfo && (
+                    <ModelPicker
+                      id={`ai-default-text-${svc.id}`}
+                      label="Default text model"
+                      value={settings.textModels[textInfo.id] ?? ''}
+                      defaultModel={textInfo.defaultModel}
+                      models={textModelsOf(textInfo.id)}
+                      loading={!!loading}
+                      onChange={v => update(s => ({ ...s, textModels: { ...s.textModels, [textInfo.id]: v } }))}
+                      className={field}
+                      labelClass={label}
+                    />
+                  )}
+                  {imageInfo && (
+                    <ModelPicker
+                      id={`ai-default-image-${svc.id}`}
+                      label="Default picture model"
+                      value={settings.imageModels[imageInfo.id] ?? ''}
+                      defaultModel={imageInfo.defaultModel}
+                      models={imageModelsOf(imageInfo.id)}
+                      loading={!!loading}
+                      onChange={v => update(s => ({ ...s, imageModels: { ...s.imageModels, [imageInfo.id]: v } }))}
+                      className={field}
+                      labelClass={label}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
       </div>
     </Panel>
+  );
+}
+
+interface PickerProps {
+  id: string;
+  label: string;
+  /** '' = the service's default model. */
+  value: string;
+  defaultModel: string;
+  models: string[];
+  loading: boolean;
+  onChange: (model: string) => void;
+  className: string;
+  labelClass: string;
+}
+
+/** A key's default model, from the list loaded with the key. */
+function ModelPicker({ id, label, value, defaultModel, models, loading, onChange, className, labelClass }: PickerProps) {
+  // A model typed in the field above, or no longer listed, stays selectable.
+  const options = value && !models.includes(value) ? [value, ...models] : models;
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className={`${labelClass} flex items-center gap-1.5`}>
+        {label}
+        {loading && <Loader2 className="w-3 h-3 animate-spin" aria-label="Loading models" />}
+      </label>
+      <select id={id} value={value} onChange={e => onChange(e.target.value)} className={`${className} w-full`}>
+        <option value="">Default ({defaultModel})</option>
+        {options.filter(m => m !== defaultModel || value === m).map(m => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }

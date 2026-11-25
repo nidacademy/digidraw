@@ -183,3 +183,17 @@ export async function idbSet(key: string, value: unknown): Promise<void> {
     db.close();
   }
 }
+
+export async function idbDelete(key: string): Promise<void> {
+  const db = await openDb();
+  try {
+    const tx = db.transaction(KV_STORE, 'readwrite');
+    tx.objectStore(KV_STORE).delete(key);
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}

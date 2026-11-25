@@ -102,6 +102,11 @@ interface ArchEditorProps {
   onBack: () => void;
   onStartPresentation: () => void;
   onExitPresentation: () => void;
+  /**
+   * Opened from a document to edit a drawing block (components/DocumentDrawing.tsx):
+   * no sidebar, Home, Present or Focus; a Done button returns to the document.
+   */
+  embedded?: { onDone: () => void; startWith?: 'ai' | 'templates' };
 }
 
 const SAVE_DELAY_MS = 400;
@@ -120,11 +125,12 @@ export default function ArchEditor({
   onBack,
   onStartPresentation,
   onExitPresentation,
+  embedded,
 }: ArchEditorProps) {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const canvasAreaRef = useRef<HTMLDivElement>(null);
-  const [aiOpen, setAiOpen] = useState(false);
-  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(embedded?.startWith === 'ai');
+  const [templatesOpen, setTemplatesOpen] = useState(embedded?.startWith === 'templates');
   /** AI Pen drag-a-box mode. */
   const [penDrawing, setPenDrawing] = useState(false);
   const { appName } = useAppearance();
@@ -208,6 +214,14 @@ export default function ArchEditor({
     pendingSave.current = null;
     fn?.();
   }, []);
+
+  // Opened from a document: give the canvas the keyboard, so the tool shortcuts work at once.
+  const isEmbedded = !!embedded;
+  const embeddedDialog = embedded?.startWith;
+  useEffect(() => {
+    if (!api || !isEmbedded || embeddedDialog) return;
+    canvasAreaRef.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus();
+  }, [api, isEmbedded, embeddedDialog]);
 
   // Save anything pending when leaving the board.
   useEffect(() => flushSave, [flushSave]);
@@ -774,11 +788,19 @@ export default function ArchEditor({
         <PenLine className="w-4 h-4" />
         <span className="hidden lg:inline whitespace-nowrap">AI Pen</span>
       </button>
-      <button onClick={startPresentation} title="Present (frames become slides)"
-        className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
-        <Play className="w-4 h-4" />
-        <span className="hidden lg:inline">Present</span>
-      </button>
+      {embedded ? (
+        <button onClick={() => { flushSave(); embedded.onDone(); }} title="Put the drawing into the document"
+          className="h-9 px-4 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 text-white bg-ink hover:bg-ink/85 dark:bg-white dark:text-ink dark:hover:bg-white/85 shadow-sm transition-colors">
+          <Check className="w-4 h-4" />
+          Done
+        </button>
+      ) : (
+        <button onClick={startPresentation} title="Present (frames become slides)"
+          className={`h-9 px-3 rounded-lg border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${pill}`}>
+          <Play className="w-4 h-4" />
+          <span className="hidden lg:inline">Present</span>
+        </button>
+      )}
     </>
   );
 
@@ -805,6 +827,13 @@ export default function ArchEditor({
         }`}>
           {/* Breadcrumb: Home › board title (editable) */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 min-w-0">
+            {embedded ? (
+              <button onClick={() => { flushSave(); embedded.onDone(); }} title="Back to the document" aria-label="Back to the document"
+                className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${headerMuted}`}>
+                <ArrowLeft className="w-[18px] h-[18px]" />
+              </button>
+            ) : (
+            <>
             <button onClick={onToggleSidebar} aria-pressed={sidebarOpen}
               title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar (switch boards)'}
               aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
@@ -816,6 +845,8 @@ export default function ArchEditor({
               <Home className="w-[18px] h-[18px]" />
             </button>
             <ChevronRight className={`w-4 h-4 shrink-0 ${isDarkMode ? 'text-zinc-600' : 'text-ink-soft/60'}`} />
+            </>
+            )}
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
@@ -835,10 +866,12 @@ export default function ArchEditor({
           </nav>
           <div className="flex-1" />
           <div className="flex items-center gap-2">
+            {!embedded && (
             <button onClick={onToggleFocus} title="Focus mode (hide the sidebar and this bar)" aria-label="Focus mode"
               className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${pill}`}>
               <Maximize2 className="w-4 h-4" />
             </button>
+            )}
             {actionButtons}
           </div>
         </header>
@@ -862,8 +895,8 @@ export default function ArchEditor({
           UIOptions={{ canvasActions: { toggleTheme: false } }}
         >
           <MainMenu>
-            <MainMenu.Item icon={<ArrowLeft />} onSelect={() => { flushSave(); onBack(); }}>
-              Back to boards
+            <MainMenu.Item icon={<ArrowLeft />} onSelect={() => { flushSave(); if (embedded) embedded.onDone(); else onBack(); }}>
+              {embedded ? 'Back to the document' : 'Back to boards'}
             </MainMenu.Item>
             <MainMenu.Item icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
               Generate with AI
@@ -874,12 +907,16 @@ export default function ArchEditor({
             <MainMenu.Item icon={<PenLine />} onSelect={() => setPenDrawing(true)}>
               AI Pen
             </MainMenu.Item>
-            <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
-              Present
-            </MainMenu.Item>
-            <MainMenu.Item icon={focusMode ? <Minimize2 /> : <Maximize2 />} onSelect={onToggleFocus}>
-              {focusMode ? 'Exit focus mode' : 'Focus mode'}
-            </MainMenu.Item>
+            {!embedded && (
+              <MainMenu.Item icon={<Play />} onSelect={startPresentation}>
+                Present
+              </MainMenu.Item>
+            )}
+            {!embedded && (
+              <MainMenu.Item icon={focusMode ? <Minimize2 /> : <Maximize2 />} onSelect={onToggleFocus}>
+                {focusMode ? 'Exit focus mode' : 'Focus mode'}
+              </MainMenu.Item>
+            )}
             <MainMenu.Separator />
             <MainMenu.DefaultItems.LoadScene />
             <MainMenu.DefaultItems.Export />

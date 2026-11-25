@@ -4,17 +4,21 @@
  *
  *  - One board: a standard `.excalidraw` file (opens in excalidraw.com and any Excalidraw app).
  *  - Several boards: a Skairo backup `{ version: 2, projects, files }`, which
- *    Settings → Restore backup reads back.
+ *    Settings → Restore backup reads back. The full backup from Settings also
+ *    carries `documents` (lib/documents.ts); older builds ignore the field.
  */
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import { loadFiles } from '@/lib/storage';
+import { drawingFileIds, exportAllDocuments, type SkairoDocument } from '@/lib/documents';
 
 export interface BackupFile {
   version: 2;
   exportedAt: string;
   projects: WhiteboardProject[];
   files: Record<string, BinaryFileData>;
+  /** Settings' full backup only. */
+  documents?: SkairoDocument[];
 }
 
 const imageIds = (projects: WhiteboardProject[]) => [
@@ -42,10 +46,23 @@ function download(data: unknown, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** All the given boards in one backup file. Returns how many images were included. */
-export async function exportBackup(projects: WhiteboardProject[], name = `skairo-backup-${today()}.json`): Promise<number> {
+/**
+ * All the given boards in one backup file, plus every document when
+ * `withDocuments` is set. Returns how many images were included.
+ */
+export async function exportBackup(
+  projects: WhiteboardProject[],
+  name = `skairo-backup-${today()}.json`,
+  withDocuments = false,
+): Promise<number> {
   const files = await loadFiles(imageIds(projects));
   const backup: BackupFile = { version: 2, exportedAt: new Date().toISOString(), projects, files };
+  if (withDocuments) {
+    backup.documents = await exportAllDocuments();
+    // Pictures inside the documents' drawings.
+    const more = await loadFiles([...new Set(backup.documents.flatMap(d => drawingFileIds(d.content)))].filter(id => !files[id]));
+    Object.assign(files, more);
+  }
   download(backup, name, 'application/json');
   return Object.keys(files).length;
 }

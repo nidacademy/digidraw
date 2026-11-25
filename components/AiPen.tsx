@@ -48,7 +48,7 @@ import {
   type PenPreset,
 } from '@/lib/aiPen';
 import { applyPen, loadPenFont, planPen, type PenTarget } from '@/lib/penLayout';
-import { loadAiSettings, needsKey, textProviderRequest } from '@/lib/aiSettings';
+import { loadAiSettings, needsKey, textProviderChain } from '@/lib/aiSettings';
 import { getTextProvider } from '@/lib/aiProviders';
 
 interface AiPenProps {
@@ -242,7 +242,7 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
           inShape: replacePlan?.mode === 'box',
           ...addPlan!.request,
           board: boardTitle,
-          provider: textProviderRequest(ai),
+          providers: textProviderChain(ai),
         }),
       });
       const data = await res.json().catch(() => ({}));
