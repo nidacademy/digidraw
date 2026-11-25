@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { countNodes, sanitizeComposition, type CompEdge, type CompNode, type CompSection, type Composition } from '@/lib/composition';
+import { countNodes, LAYOUTS, sanitizeComposition, type CompEdge, type CompNode, type CompSection, type Composition } from '@/lib/composition';
 import { buildSystemPrompt, getAiLanguage, getAiLength, LENGTH_TARGETS } from '@/lib/aiOptions';
 import { getVisualTemplate, withSlides } from '@/lib/visualTemplates';
-import { parseModelJson, ProviderError, textProvider, TruncatedError } from '@/lib/aiServer';
-import type { ProviderRequest } from '@/lib/aiProviders';
+import { askChain, ProviderError, readProviders, textChain, TruncatedError, type TextProvider } from '@/lib/aiServer';
 
 /**
  * Give up on one attempt after this long and try again. Gemini Flash-Lite
@@ -12,13 +11,13 @@ import type { ProviderRequest } from '@/lib/aiProviders';
 const GEMINI_TIMEOUT_MS = 45_000;
 const OTHER_TIMEOUT_MS = 90_000;
 
-const RETRYABLE = new Set([429, 500, 502, 503, 504]);
 /** Compositions carry an analysis, a plan and details: Arabic is token-heavy, so allow room. */
 const MAX_OUTPUT_TOKENS = 16_000;
 /** Only ask for an expansion when the first answer came this fast, so the whole request stays under ~1.5 minutes. */
 const EXPAND_BEFORE_MS = 50_000;
+/** Auto switch: don't start another model or service after this long, so the dialog doesn't wait forever. */
+const FIRST_ANSWER_BUDGET_MS = 150_000;
 
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const statusOf = (error: unknown) => {
   const s = (error as { status?: unknown })?.status;
   return typeof s === 'number' ? s : undefined;
@@ -58,41 +57,25 @@ export async function POST(req: NextRequest) {
     if (!prompt || typeof prompt !== 'string') {
       return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
     }
-    const providerReq: ProviderRequest = body?.provider && typeof body.provider === 'object' ? body.provider : { id: 'gemini' };
-    const provider = textProvider({
-      id: String(providerReq.id ?? 'gemini'),
-      apiKey: typeof providerReq.apiKey === 'string' ? providerReq.apiKey.trim() : undefined,
-      model: typeof providerReq.model === 'string' ? providerReq.model.trim().slice(0, 120) : undefined,
-    });
+    // The chosen service first; with auto switch, the other models and services after it.
+    const chain = textChain(readProviders(body));
     const images = body?.images === true;
-    const system = buildSystemPrompt(template, language, length, { images });
-    const timeoutMs = provider.id === 'gemini' ? GEMINI_TIMEOUT_MS : OTHER_TIMEOUT_MS;
-
-    // Models are sometimes briefly overloaded (503): try a few times (alternating models when there are two).
-    // Overloaded models, cut-off answers and invalid JSON are all retried.
-    const ask = async (contents: string, tries = 3): Promise<unknown> => {
-      const m = provider.models;
-      const plan = [m[0], m[1] ?? m[0], m[0]].slice(0, tries);
-      for (let attempt = 0; ; attempt++) {
-        try {
-          const text = await provider.call(plan[attempt], { system, user: contents, maxTokens: MAX_OUTPUT_TOKENS, timeoutMs });
-          try {
-            return parseModelJson(text || '{}');
-          } catch {
-            console.error('Failed to parse AI response:', text?.slice(0, 500));
-            throw new TruncatedError('The AI returned invalid JSON.');
-          }
-        } catch (error) {
-          const code = statusOf(error);
-          if (attempt >= plan.length - 1 || !code || !RETRYABLE.has(code)) throw error;
-          await sleep(800 * (attempt + 1));
-        }
-      }
-    };
+    // Documents' "Turn into a diagram": draw the selected text as it is, maybe as one kind of diagram.
+    const fromText = body?.fromText === true ? { layout: LAYOUTS.find(l => l === body?.layout) } : undefined;
+    const system = buildSystemPrompt(template, language, length, { images, fromText });
+    const timeoutFor = (p: TextProvider) => (p.id === 'gemini' ? GEMINI_TIMEOUT_MS : OTHER_TIMEOUT_MS);
 
     const started = Date.now();
     const description = prompt.slice(0, 4000);
-    let parsed = await ask(description);
+    // Busy models, cut-off answers and invalid JSON move on to the next model or service.
+    const answer = await askChain(chain, {
+      system,
+      user: description,
+      maxTokens: MAX_OUTPUT_TOKENS,
+      timeoutFor,
+      deadline: started + FIRST_ANSWER_BUDGET_MS,
+    });
+    let parsed = answer.json;
 
     // Flash-Lite writes far less than the Length asks for, and asked to rewrite
     // the whole diagram bigger it stops at about the same size. So when an answer
@@ -101,10 +84,16 @@ export async function POST(req: NextRequest) {
     const first = sanitizeComposition(parsed);
     const firstCount = countNodes(first);
     let expanded: number | undefined;
-    if (firstCount > 0 && firstCount < target.min && Date.now() - started < EXPAND_BEFORE_MS) {
+    // Text from a document is drawn at its own size: no expansion.
+    if (!fromText && firstCount > 0 && firstCount < target.min && Date.now() - started < EXPAND_BEFORE_MS) {
       try {
-        const extra = await ask(
-          `${description}
+        // The expansion starts with whoever answered (same style), and may still switch.
+        const { json: extra } = await askChain([answer.provider, ...chain.filter(p => p !== answer.provider)], {
+          system,
+          maxTokens: MAX_OUTPUT_TOKENS,
+          timeoutFor,
+          tries: 2,
+          user: `${description}
 
 ---
 This board (JSON below) is TOO SHORT: ${firstCount} nodes in ${first.sections.length} sections. The DENSITY rule asks for ${target.sections} sections and ${target.nodes} nodes.
@@ -116,8 +105,7 @@ ${ADD_SHAPE}
 New ids must not reuse existing ones.
 
 ${JSON.stringify(first)}`,
-          2,
-        );
+        });
         const merged = sanitizeComposition(mergeAdditions(first, extra));
         expanded = countNodes(merged);
         if (expanded > firstCount) parsed = merged;
@@ -138,6 +126,8 @@ ${JSON.stringify(first)}`,
       plan: typeof modelPlan === 'string' ? modelPlan : undefined,
       // Debugging: node count of the first answer and of the expansion, when one was asked for.
       sizes: { first: firstCount, expanded },
+      // Debugging: which service and model wrote it (auto switch may have moved on).
+      answeredBy: { provider: answer.provider.name, model: answer.model, switched: answer.switched },
     });
   } catch (error: unknown) {
     console.error('AI diagram generation error:', error);
@@ -145,7 +135,7 @@ ${JSON.stringify(first)}`,
     const message = error instanceof Error ? error.message : '';
     const friendly =
       code === 503 || code === 429
-        ? `The AI service is busy right now (${message}). Please try again in a moment.`
+        ? `The AI services are busy right now (${message}). Please try again in a moment, or add another service in Settings → AI integration.`
         : error instanceof TruncatedError
           ? 'The AI got stuck writing this one. Please try again or rephrase the description.'
           : error instanceof ProviderError

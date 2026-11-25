@@ -37,6 +37,10 @@ export interface TextProvider {
   call(model: string, req: TextCall): Promise<string>;
 }
 
+/** The chosen model first, then its fallbacks (auto switch), at most three. */
+const modelList = (req: ProviderRequest, fallback: string, extra: string[] = []) =>
+  [...new Set([req.model || fallback, ...(req.fallbackModels ?? []), ...extra])].filter(Boolean).slice(0, 3);
+
 const isTimeout = (e: unknown) => {
   // AbortSignal.timeout rejects with a DOMException, which is not always an Error subclass.
   const name = (e as { name?: unknown })?.name;
@@ -69,7 +73,7 @@ function gemini(req: ProviderRequest): TextProvider {
   return {
     id: 'gemini',
     name: 'Gemini',
-    models: [...new Set([first, 'gemini-3.1-flash-lite'])],
+    models: modelList(req, first, ['gemini-3.1-flash-lite']),
     async call(model, { system, user, maxTokens, timeoutMs }) {
       try {
         const response = await ai.models.generateContent({
@@ -119,7 +123,7 @@ function anthropic(req: ProviderRequest): TextProvider {
   return {
     id: 'anthropic',
     name: 'Claude',
-    models: [req.model || getTextProvider('anthropic').defaultModel],
+    models: modelList(req, getTextProvider('anthropic').defaultModel),
     async call(model, { system, user, maxTokens, timeoutMs }) {
       try {
         const fallback = CLAUDE_FALLBACK.test(model);
@@ -182,7 +186,7 @@ function openAiStyle(cfg: OpenAiStyle, req: ProviderRequest): TextProvider {
   return {
     id: cfg.id,
     name: cfg.name,
-    models: [req.model || getTextProvider(cfg.id).defaultModel],
+    models: modelList(req, getTextProvider(cfg.id).defaultModel),
     async call(model, { system, user, maxTokens, timeoutMs }) {
       for (;;) {
         let res: Response;
@@ -237,6 +241,45 @@ export function textProvider(req: ProviderRequest): TextProvider {
     default:
       return openAiStyle(OPENAI_STYLE[id], req);
   }
+}
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/**
+ * The providers a request asks for, in order: `providers` (auto switch) or the
+ * older single `provider`. Gemini alone when neither is sent.
+ */
+export function readProviders(body: unknown, fallbackId = 'gemini'): ProviderRequest[] {
+  const b = (body ?? {}) as { providers?: unknown; provider?: unknown };
+  const raw = Array.isArray(b.providers) ? b.providers : b.provider ? [b.provider] : [{ id: fallbackId }];
+  return raw
+    .filter((p): p is Record<string, unknown> => !!p && typeof p === 'object')
+    .slice(0, 8)
+    .map(p => ({
+      id: str(p.id, 40) || fallbackId,
+      apiKey: str(p.apiKey, 400) || undefined,
+      model: str(p.model, 120) || undefined,
+      fallbackModels: Array.isArray(p.fallbackModels) ? p.fallbackModels.map(m => str(m, 120)).filter(Boolean).slice(0, 3) : undefined,
+    }));
+}
+
+/**
+ * The text providers that can run, in order (one per service). Ones without a
+ * key are left out; when none can run, the first one's error is thrown.
+ */
+export function textChain(reqs: ProviderRequest[]): TextProvider[] {
+  const chain: TextProvider[] = [];
+  let firstError: unknown;
+  for (const req of reqs) {
+    try {
+      const p = textProvider(req);
+      if (!chain.some(c => c.id === p.id)) chain.push(p);
+    } catch (error) {
+      firstError ??= error;
+    }
+  }
+  if (!chain.length) throw firstError ?? new ProviderError('No AI service is set up.', 400);
+  return chain;
 }
 
 /**
@@ -362,13 +405,33 @@ export async function generateImage(req: ProviderRequest, query: string, prompt:
   }
 }
 
+/**
+ * Try each picture service in order (auto switch) until one returns a picture:
+ * a busy generator or a stock search without a match moves on to the next.
+ * The first error is thrown when all fail.
+ */
+export async function generateImageChain(reqs: ProviderRequest[], query: string, prompt: string): Promise<ImageResult & { provider: string }> {
+  let firstError: unknown;
+  for (const req of reqs) {
+    try {
+      return { ...(await generateImage(req, query, prompt)), provider: req.id };
+    } catch (error) {
+      firstError ??= error;
+      if (reqs.length > 1) console.warn(`AI picture (${req.id}) failed, switching:`, error instanceof Error ? error.message : error);
+    }
+  }
+  throw firstError ?? new ProviderError('No picture service is set up.', 400);
+}
+
 /* ------------------------------ Key test ------------------------------ */
 
 export interface KeyTest {
   ok: boolean;
   message: string;
-  /** Model ids for the model fields' suggestions. */
+  /** Text model ids the key can use (Settings' model pickers). */
   models?: string[];
+  /** Picture model ids. */
+  imageModels?: string[];
 }
 
 const ids = (list: unknown, field = 'id'): string[] =>
@@ -381,8 +444,13 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
     case 'gemini': {
       const res = await get('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { 'x-goog-api-key': apiKey });
       if (!res.ok) await fail('Gemini', res);
-      const models = ids((await res.json())?.models, 'name').map(n => n.replace(/^models\//, ''));
-      return { ok: true, message: 'Key works.', models: models.filter(m => m.startsWith('gemini')) };
+      // Only models that write text: no embeddings, speech, live audio or picture models.
+      const list = ((await res.json())?.models ?? []) as { name?: unknown; supportedGenerationMethods?: unknown }[];
+      const models = list
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name ?? '').replace(/^models\//, ''))
+        .filter(m => m.startsWith('gemini') && !/embedding|tts|image|banana|audio|live|aqa|robotics|computer-use/.test(m));
+      return { ok: true, message: 'Key works.', models };
     }
     case 'anthropic': {
       const client = new Anthropic({ apiKey, maxRetries: 0 });
@@ -404,7 +472,15 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
       const res = await get('https://openrouter.ai/api/v1/key', { Authorization: `Bearer ${apiKey}` });
       if (!res.ok) await fail('OpenRouter', res);
       const list = await get('https://openrouter.ai/api/v1/models', {});
-      const models = list.ok ? ids((await list.json())?.data).filter(m => !m.includes(':')) : [];
+      const data = list.ok ? (((await list.json())?.data ?? []) as { id?: unknown; architecture?: { output_modalities?: unknown } }[]) : [];
+      // Text-writing models only (some only make pictures or audio); `:free` variants are left out.
+      const models = data
+        .filter(m => {
+          const out = m.architecture?.output_modalities;
+          return !Array.isArray(out) || out.includes('text');
+        })
+        .map(m => m.id)
+        .filter((m): m is string => typeof m === 'string' && !m.includes(':'));
       return { ok: true, message: 'Key works.', models };
     }
     case 'pollinations': {
@@ -419,7 +495,7 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
           return r.ok ? ids(await r.json(), 'name') : [];
         }),
       );
-      return { ok: true, message: typeof balance === 'number' ? `Key works: ${balance} pollen left.` : 'Key works.', models: [...text, ...image] };
+      return { ok: true, message: typeof balance === 'number' ? `Key works: ${balance} pollen left.` : 'Key works.', models: text, imageModels: image };
     }
     case 'pexels': {
       const res = await get('https://api.pexels.com/v1/search?query=office&per_page=1', { Authorization: apiKey });
@@ -431,39 +507,89 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
       if (!res.ok) await fail('kie.ai', res);
       const body = await res.json();
       if (body?.code !== 200) throw new ProviderError(`kie.ai: ${body?.msg || 'key rejected.'}`, Number(body?.code) || 401);
-      return { ok: true, message: typeof body.data === 'number' ? `Key works: ${body.data} credits left.` : 'Key works.' };
+      // kie.ai has no model list: offer the known picture models.
+      return {
+        ok: true,
+        message: typeof body.data === 'number' ? `Key works: ${body.data} credits left.` : 'Key works.',
+        imageModels: getImageProvider('kie')?.suggestions,
+      };
     }
   }
 }
 
-/* --------------------------- JSON with retries --------------------------- */
+/* --------------------------- JSON with auto switch --------------------------- */
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const statusOf = (error: unknown) => {
+  const s = (error as { status?: unknown })?.status;
+  return typeof s === 'number' ? s : undefined;
+};
+/** Busy, overloaded, too slow, cut off or invalid JSON: worth another model. */
+export const isBusy = (error: unknown) => {
+  const code = statusOf(error);
+  return !!code && RETRYABLE_STATUS.has(code);
+};
+
+export interface ChainCall extends Omit<TextCall, 'timeoutMs'> {
+  /** Cut-off per attempt; providers differ (Gemini Flash-Lite answers in seconds). */
+  timeoutFor: (p: TextProvider) => number;
+  /** At most this many attempts (default 8). */
+  tries?: number;
+  /** Don't start another attempt after this time (Date.now() ms). */
+  deadline?: number;
+}
+
+export interface ChainAnswer {
+  json: unknown;
+  provider: TextProvider;
+  model: string;
+  /** Answered by another model or service than the first choice. */
+  switched: boolean;
+}
 
 /**
- * Ask for a JSON answer, retrying overloaded models, cut-offs and invalid JSON
- * (alternating models when the provider lists two).
+ * Ask for a JSON answer, moving down the chain (each provider's models, then
+ * the next provider) when a model is busy. A model that fails for another
+ * reason (unknown model, bad request) is not tried again; a key or account
+ * problem (401/402/403), a refusal or an unknown error skips its whole
+ * provider. One provider with one
+ * model is simply retried, since overloads are often brief. When everything
+ * fails, the first error is thrown: it names the user's own choice.
  */
-export async function askJson(
-  provider: TextProvider,
-  req: TextCall & { tries?: number },
-): Promise<unknown> {
-  const m = provider.models;
-  const plan = [m[0], m[1] ?? m[0], m[0]].slice(0, req.tries ?? 3);
-  for (let attempt = 0; ; attempt++) {
+export async function askChain(chain: TextProvider[], req: ChainCall): Promise<ChainAnswer> {
+  const plan = chain.flatMap(p => p.models.map(model => ({ p, model })));
+  for (let i = 0; plan.length < 3; i++) plan.push(plan[i]);
+  const attempts = plan.slice(0, req.tries ?? 8);
+  const skipped = new Set<TextProvider>();
+  const dead = new Set<string>(); // provider + model that failed for good
+  const keyOf = (a: { p: TextProvider; model: string }) => `${a.p.id}\n${a.model}`;
+  let firstError: unknown;
+  let prev: (typeof attempts)[number] | undefined;
+  for (let i = 0; i < attempts.length; i++) {
+    const a = attempts[i];
+    if (skipped.has(a.p) || dead.has(keyOf(a))) continue;
+    if (prev && req.deadline && Date.now() > req.deadline) break;
+    // The same model again: give it a moment.
+    if (prev && prev.p === a.p && prev.model === a.model) await new Promise(r => setTimeout(r, 800 * i));
+    prev = a;
     try {
-      const text = await provider.call(plan[attempt], req);
+      const text = await a.p.call(a.model, { ...req, timeoutMs: req.timeoutFor(a.p) });
+      let json: unknown;
       try {
-        return parseModelJson(text || '{}');
+        json = parseModelJson(text || '{}');
       } catch {
-        console.error('Failed to parse AI response:', text?.slice(0, 300));
+        console.error(`Failed to parse ${a.p.name} (${a.model}) response:`, text?.slice(0, 300));
         throw new TruncatedError('The AI returned invalid JSON.');
       }
+      return { json, provider: a.p, model: a.model, switched: a.p !== chain[0] || a.model !== chain[0].models[0] };
     } catch (error) {
-      const s = (error as { status?: unknown })?.status;
-      const code = typeof s === 'number' ? s : undefined;
-      if (attempt >= plan.length - 1 || !code || !RETRYABLE_STATUS.has(code)) throw error;
-      await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+      firstError ??= error;
+      const code = statusOf(error);
+      if (!code || [401, 402, 403, 422].includes(code)) skipped.add(a.p);
+      else if (!isBusy(error)) dead.add(keyOf(a));
+      const more = attempts.slice(i + 1).some(n => !skipped.has(n.p) && !dead.has(keyOf(n)));
+      if (more) console.warn(`AI ${a.p.name} (${a.model}) failed, switching:`, error instanceof Error ? error.message : error);
     }
   }
+  throw firstError;
 }

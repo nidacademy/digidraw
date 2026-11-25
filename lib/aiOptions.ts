@@ -134,6 +134,30 @@ const IMAGE_RULES = `PICTURES: this board can show real pictures. Add 1–3 node
 export interface PromptOptions {
   /** A picture provider is set up: ask for visual nodes with an image description. */
   images?: boolean;
+  /**
+   * The description is text selected in a document, to be drawn as it is
+   * (documents' "Turn into a diagram"), optionally as one kind of diagram.
+   */
+  fromText?: { layout?: string };
+}
+
+const LAYOUT_NAMES: Record<string, string> = {
+  flow: 'a flowchart (steps in order, arrows between them)',
+  mindmap: 'a mind map (the main idea in the middle, branches around it)',
+  timeline: 'a timeline (events or stages in time order)',
+  cycle: 'a cycle (stages that loop back to the start)',
+  cards: 'cards (one box per idea, no arrows)',
+  compare: 'a comparison (the things compared side by side, their points under each)',
+  tree: 'a tree (a hierarchy: the whole, its parts, their parts)',
+};
+
+function fromTextRules(o: NonNullable<PromptOptions['fromText']>): string {
+  const kind = o.layout && LAYOUT_NAMES[o.layout] ? `Draw it as ${LAYOUT_NAMES[o.layout]}: use layout "${o.layout}" for every section.` : 'Pick the layout that fits the text best.';
+  return `FROM THE USER'S TEXT: the description is a passage the user selected in their document. Turn THIS text into a diagram:
+- Use only its ideas, in its words (shortened into labels); never add topics, examples or facts that are not in it.
+- One section is usually enough; use two or three only when the text clearly has distinct parts. ${kind}
+- A short "title" from the text; no kicker, subtitle or takeaway.
+- Answer in the language of the text.`;
 }
 
 export function buildSystemPrompt(template: VisualTemplate, language: AiLanguageId, length: AiLengthId = 'standard', options: PromptOptions = {}): string {
@@ -142,7 +166,7 @@ export function buildSystemPrompt(template: VisualTemplate, language: AiLanguage
 ${describeTemplate(template)}
 ${template.voice ? `\nTONE: ${template.voice}\n` : ''}
 ${LENGTH_RULES[length]}
-${options.images ? `${IMAGE_RULES}\n` : ''}LANGUAGE: ${LANGUAGE_RULES[language]} Keep the JSON keys and the values of role, layout, arrangement and direction in English.
+${options.images ? `${IMAGE_RULES}\n` : ''}${options.fromText ? `${fromTextRules(options.fromText)}\n` : ''}LANGUAGE: ${LANGUAGE_RULES[language]} Keep the JSON keys and the values of role, layout, arrangement and direction in English.
 Never repeat yourself; stop each sentence as soon as the idea is stated.
 
 Answer with JSON only, shaped like this (leave out optional fields you don't use):

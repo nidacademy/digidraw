@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Documents** (under Templates in the sidebar): write and organise notes like in a word processor, with headings, lists, checklists, tables, highlights, links and pictures (paste or drop them). Arabic and English lines can share a page. Documents save as you type, can be searched and favourited, download as .html (opens in Word and Google Docs) or print to PDF, and are included in Settings backups.
+- **A4 pages** in Documents: the page is A4 with 1-inch margins, grows a page at a time with page ends marked, the header counts the pages, and printing uses A4.
+- **AI in Documents** (✨ AI button or ⌘J): write at the cursor (continue writing, outline, brainstorm, introduction, key points, summary, action items as a checklist) or rewrite selected text (expand, shorten, simplify, bullets, translate, fix…), with the same AI services and auto switch as the board. It writes long, detailed content: Short ~150, Medium ~400, Long ~800 or In depth ~1,500 words, organised into sections, plus a **Full draft** action for a complete document.
+- Documents: lists and quotes in Arabic text have their bullets and bar on the right.
+- Documents: the **AI Pen** bar appears above selected text (Expand, Shorten, Simplify, Fix, Translate, or the full panel next to the text).
+- Documents: **drawings**: shapes, arrows, diagrams, templates and your shape library, drawn in the board editor and placed on the page; double-click one to edit it again.
+- Documents: select text and choose **Diagram** on the selection bar (Best fit, Flowchart, Mind map, Timeline, Cycle, Tree, Cards, Compare): AI draws that text as a diagram under it, editable like any drawing.
+- Documents: **Import to whiteboard** (on each document in the list and in the open document): puts the document on a new board or beside an existing board's content, as text, pictures and shapes you can edit, in one frame named after it.
+- Documents: **AI diagram** and **AI picture** buttons: describe it and AI draws the diagram or makes the picture (uses the picture service from Settings).
+- **Auto switch** (Settings → AI integration, on by default): when the chosen AI service or model is busy, Skairo tries its other models, then every other service with a key, so AI Diagram, AI Pen and pictures keep going.
+- **Model lists**: adding an API key now loads the models it can use, and each key gets a default text and picture model picker.
+
+### Fixed
+- The **In use** label in API keys only shows on a service that has a key.
+- **Desktop app**: presenting now fills the screen, without the title bar or the Mac's window buttons.
+
 ## [0.6.0] - 2026-11-23
 
 ### Added

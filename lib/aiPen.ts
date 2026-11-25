@@ -50,9 +50,11 @@ export interface PenRequest {
   words?: number;
   /** How long new content should be. */
   length: PenLength;
+  /** Where the text goes: a whiteboard (AI Pen) or a document (Documents' AI). */
+  surface: 'board' | 'document';
 }
 
-export type PenLength = 'short' | 'medium' | 'long';
+export type PenLength = 'short' | 'medium' | 'long' | 'xl';
 
 /** Firm word targets: Flash-Lite writes far less than soft ranges ask for. */
 export const PEN_LENGTHS: { id: PenLength; name: string; words: number }[] = [
@@ -60,18 +62,33 @@ export const PEN_LENGTHS: { id: PenLength; name: string; words: number }[] = [
   { id: 'medium', name: 'Medium', words: 100 },
   { id: 'long', name: 'Long', words: 220 },
 ];
-export const penLengthWords = (l: PenLength) => PEN_LENGTHS.find(x => x.id === l)?.words ?? 100;
+/** Documents are for long, detailed writing: much bigger targets than the board. */
+export const DOC_LENGTHS: { id: PenLength; name: string; words: number }[] = [
+  { id: 'short', name: 'Short', words: 150 },
+  { id: 'medium', name: 'Medium', words: 400 },
+  { id: 'long', name: 'Long', words: 800 },
+  { id: 'xl', name: 'In depth', words: 1500 },
+];
+export const lengthsFor = (surface: PenRequest['surface']) => (surface === 'document' ? DOC_LENGTHS : PEN_LENGTHS);
+export const penLengthWords = (l: PenLength, surface: PenRequest['surface'] = 'board') => {
+  const list = lengthsFor(surface);
+  return (list.find(x => x.id === l) ?? list[1]).words;
+};
 
 export const PEN_LIMITS = { prompt: 1500, selected: 4000, nearby: 3000, frame: 200, board: 200 };
+/** A document can send a long selection to rewrite and more of the text around the cursor. */
+const DOC_LIMITS = { ...PEN_LIMITS, prompt: 3000, selected: 16000, nearby: 8000 };
 
 const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : undefined);
 
 export function readPenRequest(body: unknown): PenRequest | null {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  const prompt = clip(b.prompt, PEN_LIMITS.prompt);
+  const surface: PenRequest['surface'] = b.surface === 'document' ? 'document' : 'board';
+  const limits = surface === 'document' ? DOC_LIMITS : PEN_LIMITS;
+  const prompt = clip(b.prompt, limits.prompt);
   if (!prompt) return null;
   const format = PEN_FORMATS.some(f => f.id === b.format) ? (b.format as PenFormat) : 'auto';
-  const selected = clip(b.selected, PEN_LIMITS.selected) || undefined;
+  const selected = clip(b.selected, limits.selected) || undefined;
   // Without selected text there is nothing to rewrite.
   const mode: PenModeChoice = !selected ? 'add' : b.mode === 'replace' || b.mode === 'add' ? b.mode : 'auto';
   const words = typeof b.words === 'number' && Number.isFinite(b.words) ? Math.max(5, Math.min(600, Math.round(b.words))) : undefined;
@@ -82,10 +99,11 @@ export function readPenRequest(body: unknown): PenRequest | null {
     inShape: b.inShape === true && !!selected,
     selected,
     frame: clip(b.frame, PEN_LIMITS.frame) || undefined,
-    nearby: clip(b.nearby, PEN_LIMITS.nearby) || undefined,
+    nearby: clip(b.nearby, limits.nearby) || undefined,
     board: clip(b.board, PEN_LIMITS.board) || undefined,
     words,
-    length: PEN_LENGTHS.some(l => l.id === b.length) ? (b.length as PenLength) : 'medium',
+    length: lengthsFor(surface).some(l => l.id === b.length) ? (b.length as PenLength) : 'medium',
+    surface,
   };
 }
 
@@ -124,10 +142,10 @@ const countWords = (t?: string) => (t ? t.split(/\s+/).filter(Boolean).length : 
 
 function modeRule(r: PenRequest): string {
   const n = countWords(r.selected);
-  const rewrite = `REPLACE: your blocks REPLACE the SELECTED text (${n} words) on the board. Rewrite it as the instruction asks. Keep everything the instruction doesn't ask to change.
+  const rewrite = `REPLACE: your blocks REPLACE the SELECTED text (${n} words) in the ${r.surface}. Rewrite it as the instruction asks. Keep everything the instruction doesn't ask to change.
   - "longer / expand / more detail" → clearly longer: about twice as long (or the length asked), adding real explanation and examples, not filler.
   - "shorter / summarize" → clearly shorter.${r.inShape ? '\n  - SELECTED is the label of one shape: keep it compact (a few lines) unless the instruction asks for more; the shape grows to fit.' : ''}`;
-  const add = `ADD: your blocks are ADDED next to the selected content as NEW content. Do not repeat what is already on the board; write exactly what the instruction asks for.`;
+  const add = `ADD: your blocks are ADDED next to the selected content as NEW content. Do not repeat what is already in the ${r.surface}; write exactly what the instruction asks for.`;
   if (r.mode === 'replace') return `TASK: ${rewrite}`;
   if (r.mode === 'add') return `TASK: ${add}`;
   return `TASK: decide from the INSTRUCTION what the user wants, and set "action":
@@ -136,17 +154,31 @@ function modeRule(r: PenRequest): string {
 }
 
 export function buildPenSystemPrompt(r: PenRequest): string {
-  const target = penLengthWords(r.length);
+  const target = penLengthWords(r.length, r.surface);
   const room = `LENGTH (required)
 - NEW content (ADD): write about ${target} words in total (between ${Math.round(target * 0.8)} and ${Math.round(target * 1.3)}). This is a firm target: count your words. Reach it with real content (explanation, details, examples), never filler.
 - REWRITE (REPLACE): follow the instruction relative to SELECTED (longer, shorter…); a plain rewrite keeps about the same length.
 - A length written in the INSTRUCTION wins over this.`;
-  return `You are the AI Pen of a whiteboard app used for online course lessons and software architecture boards.
-The user points at a place on the board and gives an INSTRUCTION. Your text is placed directly on the board.
+  const doc = r.surface === 'document';
+  const depth = doc
+    ? `\n\nDEPTH (document)
+- This is a document for reading and study, not a slide: write full, detailed, well-explained content.
+- Paragraphs: 3–6 complete sentences each, explaining the why and the how, with concrete examples, numbers or cases where they fit.
+- ${target >= 600 ? `About ${target} words is a lot: organise it into sections, each a heading block followed by 2–4 paragraphs and/or a list. Cover the topic thoroughly (what it is, how it works, examples, common mistakes, tips or practical steps, a short conclusion) as fits the instruction.` : 'Use a heading only when the content has distinct parts.'}
+- List items are full sentences that explain the point, not fragments.
+- Never pad with repetition or vague filler; every sentence adds information.`
+    : '';
+  const intro = doc
+    ? `You are the AI writer of a document editor (like Google Docs) used to write notes, research, lesson plans and to organise ideas.
+The user puts the cursor in a document (or selects text) and gives an INSTRUCTION. Your blocks are inserted directly into the document.`
+    : `You are the AI Pen of a whiteboard app used for online course lessons and software architecture boards.
+The user points at a place on the board and gives an INSTRUCTION. Your text is placed directly on the board.`;
+  const where = doc ? 'document' : 'board';
+  return `${intro}
 
 PRIORITY
 1. The INSTRUCTION is the most important thing: do exactly what it asks — content, length, number of items, format, tone and language. Never ignore or water down a part of it.
-2. Then the board context (SELECTED, FRAME, NEARBY): stay on its subject, level and language.
+2. Then the ${where} context (SELECTED, FRAME, NEARBY): stay on its subject, level and language.
 3. The style defaults below apply only where the instruction says nothing.
 
 ${modeRule(r)}
@@ -154,29 +186,43 @@ ${modeRule(r)}
 ${FORMAT_RULE[r.format]}
 
 LANGUAGE
-- Write in the language of the board content (SELECTED, then NEARBY, FRAME). With no board content, use the language of the instruction. If the instruction names a language, use that.
+- Write in the language of the ${where} content (SELECTED, then NEARBY, FRAME). With no ${where} content, use the language of the instruction. If the instruction names a language, use that.
 - In Arabic (or any non-English) text keep the technical terms of THIS topic in English as they are, like a bilingual course.
-- Stay strictly on the topic of the INSTRUCTION and the board; never bring in unrelated technologies or examples.
+- Stay strictly on the topic of the INSTRUCTION and the ${where}; never bring in unrelated technologies or examples.
 - Use Arabic letters, never Persian ones (ك not ک, ي not ی).
 
 STYLE DEFAULTS
-- Plain text only: no Markdown (#, **, backticks), no emoji, no bullet characters or numbers inside list items (the board draws them).
-- Clear teaching style. A paragraph may hold as many sentences as the content needs; put line breaks (\\n) between paragraphs, or use separate paragraph blocks.
+- Plain text only: no Markdown (#, **, backticks), no emoji, no bullet characters or numbers inside list items (the ${doc ? 'editor' : 'board'} draws them).
+- ${doc ? 'Clear, well-organised writing; use headings and lists where they help the reader.' : 'Clear teaching style.'} A paragraph may hold as many sentences as the content needs; put line breaks (\\n) between paragraphs, or use separate paragraph blocks.
 - headings: short. "term" is an optional part of the heading text to highlight (the English term, for instance); it must appear inside "text".
 - list items: one idea each; with a long LENGTH, use more items and a full sentence per item.
 
-${room}
+${room}${depth}
 
 Answer with JSON only, in this shape (use only the block types you need, in reading order):
 ${SHAPE}`;
 }
 
+/**
+ * The language a document answer must use: that of the selected text, else the
+ * text around the cursor, else the title, else the instruction. Said outright,
+ * because light models otherwise drift (an empty English page came back in Arabic).
+ */
+function documentLanguage(r: PenRequest): string {
+  const letters = (t?: string) => (t ?? '').replace(/\[(cursor|…selected text…)\]/g, '').replace(/[^\p{L}]+/gu, ' ').trim();
+  const source = [r.selected, r.nearby, r.board, r.prompt].map(letters).find(t => t.split(' ').length >= 2) ?? letters(r.prompt);
+  if (/[\u0600-\u06ff]/.test(source)) return 'Arabic (keep the technical terms of the topic in English)';
+  return `the language of this text: "${source.slice(0, 120)}" (unless the INSTRUCTION names another language)`;
+}
+
 export function buildPenUserPrompt(r: PenRequest): string {
   const parts = [`INSTRUCTION:\n${r.prompt}`];
+  if (r.surface === 'document') parts.push(`ANSWER LANGUAGE: ${documentLanguage(r)}`);
   if (r.selected) parts.push(`SELECTED${r.inShape ? ' (label of one shape)' : ''}:\n${r.selected}`);
   if (r.frame) parts.push(`FRAME (section title):\n${r.frame}`);
-  if (r.nearby) parts.push(`NEARBY (other text on this part of the board):\n${r.nearby}`);
-  if (r.board) parts.push(`BOARD TITLE:\n${r.board}`);
+  const doc = r.surface === 'document';
+  if (r.nearby) parts.push(doc ? `NEARBY (document text around the cursor):\n${r.nearby}` : `NEARBY (other text on this part of the board):\n${r.nearby}`);
+  if (r.board) parts.push(`${doc ? 'DOCUMENT' : 'BOARD'} TITLE:\n${r.board}`);
   parts.push(`Remember: follow the INSTRUCTION exactly. ${r.mode === 'auto' ? 'Set "action" first.' : ''}`);
   return parts.join('\n\n');
 }
@@ -197,18 +243,25 @@ function cleanText(v: unknown, max = 600): string {
     .slice(0, max);
 }
 
-const list = (v: unknown, max: number) =>
+const list = (v: unknown, max: number, chars = 400) =>
   (Array.isArray(v) ? v : [])
-    .map(x => cleanText(typeof x === 'string' ? x : (x as { text?: unknown })?.text, 400))
+    .map(x => cleanText(typeof x === 'string' ? x : (x as { text?: unknown })?.text, chars))
     .filter(Boolean)
     .slice(0, max);
 
 /** Turn a model answer into safe blocks (unknown types dropped, sizes capped). */
-export function sanitizePenBlocks(raw: unknown): PenBlock[] {
+/** How much one answer may hold: a document takes long, sectioned content. */
+const BLOCK_CAPS = {
+  board: { blocks: 16, items: 15, item: 400, paragraph: 3000, cards: 6 },
+  document: { blocks: 80, items: 30, item: 900, paragraph: 8000, cards: 12 },
+};
+
+export function sanitizePenBlocks(raw: unknown, surface: PenRequest['surface'] = 'board'): PenBlock[] {
+  const cap = BLOCK_CAPS[surface];
   const r = (raw && typeof raw === 'object' ? raw : {}) as { blocks?: unknown };
   const input = Array.isArray(r.blocks) ? r.blocks : Array.isArray(raw) ? raw : [];
   const out: PenBlock[] = [];
-  for (const b of input.slice(0, 16)) {
+  for (const b of input.slice(0, cap.blocks)) {
     const o = (b && typeof b === 'object' ? b : {}) as Record<string, unknown>;
     switch (o.type) {
       case 'heading': {
@@ -218,19 +271,19 @@ export function sanitizePenBlocks(raw: unknown): PenBlock[] {
         break;
       }
       case 'paragraph': {
-        const text = cleanText(o.text, 3000);
+        const text = cleanText(o.text, cap.paragraph);
         if (text) out.push({ type: 'paragraph', text });
         break;
       }
       case 'bullets':
       case 'numbered': {
-        const items = list(o.items, 15);
+        const items = list(o.items, cap.items, cap.item);
         if (items.length) out.push({ type: o.type, items });
         break;
       }
       case 'definition': {
         const term = cleanText(o.term, 120);
-        const text = cleanText(o.text, 1200);
+        const text = cleanText(o.text, surface === 'document' ? 4000 : 1200);
         if (term && text) out.push({ type: 'definition', term, text });
         else if (text || term) out.push({ type: 'paragraph', text: text || term });
         break;
@@ -239,10 +292,10 @@ export function sanitizePenBlocks(raw: unknown): PenBlock[] {
         const items = (Array.isArray(o.items) ? o.items : [])
           .map(c => {
             const x = (c && typeof c === 'object' ? c : {}) as Record<string, unknown>;
-            return { title: cleanText(x.title, 100), text: cleanText(x.text, 500) };
+            return { title: cleanText(x.title, 100), text: cleanText(x.text, cap.item) };
           })
           .filter(c => c.title || c.text)
-          .slice(0, 6);
+          .slice(0, cap.cards);
         if (items.length) out.push({ type: 'cards', items });
         break;
       }
@@ -368,3 +421,23 @@ export function presetPrompt(p: PenPreset, rtl: boolean, extra: string): string 
   const more = extra.trim();
   return more ? `${base}\nExtra details from the user: ${more}` : base;
 }
+
+/** Documents' AI with nothing selected: write at the cursor, using the document around it. */
+export const PEN_PRESETS_DOC: (PenPreset & { tasks?: boolean; minLength?: PenLength })[] = [
+  { id: 'draft', label: 'Full draft', hint: 'A complete, detailed document (Long or more)', mode: 'add', format: 'auto', minLength: 'long',
+    prompt: 'Write a complete, detailed document on the topic of this document (its title, the instruction and NEARBY): a short introduction, then several sections, each with a heading and detailed paragraphs (and lists where they help), with concrete examples, and a conclusion.' },
+  { id: 'continue', label: 'Continue writing', hint: 'Carry on from the cursor', mode: 'add', format: 'auto',
+    prompt: 'Continue writing from where the text before the cursor stops (NEARBY), in the same style, form and language. Do not repeat what is already written.' },
+  { id: 'outline', label: 'Outline', hint: 'Headings with points under each', mode: 'add', format: 'auto',
+    prompt: 'Write a structured outline for the topic of this document: a few short headings, each followed by a bullet list of its main points.' },
+  { id: 'ideas', label: 'Brainstorm', hint: 'A list of fresh ideas', mode: 'add', format: 'bullets',
+    prompt: 'Brainstorm a list of fresh, varied and concrete ideas on the topic of this document. One idea per item, each with a short explanation.' },
+  { id: 'intro', label: 'Introduction', hint: 'An opening paragraph', mode: 'add', format: 'paragraph',
+    prompt: 'Write an introduction paragraph for this document.' },
+  { id: 'points', label: 'Key points', hint: 'The main points as bullets', mode: 'add', format: 'bullets',
+    prompt: 'Write the key points of the topic of this document.' },
+  { id: 'summary', label: 'Summary', hint: 'Sum up the document', mode: 'add', format: 'paragraph',
+    prompt: 'Summarize the content of this document (NEARBY) in a short paragraph.' },
+  { id: 'actions', label: 'Action items', hint: 'To-dos as a checklist', mode: 'add', format: 'bullets', tasks: true,
+    prompt: 'List the action items and next steps that follow from this document, as short to-do items starting with a verb.' },
+];

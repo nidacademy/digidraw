@@ -10,6 +10,7 @@ import {
   saveStoredCurrentScreen,
   newProjectId,
   projectFromTemplate,
+  saveFiles,
 } from '@/lib/storage';
 import type { BoardTemplate } from '@/lib/templates';
 import { hasPendingLibraryImport } from '@/lib/libraryPacks';
@@ -19,6 +20,9 @@ import DashboardScreen from '@/components/screens/DashboardScreen';
 import MyWhiteboardsScreen from '@/components/screens/MyWhiteboardsScreen';
 import TemplatesScreen from '@/components/screens/TemplatesScreen';
 import SettingsScreen from '@/components/screens/SettingsScreen';
+import DocumentsScreen from '@/components/screens/DocumentsScreen';
+import { getCurrentDocId, setCurrentDocId } from '@/lib/documents';
+import { placeBeside, type BoardContent } from '@/lib/documentToBoard';
 import ArchEditor, { SavePayload } from '@/components/ArchEditor';
 import DesktopTitleBar, { hasDesktopTitleBar } from '@/components/DesktopTitleBar';
 import WelcomeScreen, { WELCOME_SEEN_KEY } from '@/components/WelcomeScreen';
@@ -57,6 +61,8 @@ export default function WhiteboardApp() {
     const s = getStoredCurrentScreen() as ScreenType;
     return s === 'presentation' ? 'editor' : s;
   });
+  // The document open on the Documents screen ('' = the list).
+  const [docId, setDocId] = useState(getCurrentDocId);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => readBool(SIDEBAR_COLLAPSED_KEY, false));
   const [isDarkMode, setIsDarkMode] = useState(() => readBool(DARK_MODE_KEY, false));
   const [focusMode, setFocusMode] = useState(() => readBool(FOCUS_MODE_KEY, false));
@@ -88,7 +94,14 @@ export default function WhiteboardApp() {
     [persist],
   );
 
+  const openDoc = (id: string) => {
+    setDocId(id);
+    setCurrentDocId(id);
+  };
+
   const handleNavigate = (screen: ScreenType) => {
+    // Documents again while one is open: back to the list.
+    if (screen === 'documents' && currentScreen === 'documents') openDoc('');
     setCurrentScreen(screen);
     saveStoredCurrentScreen(screen === 'presentation' ? 'editor' : screen);
   };
@@ -161,6 +174,20 @@ export default function WhiteboardApp() {
 
   const handleUseTemplate = (template: BoardTemplate) => addAndOpen(projectFromTemplate(template));
 
+  /** A document on a whiteboard: a new board, or added beside the content of an existing one. Then that board opens. */
+  const sendDocumentToBoard = async (title: string, content: BoardContent, boardId: string | null) => {
+    await saveFiles(content.files);
+    const now = Date.now();
+    if (!boardId) {
+      addAndOpen({ id: newProjectId(), title, createdAt: now, updatedAt: now, category: 'Document', elements: content.elements });
+      return;
+    }
+    updateProjects(prev =>
+      prev.map(p => (p.id === boardId ? { ...p, elements: [...p.elements, ...placeBeside(p.elements, content.elements)], updatedAt: now } : p)),
+    );
+    handleOpenBoard(boardId);
+  };
+
   const handleToggleFavorite = (id: string) =>
     updateProjects(prev => prev.map(p => (p.id === id ? { ...p, isFavorite: !p.isFavorite } : p)));
 
@@ -190,6 +217,11 @@ export default function WhiteboardApp() {
   const screen: ScreenType =
     (currentScreen === 'editor' || currentScreen === 'presentation') && !currentProject ? 'home' : currentScreen;
   const inEditor = screen === 'editor' || screen === 'presentation';
+  // Desktop app: presenting goes full screen without the title strip (hidden above) or the Mac's traffic lights.
+  const presenting = screen === 'presentation';
+  useEffect(() => {
+    window.skairoDesktop?.setPresenting?.(presenting);
+  }, [presenting]);
   // In the editor the sidebar is hidden unless opened from the top bar; presenting and focus mode always hide it.
   const showSidebar = !inEditor || (editorSidebar && screen === 'editor' && !focusMode);
 
@@ -204,7 +236,7 @@ export default function WhiteboardApp() {
 
   return (
     <div className={`w-screen h-screen overflow-hidden flex flex-col ${isDarkMode ? 'dark bg-night text-zinc-100' : 'bg-cream text-ink'}`}>
-      {hasDesktopTitleBar && <DesktopTitleBar isDarkMode={isDarkMode} />}
+      {hasDesktopTitleBar && screen !== 'presentation' && <DesktopTitleBar isDarkMode={isDarkMode} />}
       {showWelcome ? (
         <WelcomeScreen
           isDarkMode={isDarkMode}
@@ -256,6 +288,15 @@ export default function WhiteboardApp() {
         )}
 
         {screen === 'templates' && <TemplatesScreen onUseTemplate={handleUseTemplate} isDarkMode={isDarkMode} />}
+
+        {screen === 'documents' && <DocumentsScreen
+            isDarkMode={isDarkMode}
+            onToggleDarkMode={toggleDarkMode}
+            docId={docId}
+            onOpenDoc={openDoc}
+            boards={projects}
+            onSendToBoard={sendDocumentToBoard}
+          />}
 
         {screen === 'settings' && (
           <SettingsScreen

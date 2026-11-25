@@ -9,7 +9,7 @@ import { composeDiagram, loadTemplateFonts } from '@/lib/composer';
 import { AI_LANGUAGES, AI_LENGTHS, getAiLanguage, getAiLength, isRtl, type AiLanguageId, type AiLengthId } from '@/lib/aiOptions';
 import { getVisualTemplate, VISUAL_TEMPLATES, withSlides, type VisualTemplate } from '@/lib/visualTemplates';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
-import { imageProviderRequest, loadAiSettings, needsKey, textProviderRequest } from '@/lib/aiSettings';
+import { imageProviderChain, imageProviderRequest, loadAiSettings, needsKey, textProviderChain, textProviderRequest } from '@/lib/aiSettings';
 import { fillVisuals } from '@/lib/aiImages';
 
 interface AiDiagramModalProps {
@@ -128,7 +128,8 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
           template: template.id,
           language,
           length,
-          provider: textProviderRequest(ai),
+          // With auto switch: the other models and services to try when the first is busy.
+          providers: textProviderChain(ai),
           images: !!pictures,
           slides,
         }),
@@ -151,7 +152,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
       let files: BinaryFileData[] = [];
       if (pictures) {
         setStage('pictures');
-        const filled = await fillVisuals(elements, composition, pictures);
+        const filled = await fillVisuals(elements, composition, imageProviderChain(ai) ?? [pictures]);
         elements = filled.elements;
         files = filled.files;
         // A board without some pictures is still useful: insert it and say why.

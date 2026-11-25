@@ -240,6 +240,23 @@ ipcMain.on('skairo:titlebar-theme', (event, dark) => {
   mainWindow.setTitleBarOverlay({ ...titleBarColours(!!dark), height: TITLE_BAR_HEIGHT });
 });
 
+// Presenting fills the screen with no window chrome: full screen, and on the Mac no
+// traffic lights either. Leaving restores the window as it was.
+let fullScreenBeforePresenting = null;
+ipcMain.on('skairo:presenting', (event, on) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return;
+  if (on) {
+    if (fullScreenBeforePresenting === null) fullScreenBeforePresenting = mainWindow.isFullScreen();
+    if (isMac) mainWindow.setWindowButtonVisibility(false);
+    if (!mainWindow.isFullScreen()) mainWindow.setFullScreen(true);
+  } else {
+    if (fullScreenBeforePresenting === null) return;
+    if (isMac) mainWindow.setWindowButtonVisibility(true);
+    if (!fullScreenBeforePresenting && mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
+    fullScreenBeforePresenting = null;
+  }
+});
+
 /* -------------------------------- lifecycle ------------------------------- */
 
 // One copy only: a second one would fight over the port and the data.
