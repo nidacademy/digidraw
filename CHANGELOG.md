@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-27
+
 ### Added
 - **Documents** (under Templates in the sidebar): write and organise notes like in a word processor, with headings, lists, checklists, tables, highlights, links and pictures (paste or drop them). Arabic and English lines can share a page. Documents save as you type, can be searched and favourited, download as .html (opens in Word and Google Docs) or print to PDF, and are included in Settings backups.
 - **A4 pages** in Documents: the page is A4 with 1-inch margins, grows a page at a time with page ends marked, the header counts the pages, and printing uses A4.
@@ -117,7 +119,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/nidacademy/skairo/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/nidacademy/skairo/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/nidacademy/skairo/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/nidacademy/skairo/compare/v0.5.0...v0.5.1
