@@ -27,6 +27,7 @@ import {
   Quote,
   Rocket,
   Sparkles,
+  Zap,
   SpellCheck,
   UnfoldVertical,
   Wand2,
@@ -60,6 +61,8 @@ interface AiPenProps {
   drawing: boolean;
   onDrawingChange: (on: boolean) => void;
   boardTitle: string;
+  /** ⚡ Visualize: opens the Visualize panel on the selected text. */
+  onVisualize?: (text: string) => void;
 }
 
 type View = { sx: number; sy: number; z: number };
@@ -124,7 +127,7 @@ function idleSelection(appState: AppState): string[] {
   return Object.keys(appState.selectedElementIds).filter(id => appState.selectedElementIds[id]);
 }
 
-export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingChange, boardTitle }: AiPenProps) {
+export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingChange, boardTitle, onVisualize }: AiPenProps) {
   const [view, setView] = useState<View>({ sx: 0, sy: 0, z: 1 });
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [selection, setSelection] = useState<{ ids: string[]; rect: Rect } | null>(null);
@@ -341,6 +344,16 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
 
   const showSpark = !target && !drawing && selection;
   const spark = selection ? toScreen(selection.rect, view) : null;
+  // The selected text (labels of selected shapes included), in reading order, for ⚡ Visualize.
+  const selectedText = (() => {
+    if (!showSpark || !selection || !api || !onVisualize) return '';
+    const ids = new Set(selection.ids);
+    const texts = api
+      .getSceneElements()
+      .filter(e => e.type === 'text' && (ids.has(e.id) || (e.containerId && ids.has(e.containerId))))
+      .sort((a, b) => a.y - b.y || a.x - b.x) as { text: string; originalText?: string }[];
+    return texts.map(t => t.originalText || t.text).join('\n').trim();
+  })();
 
   return (
     <>
@@ -373,19 +386,35 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
       )}
 
       {showSpark && spark && (
-        <button
+        <div
           data-ai-pen
-          onClick={() => open({ kind: 'selection', ids: selection.ids })}
-          title="AI Pen: write here"
-          className="absolute z-[50] h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 shadow-lg"
+          className="absolute z-[50] flex items-center gap-1.5"
           style={{
-            left: Math.max(8, Math.min(spark.x + spark.w - 4, size.w - 110 - rightReserve)),
+            left: Math.max(8, Math.min(spark.x + spark.w - 4, size.w - (selectedText ? 220 : 110) - rightReserve)),
             top: Math.max(8, spark.y - 44),
           }}
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          AI Pen
-        </button>
+          <button
+            onClick={() => open({ kind: 'selection', ids: selection.ids })}
+            title="AI Pen: write here"
+            className="h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 shadow-lg"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            AI Pen
+          </button>
+          {selectedText && onVisualize && (
+            <button
+              onClick={() => onVisualize(selectedText)}
+              title="Visualize: turn this text into a visual"
+              className={`h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-semibold border shadow-lg ${
+                isDarkMode ? 'bg-night-2 border-night-line text-zinc-100 hover:bg-night-3' : 'bg-paper border-sand-line text-ink hover:bg-cream'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5 text-brand-500" />
+              Visualize
+            </button>
+          )}
+        </div>
       )}
 
       {target && plan && barStyle && (

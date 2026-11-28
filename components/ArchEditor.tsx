@@ -71,6 +71,7 @@ import AiDiagramModal from '@/components/AiDiagramModal';
 import TemplateDialog from '@/components/TemplateDialog';
 import { templateElements } from '@/lib/templates';
 import AiPen from '@/components/AiPen';
+import VisualizePanel from '@/components/VisualizePanel';
 import LaserOverlay from '@/components/LaserOverlay';
 import SpotlightOverlay from '@/components/SpotlightOverlay';
 import PresentToolsMenu, { EXCALIDRAW_TOOL, INK_COLORS, isDrawTool, type PresentAction, type PresentTool } from '@/components/PresentToolsMenu';
@@ -130,6 +131,8 @@ export default function ArchEditor({
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   const [aiOpen, setAiOpen] = useState(embedded?.startWith === 'ai');
+  /** Text the Visualize panel is open on (null: closed). */
+  const [visualizeText, setVisualizeText] = useState<string | null>(null);
   const [templatesOpen, setTemplatesOpen] = useState(embedded?.startWith === 'templates');
   /** AI Pen drag-a-box mode. */
   const [penDrawing, setPenDrawing] = useState(false);
@@ -986,6 +989,7 @@ export default function ArchEditor({
           drawing={penDrawing && !presenting}
           onDrawingChange={setPenDrawing}
           boardTitle={title}
+          onVisualize={setVisualizeText}
         />
 
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
@@ -1118,10 +1122,19 @@ export default function ArchEditor({
         onInsert={t => insertElements(templateElements(t))}
       />
 
+      <VisualizePanel
+        isOpen={visualizeText !== null}
+        text={visualizeText ?? ''}
+        onClose={() => setVisualizeText(null)}
+        onInsert={elements => insertElements(elements)}
+        isDarkMode={isDarkMode}
+      />
+
       <AiDiagramModal
         isOpen={aiOpen}
         onClose={() => setAiOpen(false)}
         onInsert={insertElements}
+        onVisualize={t => setVisualizeText(t)}
         isDarkMode={isDarkMode}
       />
     </div>

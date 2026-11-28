@@ -257,6 +257,33 @@ ipcMain.on('skairo:presenting', (event, on) => {
   }
 });
 
+// Documents → PDF: ask where to save, then print the document's own print page
+// (A4, 1-inch margins from its CSS) in a hidden window with scripts off.
+ipcMain.handle('skairo:save-pdf', async (event, html, name) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return { saved: false };
+  if (typeof html !== 'string' || !html || html.length > 300 * 1024 * 1024) return { saved: false, error: 'Nothing to save.' };
+  const safe = String(name || 'document').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'document';
+  const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: path.join(app.getPath('downloads'), `${safe}.pdf`),
+    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+  });
+  if (canceled || !filePath) return { saved: false, canceled: true };
+  const tmp = path.join(app.getPath('temp'), `skairo-export-${Date.now()}.html`);
+  const win = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true } });
+  try {
+    await fs.promises.writeFile(tmp, html, 'utf8');
+    await win.loadFile(tmp);
+    const pdf = await win.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true });
+    await fs.promises.writeFile(filePath, pdf);
+    return { saved: true, path: filePath };
+  } catch (error) {
+    return { saved: false, error: error instanceof Error ? error.message : 'The PDF could not be saved.' };
+  } finally {
+    win.destroy();
+    fs.promises.unlink(tmp).catch(() => {});
+  }
+});
+
 /* -------------------------------- lifecycle ------------------------------- */
 
 // One copy only: a second one would fight over the port and the data.

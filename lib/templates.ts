@@ -4,6 +4,7 @@ import { buildNidLesson, buildNidStrip } from '@/lib/nidStyle';
 import { diagramToElements } from '@/lib/archShapes';
 import { FRAMEWORK_TEMPLATES } from '@/lib/frameworkTemplates';
 import { EXPLAINER_TEMPLATES } from '@/lib/explainerTemplates';
+import { buildYoutubeTemplate } from '@/lib/youtubeTemplate';
 
 interface TemplateInfo {
   title: string;
@@ -22,6 +23,15 @@ export type BoardTemplate = TemplateInfo &
   ({ spec: DiagramSpec; build?: never; sizeLabel?: never } | { build: () => ExcalidrawElement[]; sizeLabel: string; spec?: never });
 
 const BUILT_IN: BoardTemplate[] = [
+  {
+    title: 'Youtube Template',
+    category: 'Course',
+    description:
+      'The Arabic YouTube course handout: copper section labels, "Arabic - English" terms in navy, a contents list, pricing table, labelled screenshot, use-case tree and a bad/good prompt example. One frame per part.',
+    thumbnailColor: 'bg-amber-500/10 text-amber-600',
+    sizeLabel: '9 pages',
+    build: buildYoutubeTemplate,
+  },
   {
     title: 'Lesson (vertical)',
     category: 'Course',

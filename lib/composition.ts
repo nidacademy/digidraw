@@ -47,6 +47,8 @@ export interface CompNode {
   parent?: string;
   /** Role visual only: a short English description of the picture, for a photo search or an image generator. */
   image?: string;
+  /** A number the text gives for this item (amount, share, count, year), for charts. */
+  value?: number;
 }
 
 export interface CompSection {
@@ -234,6 +236,9 @@ export function sanitizeComposition(raw: unknown): Composition {
       if (node.detail && node.detail === label) delete node.detail;
       const image = node.role === 'visual' ? opt(no.image ?? no.imagePrompt ?? no.picture, 200) : undefined;
       if (image) node.image = image;
+      // "1,200", "45%" or 45: the number only (the unit stays in the label or detail).
+      const rawValue = typeof no.value === 'number' ? no.value : typeof no.value === 'string' ? Number(no.value.replace(/[^\d.-]/g, '')) : NaN;
+      if (Number.isFinite(rawValue) && String(no.value ?? '').trim() !== '') node.value = rawValue;
       const rawParent = str(no.parent, 40);
       if (rawParent) parentRefs.push({ node, rawParent, local });
       nodes.push(node);

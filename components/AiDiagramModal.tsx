@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileText, GalleryHorizontal, Image as ImageIcon, Languages, Loader2, Map as MapIcon, Network, Sparkles, Square, X } from 'lucide-react';
+import { GalleryHorizontal, Image as ImageIcon, Languages, LayoutTemplate, Loader2, Sparkles, X, Zap } from 'lucide-react';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { sanitizeComposition } from '@/lib/composition';
 import { composeDiagram, loadTemplateFonts } from '@/lib/composer';
 import { AI_LANGUAGES, AI_LENGTHS, getAiLanguage, getAiLength, isRtl, type AiLanguageId, type AiLengthId } from '@/lib/aiOptions';
-import { getVisualTemplate, VISUAL_TEMPLATES, withSlides, type VisualTemplate } from '@/lib/visualTemplates';
+import { getVisualTemplate, VISUAL_TEMPLATES, withSlides } from '@/lib/visualTemplates';
+import { TEMPLATE_CATEGORIES, TEMPLATES, templateElements } from '@/lib/templates';
+import { applySlots, collectSlots } from '@/lib/templateSlots';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
 import { imageProviderChain, imageProviderRequest, loadAiSettings, needsKey, textProviderChain, textProviderRequest } from '@/lib/aiSettings';
 import { fillVisuals } from '@/lib/aiImages';
@@ -17,16 +19,13 @@ interface AiDiagramModalProps {
   onClose: () => void;
   /** Called with the generated elements, laid out at the origin, and the pictures they show. */
   onInsert: (elements: ExcalidrawElement[], files?: BinaryFileData[]) => void;
+  /** Opens the Visualize panel on the text typed here (visuals of a text you already have). */
+  onVisualize?: (text: string) => void;
   isDarkMode: boolean;
 }
 
-const TEMPLATE_ICONS: Record<VisualTemplate['icon'], React.ElementType> = {
-  network: Network,
-  map: MapIcon,
-  page: FileText,
-  slides: GalleryHorizontal,
-  minimal: Square,
-};
+/** A library template the AI fills (by title), or null for an AI style. */
+const findBoard = (title: unknown) => (typeof title === 'string' ? TEMPLATES.find(t => t.title === title) ?? null : null);
 
 /** Last template / language / length / slides, remembered per browser. */
 const PREFS_KEY = 'skairo_ai_prefs_v1';
@@ -37,6 +36,8 @@ interface Prefs {
   length: AiLengthId;
   /** "Make slides": one frame per section. */
   slides: boolean;
+  /** Title of the library template the AI fills; null when an AI style is chosen. */
+  board: string | null;
 }
 
 function loadPrefs(): Prefs {
@@ -49,9 +50,10 @@ function loadPrefs(): Prefs {
       length: getAiLength(raw.length),
       // Saved before the switch existed: slides only with the slides template, as before.
       slides: typeof raw.slides === 'boolean' ? raw.slides : template.format === 'slides',
+      board: findBoard(raw.board)?.title ?? null,
     };
   } catch {
-    return { template: 'architecture', language: 'auto', length: 'standard', slides: false };
+    return { template: 'architecture', language: 'auto', length: 'standard', slides: false, board: null };
   }
 }
 
@@ -63,12 +65,13 @@ function savePrefs(prefs: Prefs) {
   }
 }
 
-export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }: AiDiagramModalProps) {
+export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize, isDarkMode }: AiDiagramModalProps) {
   const [prompt, setPrompt] = useState('');
   const [templateId, setTemplateId] = useState<string>(() => loadPrefs().template);
   const [language, setLanguage] = useState<AiLanguageId>(() => loadPrefs().language);
   const [length, setLength] = useState<AiLengthId>(() => loadPrefs().length);
   const [slides, setSlides] = useState<boolean>(() => loadPrefs().slides);
+  const [boardTitle, setBoardTitle] = useState<string | null>(() => loadPrefs().board);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<'text' | 'pictures'>('text');
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,8 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
 
   // The look comes from the template; slides or not from the switch.
   const template = withSlides(getVisualTemplate(templateId), slides);
+  // Or a library template: its layout stays, the AI writes its text.
+  const board = findBoard(boardTitle);
   // Read on every open: Settings may have changed since the editor mounted.
   const ai = loadAiSettings();
   const textInfo = getTextProvider(ai.textProvider);
@@ -85,13 +90,22 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
   const pictureInfo = pictures ? getImageProvider(pictures.id) : undefined;
   const missingKey = needsKey(ai);
 
-  const current: Prefs = { template: templateId, language, length, slides };
-  const chooseTemplate = (id: string) => {
+  const current: Prefs = { template: templateId, language, length, slides, board: boardTitle };
+  /** Dropdown values: "style:<id>" for an AI style, "board:<title>" for a library template. */
+  const chooseTemplate = (value: string) => {
+    if (value.startsWith('board:')) {
+      const title = value.slice(6);
+      setBoardTitle(title);
+      savePrefs({ ...current, board: title });
+      return;
+    }
+    const id = value.slice(6);
     // A template made for slides turns slides on; the switch can still turn them off.
     const next = getVisualTemplate(id).format === 'slides' ? true : slides;
     setTemplateId(id);
     setSlides(next);
-    savePrefs({ ...current, template: id, slides: next });
+    setBoardTitle(null);
+    savePrefs({ ...current, template: id, slides: next, board: null });
   };
   const chooseLanguage = (id: AiLanguageId) => {
     setLanguage(id);
@@ -120,6 +134,29 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
     setError(null);
 
     try {
+      if (board) {
+        // The template as on the Templates screen, its text rewritten about the subject.
+        const base = templateElements(board);
+        const plan = collectSlots(base);
+        const res = await fetch('/api/ai/fill', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: textToUse,
+            template: { title: board.title, category: board.category, description: board.description },
+            groups: plan.groups,
+            language,
+            providers: textProviderChain(ai),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to fill the template');
+        onInsert(applySlots(base, plan, data.slots ?? {}));
+        setPrompt('');
+        onClose();
+        return;
+      }
+
       const res = await fetch('/api/ai/diagram', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -200,71 +237,82 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
           </div>
           <div>
             <h2 className="text-lg font-bold">Generate with AI</h2>
-            <p className="text-xs text-zinc-400">Describe your subject: the AI plans the diagram, the template sets the look</p>
+            <p className="text-xs text-zinc-400">
+              {board ? 'Describe your subject: the AI writes it into this template' : 'Describe your subject: the AI plans the diagram, the template sets the look'}
+            </p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div>
-            <span className={label}>Template</span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {VISUAL_TEMPLATES.map(t => {
-                const Icon = TEMPLATE_ICONS[t.icon];
-                const active = t.id === templateId;
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => chooseTemplate(t.id)}
-                    disabled={isLoading}
-                    aria-pressed={active}
-                    className={`text-left p-3 rounded-xl border transition-colors ${
-                      active
-                        ? 'border-brand-500 bg-brand-500/10 ring-1 ring-brand-500'
-                        : isDarkMode
-                          ? 'border-night-line hover:bg-night-3'
-                          : 'border-sand-line hover:bg-cream'
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 mb-1.5 ${active ? 'text-brand-500' : 'text-zinc-400'}`} />
-                    <div className="text-sm font-bold">{t.name}</div>
-                    <div className="text-[11px] text-zinc-400 leading-snug">{t.description}</div>
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={slides}
-              onClick={toggleSlides}
+            <label htmlFor="ai-template" className={label}>
+              <LayoutTemplate className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+              Template
+            </label>
+            <select
+              id="ai-template"
+              value={board ? `board:${board.title}` : `style:${templateId}`}
+              onChange={e => chooseTemplate(e.target.value)}
               disabled={isLoading}
-              className={`mt-2 w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
-                isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
-              }`}
+              className={`w-full h-10 px-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 ${field}`}
             >
-              <GalleryHorizontal className={`w-4 h-4 shrink-0 ${slides ? 'text-brand-500' : 'text-zinc-400'}`} />
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm font-bold">Make slides</span>
-                <span className="block text-[11px] text-zinc-400 leading-snug">
-                  {slides
-                    ? 'One 16:9 frame per section, plus an intro and a summary, ready to present'
-                    : 'One diagram on the board, no frames'}
-                </span>
-              </span>
-              <span
-                aria-hidden
-                className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
-                  slides ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
+              <optgroup label="AI styles: the AI plans the layout">
+                {VISUAL_TEMPLATES.map(t => (
+                  <option key={t.id} value={`style:${t.id}`}>
+                    {t.name}
+                  </option>
+                ))}
+              </optgroup>
+              {TEMPLATE_CATEGORIES.map(category => (
+                <optgroup key={category} label={`${category}: AI fills the template`}>
+                  {TEMPLATES.filter(t => t.category === category).map(t => (
+                    <option key={t.title} value={`board:${t.title}`}>
+                      {t.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[11px] text-zinc-400 leading-snug">
+              {board
+                ? `${board.description} The AI writes every text of this template about your subject; its layout, pages and colours stay as they are.`
+                : `${template.description}. The AI chooses the structure; the style sets colours, shapes and fonts.`}
+            </p>
+            {!board && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={slides}
+                onClick={toggleSlides}
+                disabled={isLoading}
+                className={`mt-2 w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
+                  isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
                 }`}
               >
+                <GalleryHorizontal className={`w-4 h-4 shrink-0 ${slides ? 'text-brand-500' : 'text-zinc-400'}`} />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-bold">Make slides</span>
+                  <span className="block text-[11px] text-zinc-400 leading-snug">
+                    {slides
+                      ? 'One 16:9 frame per section, plus an intro and a summary, ready to present'
+                      : 'One diagram on the board, no frames'}
+                  </span>
+                </span>
                 <span
-                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${slides ? 'left-[18px]' : 'left-0.5'}`}
-                />
-              </span>
-            </button>
+                  aria-hidden
+                  className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
+                    slides ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${slides ? 'left-[18px]' : 'left-0.5'}`}
+                  />
+                </span>
+              </button>
+            )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <div className={`grid gap-3 ${board ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
             <div>
               <label htmlFor="ai-language" className={label}>
                 <Languages className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
@@ -284,25 +332,27 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
                 ))}
               </select>
             </div>
-            <div>
-              <span className={label}>Length</span>
-              <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">
-                {AI_LENGTHS.map(l => (
-                  <button
-                    key={l.id}
-                    role="radio"
-                    aria-checked={length === l.id}
-                    onClick={() => chooseLength(l.id)}
-                    disabled={isLoading}
-                    className={`px-3 rounded-lg text-sm font-semibold transition-colors ${
-                      length === l.id ? 'bg-brand-600 text-white' : 'hover:bg-brand-500/10'
-                    }`}
-                  >
-                    {l.name}
-                  </button>
-                ))}
+            {!board && (
+              <div>
+                <span className={label}>Length</span>
+                <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">
+                  {AI_LENGTHS.map(l => (
+                    <button
+                      key={l.id}
+                      role="radio"
+                      aria-checked={length === l.id}
+                      onClick={() => chooseLength(l.id)}
+                      disabled={isLoading}
+                      className={`px-3 rounded-lg text-sm font-semibold transition-colors ${
+                        length === l.id ? 'bg-brand-600 text-white' : 'hover:bg-brand-500/10'
+                      }`}
+                    >
+                      {l.name}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div>
@@ -316,7 +366,11 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
               onKeyDown={e => {
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleGenerate();
               }}
-              placeholder={template.placeholder}
+              placeholder={
+                board
+                  ? `Your subject, e.g. ${board.category === 'Course' ? 'a course on Notion for beginners: what it is, pricing, the interface and how to use it' : 'our new mobile app launch'}`
+                  : template.placeholder
+              }
               dir={rtlPrompt ? 'rtl' : 'auto'}
               rows={3}
               className={`w-full p-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none ${field}`}
@@ -345,10 +399,25 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, isDarkMode }
               <span className="mr-auto text-xs text-zinc-400" role="status">
                 {stage === 'pictures'
                   ? `Adding pictures with ${pictureInfo?.name ?? 'the picture service'}…`
-                  : length === 'short'
+                  : board
+                    ? `Writing “${board.title}”, this can take up to a minute…`
+                    : length === 'short'
                     ? 'Writing your board…'
                     : 'Writing a full board, this can take up to a minute…'}
               </span>
+            )}
+            {onVisualize && !isLoading && (
+              <button
+                onClick={() => {
+                  onClose();
+                  onVisualize(prompt);
+                }}
+                title="Already have the text? See it as six ready-made visuals"
+                className="mr-auto flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-brand-600 hover:bg-brand-500/10 transition-colors"
+              >
+                <Zap className="w-4 h-4" />
+                Visualize my text
+              </button>
             )}
             <button
               onClick={onClose}

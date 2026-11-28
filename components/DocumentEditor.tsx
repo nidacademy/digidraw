@@ -30,6 +30,7 @@ import {
   ArrowLeft,
   Bold,
   ChevronDown,
+  FileDown,
   Check,
   Code,
   Download,
@@ -60,6 +61,7 @@ import {
   Trash2,
   Underline as UnderlineIcon,
   Undo2,
+  Zap,
 } from 'lucide-react';
 import { PREVIEW_CHARS, saveDocument, UNTITLED, type DocMeta } from '@/lib/documents';
 import { downloadDocument, printDocument } from '@/lib/documentExport';
@@ -70,6 +72,7 @@ import { TextSelection } from '@tiptap/pm/state';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import { documentToBoard, type BoardContent } from '@/lib/documentToBoard';
 import { DIAGRAM_KINDS, textToDiagram, type DiagramKind } from '@/lib/textDiagram';
+import VisualizePanel from '@/components/VisualizePanel';
 import type { WhiteboardProject } from '@/types/whiteboard';
 
 const SAVE_DELAY_MS = 600;
@@ -159,6 +162,9 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
   /** "Turn into a diagram" running (label) or failed (error). */
   const [diagramJob, setDiagramJob] = useState<{ label: string; error?: string } | null>(null);
   const diagramAbort = useRef<AbortController | null>(null);
+  /** ⚡ Visualize: the text it was opened on (null: closed), and where the visual goes. */
+  const [visualizeText, setVisualizeText] = useState<string | null>(null);
+  const visualizeAt = useRef<{ at: number; stop: () => void } | null>(null);
   const [pages, setPages] = useState(1);
   const sheetRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -347,6 +353,46 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
     }
   };
 
+  /**
+   * ⚡ Visualize on the selected text (or an empty panel to paste text into).
+   * The visual goes after the block the selection ends in (or at the cursor),
+   * a place kept up to date while the panel is open.
+   */
+  const openVisualize = () => {
+    if (!editor) return;
+    const { from, to, empty } = editor.state.selection;
+    const text = empty ? '' : editor.state.doc.textBetween(from, to, '\n', ' ').trim();
+    const $to = editor.state.doc.resolve(to);
+    const place = { at: $to.depth ? $to.after(1) : to, stop: () => {} };
+    const follow = ({ transaction }: { transaction: { mapping: { map: (p: number) => number } } }) => {
+      place.at = transaction.mapping.map(place.at);
+    };
+    editor.on('transaction', follow);
+    place.stop = () => editor.off('transaction', follow);
+    visualizeAt.current?.stop();
+    visualizeAt.current = place;
+    // The page stays still behind the panel; keys go to the panel.
+    editor.commands.blur();
+    setVisualizeText(text);
+  };
+  const closeVisualize = () => {
+    visualizeAt.current?.stop();
+    visualizeAt.current = null;
+    setVisualizeText(null);
+  };
+  const insertVisual = async (elements: ExcalidrawElement[], title = 'Visual') => {
+    const place = visualizeAt.current;
+    if (!editor || !place) return;
+    const picture = await renderDrawing(elements);
+    editor
+      .chain()
+      .insertContentAt(Math.min(place.at, editor.state.doc.content.size), {
+        type: 'drawing',
+        attrs: { elements, title, src: picture?.src ?? null, width: picture?.width ?? null },
+      })
+      .run();
+  };
+
   const insertPicture = async (dataURL: string, alt: string) => {
     if (!editor) return;
     const file = await dataUrlToFile(dataURL, alt.slice(0, 60) || 'picture');
@@ -424,14 +470,7 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
         <button onClick={onToggleFavorite} className={`p-2 rounded-lg ${ghost}`} title={meta.isFavorite ? 'Remove from favorites' : 'Add to favorites'}>
           <Heart className={`w-4 h-4 ${meta.isFavorite ? 'fill-brand-500 text-brand-500' : ''}`} />
         </button>
-        <button
-          onClick={() => editor && downloadDocument(docTitle, editor.getHTML())}
-          className={`p-2 rounded-lg ${ghost}`}
-          title="Download (.html, opens in Word and Google Docs)"
-          aria-label="Download document"
-        >
-          <Download className="w-4 h-4" />
-        </button>
+        {editor && <ExportMenu editor={editor} title={docTitle} isDarkMode={isDarkMode} ghost={ghost} />}
         <button onClick={() => editor && printDocument(docTitle, editor.getHTML())} className={`p-2 rounded-lg ${ghost}`} title="Print or save as PDF" aria-label="Print">
           <Printer className="w-4 h-4" />
         </button>
@@ -450,6 +489,7 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
           pictureOpen={panel?.kind === 'picture'}
           onTogglePicture={() => setPanel(p => (p?.kind === 'picture' ? null : { kind: 'picture' }))}
           onDrawing={newDrawing}
+          onVisualize={openVisualize}
           ai={
             panel?.kind === 'ai' ? (
               <DocumentAi
@@ -478,8 +518,17 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
           diagramBusy={!!diagramJob && !diagramJob.error}
           onOpen={(anchor, preset) => setPanel({ kind: 'ai', anchor, preset })}
           onDiagram={kind => void turnIntoDiagram(kind)}
+          onVisualize={openVisualize}
         />
       )}
+      <VisualizePanel
+        isOpen={visualizeText !== null}
+        text={visualizeText ?? ''}
+        onClose={closeVisualize}
+        onInsert={(elements, title) => void insertVisual(elements, title)}
+        isDarkMode={isDarkMode}
+        target="page"
+      />
       {diagramJob && (
         <div
           role={diagramJob.error ? 'alert' : 'status'}
@@ -607,11 +656,12 @@ interface ToolbarProps {
   pictureOpen: boolean;
   onTogglePicture: () => void;
   onDrawing: (startWith?: 'ai' | 'templates') => void;
+  onVisualize: () => void;
   /** The open panel (AI, AI picture), shown under the toolbar. */
   ai: React.ReactNode;
 }
 
-function Toolbar({ editor, isDarkMode, onPickImage, aiOpen, onToggleAi, pictureOpen, onTogglePicture, onDrawing, ai }: ToolbarProps) {
+function Toolbar({ editor, isDarkMode, onPickImage, aiOpen, onToggleAi, pictureOpen, onTogglePicture, onDrawing, onVisualize, ai }: ToolbarProps) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -768,6 +818,9 @@ function Toolbar({ editor, isDarkMode, onPickImage, aiOpen, onToggleAi, pictureO
         <ToolBtn dark={isDarkMode} title="AI diagram: describe it, AI draws it" onClick={() => onDrawing('ai')}>
           <Network className={i} />
         </ToolBtn>
+        <ToolBtn dark={isDarkMode} title="Visualize: the selected (or pasted) text as ready-made visuals" onClick={onVisualize}>
+          <Zap className={i} />
+        </ToolBtn>
         <ToolBtn dark={isDarkMode} on={pictureOpen} title="AI picture: describe it, AI makes it" onClick={onTogglePicture}>
           <ImagePlus className={i} />
         </ToolBtn>
@@ -878,9 +931,10 @@ interface PenBarProps {
   diagramBusy: boolean;
   onOpen: (anchor: PanelAnchor, preset?: string) => void;
   onDiagram: (kind: DiagramKind) => void;
+  onVisualize: () => void;
 }
 
-function PenBar({ editor, isDarkMode, diagramBusy, onOpen, onDiagram }: PenBarProps) {
+function PenBar({ editor, isDarkMode, diagramBusy, onOpen, onDiagram, onVisualize }: PenBarProps) {
   useSelectionTick(editor);
   const [menu, setMenu] = useState(false);
   const { selection } = editor.state;
@@ -892,7 +946,7 @@ function PenBar({ editor, isDarkMode, diagramBusy, onOpen, onDiagram }: PenBarPr
   const page = editor.view.dom.getBoundingClientRect();
   const top = Math.min(start.top, end.top) - 46;
   if (top < 96 || Math.min(start.top, end.top) > window.innerHeight) return null; // scrolled out of view
-  const left = Math.max(8, Math.min(page.left, window.innerWidth - 580));
+  const left = Math.max(8, Math.min(page.left, window.innerWidth - 680));
 
   const open = (preset?: string) => {
     const vw = window.innerWidth;
@@ -962,12 +1016,113 @@ function PenBar({ editor, isDarkMode, diagramBusy, onOpen, onDiagram }: PenBarPr
           </div>
         )}
       </div>
+      <button
+        type="button"
+        onClick={onVisualize}
+        title="Visualize: see the selected text as ready-made visuals and pick one"
+        className="h-7 px-2 shrink-0 inline-flex items-center gap-1 rounded-md text-[12px] font-semibold text-brand-500 bg-brand-500/10 hover:bg-brand-500/20"
+      >
+        <Zap className="w-3.5 h-3.5" />
+        Visualize
+      </button>
       <span className={`w-px h-5 mx-0.5 ${isDarkMode ? 'bg-night-line' : 'bg-sand-line'}`} aria-hidden />
       {presets.map(p => (
         <button key={p.id} type="button" title={p.hint} onClick={() => open(p.id)} className={btn}>
           {p.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/* -------------------------------- Download -------------------------------- */
+
+type ExportFormat = 'pdf' | 'docx' | 'html';
+const EXPORTS: { id: ExportFormat; label: string; hint: string }[] = [
+  { id: 'pdf', label: 'PDF document', hint: '.pdf · A4, ready to share or print' },
+  { id: 'docx', label: 'Word document', hint: '.docx · edit in Word, Google Docs or Pages' },
+  { id: 'html', label: 'Web page', hint: '.html · opens in any browser' },
+];
+
+/** Download menu in the document header: PDF, Word or HTML. */
+function ExportMenu({ editor, title, isDarkMode, ghost }: { editor: Editor; title: string; isDarkMode: boolean; ghost: string }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<ExportFormat | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  const run = async (format: ExportFormat) => {
+    if (busy) return;
+    setError(null);
+    setBusy(format);
+    try {
+      if (format === 'html') downloadDocument(title, editor.getHTML());
+      else if (format === 'pdf') {
+        const { saveDocumentPdf } = await import('@/lib/documentPdf');
+        await saveDocumentPdf(title, editor.getHTML());
+      } else {
+        const [{ documentToDocx }, { saveBlob, fileName }] = await Promise.all([import('@/lib/documentDocx'), import('@/lib/documentExport')]);
+        saveBlob(await documentToDocx(title, editor.getJSON()), `${fileName(title)}.docx`);
+      }
+      setOpen(false);
+    } catch (e) {
+      console.error('Export failed:', e);
+      setError(e instanceof Error && e.message ? e.message : 'The file could not be made.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className={`p-2 rounded-lg ${ghost}`}
+        title="Download as PDF, Word or HTML"
+        aria-label="Download document"
+        aria-expanded={open}
+      >
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="Download as"
+          className={`absolute right-0 top-full mt-1.5 z-50 w-72 p-1 rounded-xl border shadow-xl ${isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-white border-sand-line text-ink'}`}
+        >
+          {EXPORTS.map(x => (
+            <button
+              key={x.id}
+              type="button"
+              role="menuitem"
+              disabled={!!busy}
+              onClick={() => void run(x.id)}
+              className={`w-full flex items-center gap-2.5 text-left px-2.5 py-2 rounded-lg disabled:opacity-60 ${isDarkMode ? 'hover:bg-night-3' : 'hover:bg-cream'}`}
+            >
+              {busy === x.id ? <Loader2 className="w-4 h-4 shrink-0 animate-spin text-brand-500" /> : <FileDown className="w-4 h-4 shrink-0 text-brand-500" />}
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold">{x.label}</span>
+                <span className={`block text-[11px] ${isDarkMode ? 'text-zinc-500' : 'text-ink-soft'}`}>{busy === x.id ? 'Making the file…' : x.hint}</span>
+              </span>
+            </button>
+          ))}
+          {error && <div className="m-1 p-2 rounded-lg bg-red-500/10 text-red-500 text-[11px]">{error}</div>}
+        </div>
+      )}
     </div>
   );
 }
