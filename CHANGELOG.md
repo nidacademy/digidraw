@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-28
+
 ### Added
 - **Download documents as PDF or Word**: the Download button in a document now offers PDF (A4, 1-inch margins; in the desktop app with selectable text and a Save dialog), Word (.docx with headings, lists, checklists, tables, pictures and drawings; Arabic paragraphs right to left) and the web page (.html).
 - **Visualize** (⚡ next to AI Pen when text is selected, or "Visualize my text" in Generate with AI): your text as ready-made visuals in 13 categories (mind map, process, data, timelines, comparison, business frameworks, brainstorming, parts of a whole, problems and solutions, visual metaphors, narrative, cause and effect, hierarchy). About 80 visuals: stairs, journey, gantt, pyramid, funnel, iceberg, bullseye, versus, balance, podium, Venn, bridge, mountain, lens, prism, dialogue, root causes, charts from the numbers in your text (bar, line, area, pie, donut, waterfall) and more, plus library frameworks (SWOT, PESTLE, Fishbone, Ansoff…) that the AI fills from your text. Change the style, orientation and detail, and click one to add it to the board.
@@ -126,7 +128,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/nidacademy/skairo/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/nidacademy/skairo/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/nidacademy/skairo/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/nidacademy/skairo/compare/v0.5.1...v0.5.2
