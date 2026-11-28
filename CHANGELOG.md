@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Linux app**: Skairo for 64-bit Linux as an AppImage (`Skairo-<version>-x86_64.AppImage`), built with every release next to the Mac and Windows apps.
+
 ## [0.8.0] - 2026-11-28
 
 ### Added

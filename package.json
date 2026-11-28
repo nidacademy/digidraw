@@ -107,6 +107,20 @@
       "shortcutName": "Skairo",
       "uninstallDisplayName": "Skairo"
     },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build-resources/icon.png",
+      "category": "Office",
+      "synopsis": "Ideas deserve a canvas.",
+      "artifactName": "Skairo-${version}-x86_64.${ext}"
+    },
     "afterPack": "scripts/after-pack.cjs"
   },
   "engines": {
