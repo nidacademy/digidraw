@@ -58,6 +58,9 @@ const LANGUAGE_RULES: Record<AiLanguageId, string> = {
   es: 'Write all the text in Spanish. Keep product names and common technical terms (API, Docker) as they are.',
 };
 
+/** The writing-language rule for one language choice (also used by the template filler). */
+export const languageRule = (id: AiLanguageId) => LANGUAGE_RULES[id];
+
 export const getAiLanguage = (id: unknown): AiLanguageId =>
   AI_LANGUAGES.some(l => l.id === id) ? (id as AiLanguageId) : 'auto';
 
@@ -157,6 +160,7 @@ function fromTextRules(o: NonNullable<PromptOptions['fromText']>): string {
 - Use only its ideas, in its words (shortened into labels); never add topics, examples or facts that are not in it.
 - One section is usually enough; use two or three only when the text clearly has distinct parts. ${kind}
 - A short "title" from the text; no kicker, subtitle or takeaway.
+- NUMBERS: when the text gives a number for an item (amount, percentage, count, price), the node MUST also carry it as "value", a plain JSON number without unit or separators, e.g. {"id":"q1","role":"step","label":"Q1: organic search","value":12000}. Keep the number in the label too. Only do this when several items carry the SAME kind of number that can be compared on one chart (sales per quarter, share per group, users per year); never for unrelated numbers such as "15 grams" and "93 degrees".
 - Answer in the language of the text.`;
 }
 

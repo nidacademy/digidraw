@@ -40,13 +40,18 @@ const NUNITO = FONT_FAMILY.Nunito;
 type El = ExcalidrawElement;
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 type Box = { x: number; y: number; w: number; h: number };
-type BoxStyle = { fill?: string; stroke?: string; dashed?: boolean; strokeWidth?: number };
+type BoxStyle = { fill?: string; stroke?: string; dashed?: boolean; strokeWidth?: number; square?: boolean };
 
 const rid = () => Math.random().toString(36).slice(2, 12);
 
-/** Collects elements; positions text after measuring it. */
-class Sketch {
+/**
+ * Collects elements; positions text after measuring it. Sketchy strokes by
+ * default; `rough = 0` gives clean ones (the YouTube course template).
+ */
+export class Sketch {
   els: El[] = [];
+
+  constructor(private rough = 1) {}
 
   add(skeletons: ExcalidrawElementSkeleton[]): El[] {
     const out = convertToExcalidrawElements(skeletons, { regenerateIds: false });
@@ -122,6 +127,8 @@ class Sketch {
       textColor?: string;
       size?: number;
       dashed?: boolean;
+      dotted?: boolean;
+      strokeWidth?: number;
       rounded?: boolean;
       font?: number;
     } = {},
@@ -138,9 +145,9 @@ class Sketch {
         strokeColor: o.stroke ?? NID.ink,
         backgroundColor: o.fill ?? 'transparent',
         fillStyle: 'solid',
-        strokeWidth: 2,
-        strokeStyle: o.dashed ? 'dashed' : 'solid',
-        roughness: 1,
+        strokeWidth: o.strokeWidth ?? 2,
+        strokeStyle: o.dotted ? 'dotted' : o.dashed ? 'dashed' : 'solid',
+        roughness: this.rough,
         roundness: o.rounded ? { type: 3 } : null,
         ...(o.label
           ? {
@@ -203,7 +210,7 @@ class Sketch {
         ],
         strokeColor: color,
         strokeWidth: 2,
-        roughness: 1,
+        roughness: this.rough,
         endArrowhead: 'arrow',
         ...(bind ? { start: { id: bind.start }, end: { id: bind.end } } : {}),
       } as ExcalidrawElementSkeleton,
@@ -242,8 +249,8 @@ class Sketch {
           fillStyle: 'solid',
           strokeWidth: o.strokeWidth ?? 2,
           strokeStyle: o.dashed ? 'dashed' : 'solid',
-          roughness: 1,
-          roundness: { type: 3 },
+          roughness: this.rough,
+          roundness: o.square ? null : { type: 3 },
         } as ExcalidrawElementSkeleton,
       ],
       { regenerateIds: false },
@@ -273,7 +280,7 @@ class Sketch {
         ],
         strokeColor: color,
         strokeWidth: width,
-        roughness: 1,
+        roughness: this.rough,
       } as ExcalidrawElementSkeleton,
     ]);
   }

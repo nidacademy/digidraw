@@ -1,13 +1,14 @@
 /**
  * Documents out of the app (browser only): a standalone .html file (opens in
- * any browser, Word and Google Docs, pictures included) and printing on A4
- * with 1-inch margins, which also gives "Save as PDF" in the print dialog.
+ * any browser, Word and Google Docs, pictures included), printing on A4 with
+ * 1-inch margins, and the shared helpers of the PDF (lib/documentPdf.ts) and
+ * Word (lib/documentDocx.ts) exports.
  */
 
 const escape = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** Keep the title readable (Arabic included) but safe as a file name. */
-const fileName = (title: string) =>
+export const fileName = (title: string) =>
   title
     .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
     .replace(/\s+/g, ' ')
@@ -42,7 +43,7 @@ const STYLE = `
   @media print { body { margin: 0; padding: 0; max-width: none; } }
 `;
 
-function page(title: string, bodyHtml: string) {
+export function page(title: string, bodyHtml: string) {
   return `<!doctype html>
 <html dir="auto">
 <head>
@@ -58,15 +59,20 @@ ${bodyHtml}
 </html>`;
 }
 
-export function downloadDocument(title: string, bodyHtml: string) {
-  const url = URL.createObjectURL(new Blob([page(title, bodyHtml)], { type: 'text/html' }));
+/** Hands a file to the browser's downloads. */
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${fileName(title)}.html`;
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadDocument(title: string, bodyHtml: string) {
+  saveBlob(new Blob([page(title, bodyHtml)], { type: 'text/html' }), `${fileName(title)}.html`);
 }
 
 /** Print through a hidden frame, so only the document is printed, not the app. */
