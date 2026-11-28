@@ -162,7 +162,8 @@ function createWindow() {
       ? { titleBarStyle: 'hidden', titleBarOverlay: { ...titleBarColours(false), height: TITLE_BAR_HEIGHT } }
       : isMac
         ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 12, y: (TITLE_BAR_HEIGHT - 14) / 2 } }
-        : {}),
+        : // Linux: the desktop's own title bar; the menu bar shows when Alt is pressed.
+          { autoHideMenuBar: true }),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

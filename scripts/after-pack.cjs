@@ -1,5 +1,5 @@
 /**
- * electron-builder afterPack hook (runs before the .dmg or the Windows installer is made).
+ * electron-builder afterPack hook (runs before the .dmg, the Windows installer or the AppImage is made).
  *
  * electron-builder leaves `node_modules` folders out of `extraResources`, but
  * the Next.js standalone server needs its own (next, react…). Copy it in.
@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 exports.default = async function afterPack(context) {
-  // Mac: Skairo.app/Contents/Resources. Windows: resources/ next to Skairo.exe.
+  // Mac: Skairo.app/Contents/Resources. Windows and Linux: resources/ next to the executable.
   const resources =
     context.electronPlatformName === 'darwin'
       ? path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`, 'Contents', 'Resources')

@@ -1,9 +1,9 @@
 name: Release
 
 # Builds the desktop apps on their own platforms (the server's sharp binaries are
-# per platform, so the Windows app can't be built on a Mac).
-# - Push a tag v<version>: builds both and attaches them to a draft release for that tag.
-# - Run it by hand (Actions → Release → Run workflow): builds both as workflow artifacts only.
+# per platform, so the Windows and Linux apps can't be built on a Mac).
+# - Push a tag v<version>: builds all three and attaches them to a draft release for that tag.
+# - Run it by hand (Actions → Release → Run workflow): builds all three as workflow artifacts only.
 
 on:
   push:
@@ -26,6 +26,9 @@ jobs:
           - name: Windows (x64)
             os: windows-latest
             files: dist-desktop/*.exe
+          - name: Linux (x64)
+            os: ubuntu-latest
+            files: dist-desktop/*.AppImage
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

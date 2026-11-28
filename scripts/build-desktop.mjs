@@ -1,8 +1,9 @@
 /**
  * Builds the desktop app for the platform it runs on: `npm run desktop:build`.
- * On a Mac it makes the Mac app, on Windows the Windows installer. Each needs
- * to be built on its own platform: the server's sharp binaries are per platform
- * (the release workflow builds both, see .github/workflows/release.yml).
+ * On a Mac it makes the Mac app, on Windows the Windows installer, on Linux an
+ * AppImage. Each needs to be built on its own platform: the server's sharp
+ * binaries are per platform (the release workflow builds all three, see
+ * .github/workflows/release.yml).
  *
  * 1. Next.js production build into `desktop-next/` (not `.next/`, so a running
  *    `npm run dev` keeps working).
@@ -11,7 +12,8 @@
  * 3. Packages it with electron-builder (config in package.json → "build").
  *
  * Result: dist-desktop/Skairo-<version>-arm64.dmg (and the .app under dist-desktop/mac-arm64),
- * or dist-desktop/Skairo-<version>-Setup-x64.exe (and the app under dist-desktop/win-unpacked).
+ * dist-desktop/Skairo-<version>-Setup-x64.exe (and the app under dist-desktop/win-unpacked),
+ * or dist-desktop/Skairo-<version>-x86_64.AppImage (and the app under dist-desktop/linux-unpacked).
  * Pass --dir to skip the installer and only make the app folder (faster).
  */
 import { spawnSync } from 'node:child_process';
@@ -44,9 +46,9 @@ for (const f of ['.env', '.env.local', '.env.production', '.env.production.local
   rmSync(path.join(standalone, f), { force: true });
 }
 
-const platform = { darwin: '--mac', win32: '--win' }[process.platform];
+const platform = { darwin: '--mac', win32: '--win', linux: '--linux' }[process.platform];
 if (!platform) {
-  console.error(`The desktop app is built on macOS or Windows, not ${process.platform}.`);
+  console.error(`The desktop app is built on macOS, Windows or Linux, not ${process.platform}.`);
   process.exit(1);
 }
 const dirOnly = process.argv.includes('--dir');
