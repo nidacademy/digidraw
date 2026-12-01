@@ -43,7 +43,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
           # Unsigned builds: don't look for a signing certificate.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.os }}
           path: ${{ matrix.files }}
