@@ -55,6 +55,9 @@ jobs:
           name: ${{ matrix.os }}
           path: ${{ matrix.files }}
           if-no-files-found: error
+          # The installers only travel to the release job: keeping them longer fills the
+          # repo's artifact storage, and then no build can upload (0.10.0 hit this).
+          retention-days: 1
 
   release:
     name: Attach to release
