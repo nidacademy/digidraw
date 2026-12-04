@@ -7,11 +7,19 @@ import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { sanitizeComposition } from '@/lib/composition';
 import { composeDiagram, loadTemplateFonts } from '@/lib/composer';
 import { AI_LANGUAGES, AI_LENGTHS, getAiLanguage, getAiLength, isRtl, type AiLanguageId, type AiLengthId } from '@/lib/aiOptions';
-import { getVisualTemplate, VISUAL_TEMPLATES, withSlides } from '@/lib/visualTemplates';
-import { TEMPLATE_CATEGORIES, TEMPLATES, templateElements } from '@/lib/templates';
+import { getVisualTemplate, withSlides } from '@/lib/visualTemplates';
+import { TEMPLATES, templateElements } from '@/lib/templates';
+import AiTemplatePicker, { TemplateChoice } from '@/components/AiTemplatePicker';
 import { applySlots, collectSlots } from '@/lib/templateSlots';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
-import { imageProviderChain, imageProviderRequest, loadAiSettings, needsKey, textProviderChain, textProviderRequest } from '@/lib/aiSettings';
+import {
+  imageProviderChain,
+  imageProviderRequest,
+  loadAiSettings,
+  needsKey,
+  textProviderChain,
+  textProviderRequest,
+} from '@/lib/aiSettings';
 import { fillVisuals } from '@/lib/aiImages';
 
 interface AiDiagramModalProps {
@@ -26,7 +34,10 @@ interface AiDiagramModalProps {
 
 /** A library template the AI fills (by title), or null for an AI style. */
 /** Library templates renamed since a choice may have been saved. */
-const RENAMED_BOARDS: Record<string, string> = { 'Youtube Template': 'Video Course Handout', 'AWS Serverless Event-Driven System': 'Serverless Event-Driven System' };
+const RENAMED_BOARDS: Record<string, string> = {
+  'Youtube Template': 'Video Course Handout',
+  'AWS Serverless Event-Driven System': 'Serverless Event-Driven System',
+};
 const findBoard = (title: unknown) => {
   if (typeof title !== 'string') return null;
   const name = RENAMED_BOARDS[title] ?? title;
@@ -59,7 +70,13 @@ function loadPrefs(): Prefs {
       board: findBoard(raw.board)?.title ?? null,
     };
   } catch {
-    return { template: 'architecture', language: 'auto', length: 'standard', slides: false, board: null };
+    return {
+      template: 'architecture',
+      language: 'auto',
+      length: 'standard',
+      slides: false,
+      board: null,
+    };
   }
 }
 
@@ -81,6 +98,8 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<'text' | 'pictures'>('text');
   const [error, setError] = useState<string | null>(null);
+  /** The template gallery is shown in place of the form. */
+  const [picking, setPicking] = useState(false);
 
   if (!isOpen) return null;
 
@@ -96,8 +115,14 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
   const pictureInfo = pictures ? getImageProvider(pictures.id) : undefined;
   const missingKey = needsKey(ai);
 
-  const current: Prefs = { template: templateId, language, length, slides, board: boardTitle };
-  /** Dropdown values: "style:<id>" for an AI style, "board:<title>" for a library template. */
+  const current: Prefs = {
+    template: templateId,
+    language,
+    length,
+    slides,
+    board: boardTitle,
+  };
+  /** Gallery values: "style:<id>" for an AI style, "board:<title>" for a library template. */
   const chooseTemplate = (value: string) => {
     if (value.startsWith('board:')) {
       const title = value.slice(6);
@@ -149,7 +174,11 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: textToUse,
-            template: { title: board.title, category: board.category, description: board.description },
+            template: {
+              title: board.title,
+              category: board.category,
+              description: board.description,
+            },
             groups: plan.groups,
             language,
             providers: textProviderChain(ai),
@@ -225,7 +254,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
       <div
         role="dialog"
         aria-label="Generate with AI"
-        className={`w-full max-w-xl max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl shadow-2xl border p-6 relative ${
+        className={`w-full ${picking ? 'max-w-4xl' : 'max-w-xl'} max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl shadow-2xl border p-6 relative ${
           isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-paper border-sand-line text-ink'
         }`}
       >
@@ -237,210 +266,203 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center space-x-2.5 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-md">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold">Generate with AI</h2>
-            <p className="text-xs text-zinc-400">
-              {board ? 'Describe your subject: the AI writes it into this template' : 'Describe your subject: the AI plans the diagram, the template sets the look'}
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="ai-template" className={label}>
-              <LayoutTemplate className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
-              Template
-            </label>
-            <select
-              id="ai-template"
-              value={board ? `board:${board.title}` : `style:${templateId}`}
-              onChange={e => chooseTemplate(e.target.value)}
-              disabled={isLoading}
-              className={`w-full h-10 px-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 ${field}`}
-            >
-              <optgroup label="AI styles: the AI plans the layout">
-                {VISUAL_TEMPLATES.map(t => (
-                  <option key={t.id} value={`style:${t.id}`}>
-                    {t.name}
-                  </option>
-                ))}
-              </optgroup>
-              {TEMPLATE_CATEGORIES.map(category => (
-                <optgroup key={category} label={`${category}: AI fills the template`}>
-                  {TEMPLATES.filter(t => t.category === category).map(t => (
-                    <option key={t.title} value={`board:${t.title}`}>
-                      {t.title}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-            <p className="mt-1.5 text-[11px] text-zinc-400 leading-snug">
-              {board
-                ? `${board.description} The AI writes every text of this template about your subject; its layout, pages and colours stay as they are.`
-                : `${template.description}. The AI chooses the structure; the style sets colours, shapes and fonts.`}
-            </p>
-            {!board && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={slides}
-                onClick={toggleSlides}
-                disabled={isLoading}
-                className={`mt-2 w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
-                  isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
-                }`}
-              >
-                <GalleryHorizontal className={`w-4 h-4 shrink-0 ${slides ? 'text-brand-500' : 'text-zinc-400'}`} />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-bold">Make slides</span>
-                  <span className="block text-[11px] text-zinc-400 leading-snug">
-                    {slides
-                      ? 'One 16:9 frame per section, plus an intro and a summary, ready to present'
-                      : 'One diagram on the board, no frames'}
-                  </span>
-                </span>
-                <span
-                  aria-hidden
-                  className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
-                    slides ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${slides ? 'left-[18px]' : 'left-0.5'}`}
-                  />
-                </span>
-              </button>
-            )}
-          </div>
-
-          <div className={`grid gap-3 ${board ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
-            <div>
-              <label htmlFor="ai-language" className={label}>
-                <Languages className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
-                Language
-              </label>
-              <select
-                id="ai-language"
-                value={language}
-                onChange={e => chooseLanguage(e.target.value as AiLanguageId)}
-                disabled={isLoading}
-                className={`w-full h-10 px-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 ${field}`}
-              >
-                {AI_LANGUAGES.map(l => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {!board && (
+        {picking ? (
+          <AiTemplatePicker
+            value={board ? `board:${board.title}` : `style:${templateId}`}
+            onPick={v => {
+              chooseTemplate(v);
+              setPicking(false);
+            }}
+            onBack={() => setPicking(false)}
+            isDarkMode={isDarkMode}
+          />
+        ) : (
+          <>
+            <div className="flex items-center space-x-2.5 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-md">
+                <Sparkles className="w-5 h-5" />
+              </div>
               <div>
-                <span className={label}>Length</span>
-                <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">
-                  {AI_LENGTHS.map(l => (
-                    <button
-                      key={l.id}
-                      role="radio"
-                      aria-checked={length === l.id}
-                      onClick={() => chooseLength(l.id)}
-                      disabled={isLoading}
-                      className={`px-3 rounded-lg text-sm font-semibold transition-colors ${
-                        length === l.id ? 'bg-brand-600 text-white' : 'hover:bg-brand-500/10'
+                <h2 className="text-lg font-bold">Generate with AI</h2>
+                <p className="text-xs text-zinc-400">
+                  {board
+                    ? 'Describe your subject: the AI writes it into this template'
+                    : 'Describe your subject: the AI plans the diagram, the template sets the look'}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="ai-template" className={label}>
+                  <LayoutTemplate className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                  Template
+                </label>
+                <TemplateChoice
+                  value={board ? `board:${board.title}` : `style:${templateId}`}
+                  onOpen={() => setPicking(true)}
+                  disabled={isLoading}
+                  isDarkMode={isDarkMode}
+                />
+                <p className="mt-1.5 text-[11px] text-zinc-400 leading-snug">
+                  {board
+                    ? `${board.description} The AI writes every text of this template about your subject; its layout, pages and colours stay as they are.`
+                    : `${template.description}. The AI chooses the structure; the style sets colours, shapes and fonts.`}
+                </p>
+                {!board && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={slides}
+                    onClick={toggleSlides}
+                    disabled={isLoading}
+                    className={`mt-2 w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
+                      isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
+                    }`}
+                  >
+                    <GalleryHorizontal className={`w-4 h-4 shrink-0 ${slides ? 'text-brand-500' : 'text-zinc-400'}`} />
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm font-bold">Make slides</span>
+                      <span className="block text-[11px] text-zinc-400 leading-snug">
+                        {slides
+                          ? 'One 16:9 frame per section, plus an intro and a summary, ready to present'
+                          : 'One diagram on the board, no frames'}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden
+                      className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
+                        slides ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
                       }`}
                     >
-                      {l.name}
-                    </button>
-                  ))}
-                </div>
+                      <span
+                        className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${slides ? 'left-[18px]' : 'left-0.5'}`}
+                      />
+                    </span>
+                  </button>
+                )}
               </div>
-            )}
-          </div>
 
-          <div>
-            <label htmlFor="ai-prompt" className={label}>
-              Description
-            </label>
-            <textarea
-              id="ai-prompt"
-              value={prompt}
-              onChange={e => setPrompt(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleGenerate();
-              }}
-              placeholder={
-                board
-                  ? `Your subject, e.g. ${board.category === 'Course' ? 'a course on Notion for beginners: what it is, pricing, the interface and how to use it' : 'our new mobile app launch'}`
-                  : template.placeholder
-              }
-              dir={rtlPrompt ? 'rtl' : 'auto'}
-              rows={3}
-              className={`w-full p-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none ${field}`}
-            />
-          </div>
+              <div className={`grid gap-3 ${board ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
+                <div>
+                  <label htmlFor="ai-language" className={label}>
+                    <Languages className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                    Language
+                  </label>
+                  <select
+                    id="ai-language"
+                    value={language}
+                    onChange={e => chooseLanguage(e.target.value as AiLanguageId)}
+                    disabled={isLoading}
+                    className={`w-full h-10 px-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 ${field}`}
+                  >
+                    {AI_LANGUAGES.map(l => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {!board && (
+                  <div>
+                    <span className={label}>Length</span>
+                    <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">
+                      {AI_LENGTHS.map(l => (
+                        <button
+                          key={l.id}
+                          role="radio"
+                          aria-checked={length === l.id}
+                          onClick={() => chooseLength(l.id)}
+                          disabled={isLoading}
+                          className={`px-3 rounded-lg text-sm font-semibold transition-colors ${
+                            length === l.id ? 'bg-brand-600 text-white' : 'hover:bg-brand-500/10'
+                          }`}
+                        >
+                          {l.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
-          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${missingKey ? 'text-red-500' : 'text-zinc-400'}`}>
-            <span>
-              <Sparkles className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
-              {textInfo.name} · {textModel}
-              {missingKey && ' · no key yet'}
-            </span>
-            <span>
-              <ImageIcon className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
-              {pictureInfo ? `Pictures: ${pictureInfo.name}` : 'No pictures'}
-            </span>
-            <span className="text-zinc-400">Change in Settings → AI integration</span>
-          </div>
+              <div>
+                <label htmlFor="ai-prompt" className={label}>
+                  Description
+                </label>
+                <textarea
+                  id="ai-prompt"
+                  value={prompt}
+                  onChange={e => setPrompt(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleGenerate();
+                  }}
+                  placeholder={
+                    board
+                      ? `Your subject, e.g. ${board.category === 'Course' ? 'a course on Notion for beginners: what it is, pricing, the interface and how to use it' : 'our new mobile app launch'}`
+                      : template.placeholder
+                  }
+                  dir={rtlPrompt ? 'rtl' : 'auto'}
+                  rows={3}
+                  className={`w-full p-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none ${field}`}
+                />
+              </div>
 
-          {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-xs">{error}</div>
-          )}
+              <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${missingKey ? 'text-red-500' : 'text-zinc-400'}`}>
+                <span>
+                  <Sparkles className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                  {textInfo.name} · {textModel}
+                  {missingKey && ' · no key yet'}
+                </span>
+                <span>
+                  <ImageIcon className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                  {pictureInfo ? `Pictures: ${pictureInfo.name}` : 'No pictures'}
+                </span>
+                <span className="text-zinc-400">Change in Settings → AI integration</span>
+              </div>
 
-          <div className="flex items-center justify-end space-x-2 pt-2">
-            {isLoading && (
-              <span className="mr-auto text-xs text-zinc-400" role="status">
-                {stage === 'pictures'
-                  ? `Adding pictures with ${pictureInfo?.name ?? 'the picture service'}…`
-                  : board
-                    ? `Writing “${board.title}”, this can take up to a minute…`
-                    : length === 'short'
-                    ? 'Writing your board…'
-                    : 'Writing a full board, this can take up to a minute…'}
-              </span>
-            )}
-            {onVisualize && !isLoading && (
-              <button
-                onClick={() => {
-                  onClose();
-                  onVisualize(prompt);
-                }}
-                title="Already have the text? See it as six ready-made visuals"
-                className="mr-auto flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-brand-600 hover:bg-brand-500/10 transition-colors"
-              >
-                <Zap className="w-4 h-4" />
-                Visualize my text
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium hover:bg-brand-500/10 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={() => handleGenerate()}
-              disabled={isLoading || !prompt.trim()}
-              className="flex items-center space-x-2 px-5 py-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-xl text-sm font-semibold shadow-md transition-all"
-            >
-              {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>{isLoading ? 'Generating…' : 'Generate'}</span>
-            </button>
-          </div>
-        </div>
+              {error && <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-500 rounded-xl text-xs">{error}</div>}
+
+              <div className="flex items-center justify-end space-x-2 pt-2">
+                {isLoading && (
+                  <span className="mr-auto text-xs text-zinc-400" role="status">
+                    {stage === 'pictures'
+                      ? `Adding pictures with ${pictureInfo?.name ?? 'the picture service'}…`
+                      : board
+                        ? `Writing “${board.title}”, this can take up to a minute…`
+                        : length === 'short'
+                          ? 'Writing your board…'
+                          : 'Writing a full board, this can take up to a minute…'}
+                  </span>
+                )}
+                {onVisualize && !isLoading && (
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onVisualize(prompt);
+                    }}
+                    title="Already have the text? See it as six ready-made visuals"
+                    className="mr-auto flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-brand-600 hover:bg-brand-500/10 transition-colors"
+                  >
+                    <Zap className="w-4 h-4" />
+                    Visualize my text
+                  </button>
+                )}
+                <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium hover:bg-brand-500/10 transition-colors">
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleGenerate()}
+                  disabled={isLoading || !prompt.trim()}
+                  className="flex items-center space-x-2 px-5 py-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white rounded-xl text-sm font-semibold shadow-md transition-all"
+                >
+                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{isLoading ? 'Generating…' : 'Generate'}</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -7,16 +7,23 @@ import { templateElements, type BoardTemplate } from '@/lib/templates';
 /** Rendered previews, shared by the Templates screen and the editor's library dialog. */
 const cache = new Map<string, Promise<string>>();
 
-function renderPreview(t: BoardTemplate): Promise<string> {
+export function renderPreview(t: BoardTemplate): Promise<string> {
   let p = cache.get(t.title);
   if (!p) {
     p = Promise.resolve()
       // The frame (outline + name) is left out of the picture; its children draw as usual.
-      .then(() => templateElements(t).filter(el => el.type !== 'image' && el.type !== 'frame').map(el => ({ ...el, frameId: null })))
+      .then(() =>
+        templateElements(t)
+          .filter(el => el.type !== 'image' && el.type !== 'frame')
+          .map(el => ({ ...el, frameId: null })),
+      )
       .then(elements =>
         exportToSvg({
           elements,
-          appState: { exportBackground: false, viewBackgroundColor: 'transparent' },
+          appState: {
+            exportBackground: false,
+            viewBackgroundColor: 'transparent',
+          },
           files: null,
           exportPadding: 8,
           skipInliningFonts: true,
@@ -50,9 +57,40 @@ export default function TemplatePreview({
   isDarkMode: boolean;
   className?: string;
 }) {
+  return (
+    <PreviewStage cacheKey={template.title} render={() => renderPreview(template)} isDarkMode={isDarkMode} className={className} sans />
+  );
+}
+
+/**
+ * The stage itself, for any picture rendered as SVG markup: `render` runs once,
+ * when the stage first scrolls into view. `sans` draws all text in Nunito, for
+ * pictures exported without the canvas fonts.
+ */
+export function PreviewStage({
+  cacheKey,
+  render,
+  isDarkMode,
+  className = '',
+  sans = false,
+  compact = false,
+}: {
+  cacheKey: string;
+  render: () => Promise<string>;
+  isDarkMode: boolean;
+  className?: string;
+  sans?: boolean;
+  /** Smaller margins, for thumbnails. */
+  compact?: boolean;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  const renderRef = useRef(render);
   const [state, setState] = useState<'idle' | 'ready' | 'failed'>('idle');
+
+  useEffect(() => {
+    renderRef.current = render;
+  });
 
   useEffect(() => {
     const el = stageRef.current;
@@ -62,7 +100,8 @@ export default function TemplatePreview({
       entries => {
         if (!entries.some(e => e.isIntersecting)) return;
         io.disconnect();
-        renderPreview(template)
+        renderRef
+          .current()
           .then(html => {
             if (cancelled || !boardRef.current) return;
             boardRef.current.innerHTML = html;
@@ -77,16 +116,21 @@ export default function TemplatePreview({
       cancelled = true;
       io.disconnect();
     };
-  }, [template]);
+  }, [cacheKey]);
 
   return (
-    <div
-      ref={stageRef}
-      className={`relative overflow-hidden rounded-xl ${isDarkMode ? 'bg-night-3' : 'bg-cream'} ${className}`}
-    >
-      <div className="absolute inset-3 sm:inset-4 rounded-lg bg-white shadow-[0_6px_20px_-10px_rgba(0,0,0,0.35)] overflow-hidden">
-        {/* Excalidraw's fonts aren't loaded outside the editor: draw the text in a clean sans instead of the browser's serif. */}
-        <div ref={boardRef} className="absolute inset-2 [&_text]:[font-family:Nunito,ui-sans-serif,system-ui,sans-serif]" aria-hidden />
+    <div ref={stageRef} className={`relative overflow-hidden rounded-xl ${isDarkMode ? 'bg-night-3' : 'bg-cream'} ${className}`}>
+      <div
+        className={`absolute rounded-lg bg-white shadow-[0_6px_20px_-10px_rgba(0,0,0,0.35)] overflow-hidden ${
+          compact ? 'inset-1.5' : 'inset-3 sm:inset-4'
+        }`}
+      >
+        {/* The canvas fonts aren't loaded outside the editor: draw the text in a clean sans instead of the browser's serif. */}
+        <div
+          ref={boardRef}
+          className={`absolute ${compact ? 'inset-1' : 'inset-2'} ${sans ? '[&_text]:[font-family:Nunito,ui-sans-serif,system-ui,sans-serif]' : ''}`}
+          aria-hidden
+        />
         {state === 'idle' && <div className="absolute inset-0 animate-pulse bg-zinc-100" />}
         {state === 'failed' && (
           <div className="absolute inset-0 flex items-center justify-center text-[12px] text-zinc-400">No preview</div>
