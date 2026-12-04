@@ -29,7 +29,33 @@ A method (asking "why?" five times, sorting tasks by urgency and importance) is 
 
 Renamed: Youtube Template → **Video Course Handout**, AWS Serverless Event-Driven System → **Serverless Event-Driven System**.
 
-Later in December 2026 the owner also removed whole categories: Research & Analysis, Strategy & Planning, Planners & Productivity, Agile Workflows, Meetings & Workshops, Wireframes, Education and Icebreakers & Games (67 templates). The Brainstorming category was removed after that (7 templates). What stays are 26 templates in four categories: Diagramming (fishbone, Venn, org chart, swim lanes, site map, service blueprint, system context, flowchart, user flow), Explainers, Software & Systems and Course, all general methods or DigiDraw's own work.
+Later in December 2026 the owner also removed whole categories: Research & Analysis, Strategy & Planning, Planners & Productivity, Agile Workflows, Meetings & Workshops, Wireframes, Education and Icebreakers & Games (67 templates). The Brainstorming category was removed after that (7 templates). What stayed were 26 templates in four categories: Diagramming (fishbone, Venn, org chart, swim lanes, site map, service blueprint, system context, flowchart, user flow), Explainers, Software & Systems and Course, all general methods or DigiDraw's own work. The owner later added the templates described in the next section.
+
+## Diagram types, one-page answers, diagnosis and story walkthroughs
+
+Added in December 2026 at the owner's request: 24 more diagram types in Diagramming (`lib/diagramTemplates.ts`) and three new categories, One-page answers, Architecture Diagnosis and Story walkthroughs (`lib/answerTemplates.ts`). The owner pointed to five open-source projects as the source of the ideas:
+
+| Project | Licence | What we took |
+|---|---|---|
+| github.com/cathrynlavery/diagram-design | MIT | the list of diagram types |
+| github.com/MitchStares/drawio-design (a port of the above) | MIT | the same list |
+| github.com/mermaid-js/mermaid | MIT | the list of diagram types |
+| github.com/tt-a1i/archify | Apache 2.0 | the three kinds of output: a one-page answer (conclusion first, one panel per question), an architecture diagnosis (cycles, coupling, hotspots, layer breaks) and a step-by-step story over a diagram |
+| github.com/Aryanutkarsh/SeeCode | MIT | the idea of walking through a diagram one highlighted step at a time |
+
+Only these ideas were used. **No code, text, artwork, examples or layouts were copied** from them: every board is drawn by our own `Board` code, and every topic, label and sample (sign-ups, email delivery, a booking tool, a launch, the modules and stories) was written for DigiDraw. Diagram types are general methods that belong to no one. Types tied to a named owner were left out, as the rules above require: Wardley maps, medallion architecture, event modeling, user story maps, C4 diagrams, SBGN; so were the test pyramid and build-measure-learn loop as topics (the Pyramid and Cycle templates use other subjects). The category name "Architecture Diagnosis" is a plain description chosen by the owner; no project's logo, name or branding appears in the app. Since nothing was copied, no licence notice is required, but the projects are credited here.
+
+## Diagram Design (diagram-design's look and gallery)
+
+Later in December 2026 the owner asked to bring the look of github.com/cathrynlavery/diagram-design (MIT) into the app. Its design system was adapted: the colour tokens (light-grey paper, ink #2d3142, blue-slate, the burnt-orange accent #bf4520, link blue), the type roles (Instrument Serif titles, Geist names, small uppercase Geist Mono tags and details), the rule of one or two orange focal elements per diagram and the legend strip. It became the **Editorial** AI style (`lib/visualTemplates.ts`) and a category of 12 boards.
+
+On 2026-12-04 the owner asked for the whole gallery as a category named **Diagram Design** (`lib/diagramDesign/`, 92 boards; the 12 earlier boards are part of it under new names). The owner decided:
+
+- The gallery's four "imported from" examples stay, with neutral names and no tool or product names: "Architecture · order platform", "Flowchart · lead intake", "Flowchart · request validation", "Sequence · token refresh".
+- **Wardley maps** (an author's method) and **medallion architecture** (a vendor's term) are left out.
+- The animated boards became step-by-step walkthroughs (numbered slides).
+
+The MIT notice is in `THIRD_PARTY_NOTICES.md`. The gallery's code, example diagrams and their text were not copied: the boards are drawn with our `Board`/`Ed` code from the diagram types and layouts, and every label and example was written for DigiDraw. The gallery's samples name products (databases, query engines, a CDN, a web server, AI coding tools); ours use generic parts ("Object store", "SQL engine", "Content cache", "Runner", "Skills"). The gallery's event-modeling, user story map, SBGN and consultant-quadrant pages are drawn as plain, unnamed types: "Event flow" (command, event, view), "Story map" (activities and release slices), "Pathway" (substances and reactions) and "Quadrant · scenarios". The procedure chart doesn't cite the manual the gallery names. The project's name is not shown in the app.
 
 ## Brand names and logos
 

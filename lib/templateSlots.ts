@@ -135,9 +135,12 @@ export function applySlots(els: readonly El[], plan: SlotPlan, answers: Record<s
       // A paragraph or list: wrap at the width the template gave it.
       Object.assign(t, { text, originalText: text, autoResize: false, width: t.width });
     } else {
+      // Single lines of Arabic are stored left-aligned but read from the right edge: in a
+      // right-to-left template (its sample is Arabic) they keep that edge. In a left-to-right
+      // one they keep the left edge, or a longer title would run out of the frame.
+      const rtlSample = ARABIC.test(t.text);
       Object.assign(t, { text, originalText: text });
-      // Single lines of Arabic are stored left-aligned but read from the right edge.
-      if (!t.containerId && t.textAlign === 'left' && ARABIC.test(text)) keepRight.set(t.id, t.x + t.width);
+      if (!t.containerId && t.textAlign === 'left' && ARABIC.test(text) && rtlSample) keepRight.set(t.id, t.x + t.width);
     }
   }
 

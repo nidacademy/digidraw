@@ -85,6 +85,9 @@ export const FONT_FAMILIES: FontFamilyDef[] = [
   { id: 214, name: 'Playfair Display', file: 'playfair-display', subsets: ['latin', 'latin-ext'], kind: 'serif', slot: 10, styles: ALL_STYLES, metrics: { unitsPerEm: 1000, ascender: 1082, descender: -251, lineHeight: 1.3 } },
   { id: 215, name: 'Merriweather', file: 'merriweather', subsets: ['latin', 'latin-ext'], kind: 'serif', slot: 11, styles: ALL_STYLES, metrics: { unitsPerEm: 2000, ascender: 1968, descender: -546, lineHeight: 1.3 } },
   { id: 216, name: 'JetBrains Mono', file: 'jetbrains-mono', subsets: ['latin', 'latin-ext'], kind: 'mono', slot: 12, styles: ALL_STYLES, metrics: { unitsPerEm: 1000, ascender: 1020, descender: -300, lineHeight: 1.3 } },
+  { id: 217, name: 'Instrument Serif', file: 'instrument-serif', subsets: ['latin', 'latin-ext'], kind: 'serif', slot: 13, styles: ['italic'], metrics: { unitsPerEm: 1000, ascender: 990, descender: -310, lineHeight: 1.2 } },
+  { id: 218, name: 'Geist', file: 'geist', subsets: ['latin', 'latin-ext'], kind: 'sans', slot: 14, styles: ['bold'], metrics: { unitsPerEm: 1000, ascender: 1005, descender: -295, lineHeight: 1.25 } },
+  { id: 219, name: 'Geist Mono', file: 'geist-mono', subsets: ['latin', 'latin-ext'], kind: 'mono', slot: 15, styles: ['bold'], metrics: { unitsPerEm: 1000, ascender: 1005, descender: -295, lineHeight: 1.3 } },
 ];
 
 const STYLE_FILE: Record<FontStyle, string> = { bold: '700-normal', italic: '400-italic', boldItalic: '700-italic' };

@@ -66,7 +66,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 | 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before Home. |
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Hand-drawn editor** | The full hand-drawn editor, with a movable toolbar and a DigiDraw skin in light and dark. |
-| 🧩 | **Templates Library** | 26 ready-made boards in 4 categories, with search and live previews: diagrams (fishbone, Venn, org chart, swim lanes, flowcharts), hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
+| 🧩 | **Templates Library** | 74 ready-made boards in 8 categories, with search and live previews: 33 diagram types, 12 editorial diagrams (flowcharts, sequence, state, class, ER, mind maps, timelines, Gantt, kanban, charts…), one-page answers, architecture diagnosis, story walkthroughs that present step by step, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
 | 📚 | **Shape library** | Architecture shapes, course lesson pieces, explainer pieces and curated community packs, each in its own section. |
 | ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. Turn on **Make slides** to get presentable 16:9 frames instead of one diagram. |
 | 🖊️ | **AI Pen** | Select a frame, text or shape (or drag a box) and tell the pen what to write: paragraphs, bullet lists, steps, definitions or cards, in the board's own style. It can also rewrite selected text. |
@@ -94,7 +94,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
   </tr>
   <tr>
     <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
-    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 109 ready-made boards in 13 categories.</sub></td>
+    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 189 ready-made boards in 13 categories.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
