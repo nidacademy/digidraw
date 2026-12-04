@@ -1,5 +1,5 @@
 /**
- * Skairo as a desktop app (Electron), on macOS and Windows.
+ * DigiDraw AI Whiteboard as a desktop app (Electron), on macOS, Windows and Linux.
  *
  * The app is the Next.js production build (standalone output) running as a
  * local server inside the app, so the AI routes work like on the web. The
@@ -34,10 +34,36 @@ const TITLE_BAR_HEIGHT = 32;
 const titleBarColours = dark =>
   dark ? { color: '#16171e', symbolColor: '#d4d4d8' } : { color: '#fbfbfd', symbolColor: '#16171d' };
 
-app.setName('Skairo');
-// Windows groups the taskbar button and shortcuts by this id (the appId in package.json).
+app.setName('DigiDraw');
+// Windows groups the taskbar button and shortcuts by this id (the appId in package.json,
+// kept from the product's earlier name so Windows treats DigiDraw as the same app).
 if (process.platform === 'win32') app.setAppUserModelId('app.skairo.desktop');
 // Boards, images and keys live in the app's data folder (userData): a new install starts empty.
+useDataFolder();
+
+/**
+ * The data folder is named after the app. Up to 0.8 the app was called Skairo,
+ * so its folder (`<appData>/Skairo`) is copied to `<appData>/DigiDraw` once, on
+ * the first launch, before Chromium opens it. The old folder is left as it was.
+ */
+function useDataFolder() {
+  const appData = app.getPath('appData');
+  const current = path.join(appData, 'DigiDraw');
+  const previous = path.join(appData, 'Skairo');
+  try {
+    if (!fs.existsSync(current) && fs.existsSync(previous)) {
+      fs.cpSync(previous, current, {
+        recursive: true,
+        verbatimSymlinks: true,
+        // Chromium's single-instance lock files belong to the old process.
+        filter: src => !path.basename(src).startsWith('Singleton'),
+      });
+    }
+  } catch (error) {
+    console.error('Could not copy the data of the earlier version', error);
+  }
+  app.setPath('userData', current);
+}
 
 let mainWindow = null;
 let server = null;
@@ -58,13 +84,13 @@ function startServer() {
     cwd: dir,
     env: { ...process.env, NODE_ENV: 'production', PORT: String(PORT), HOSTNAME: HOST },
     stdio: 'pipe',
-    serviceName: 'Skairo server',
+    serviceName: 'DigiDraw server',
   });
   server.stdout?.on('data', d => process.stdout.write(`[server] ${d}`));
   server.stderr?.on('data', d => process.stderr.write(`[server] ${d}`));
   server.on('exit', code => {
     server = null;
-    if (code && !app.isQuitting) dialog.showErrorBox('Skairo', `The app server stopped (code ${code}). Please restart the app.`);
+    if (code && !app.isQuitting) dialog.showErrorBox('DigiDraw', `The app server stopped (code ${code}). Please restart the app.`);
   });
 }
 
@@ -152,7 +178,7 @@ function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    title: 'Skairo',
+    title: 'DigiDraw',
     backgroundColor: '#f3f4f7', // cream: the light theme is the default
     show: false,
     // No system title bar: the page draws its own strip (components/DesktopTitleBar.tsx).
@@ -179,7 +205,7 @@ function createWindow() {
     if (isCatalogUrl(url)) {
       return {
         action: 'allow',
-        overrideBrowserWindowOptions: { width: 1200, height: 850, parent: mainWindow, title: 'Excalidraw libraries' },
+        overrideBrowserWindowOptions: { width: 1200, height: 850, parent: mainWindow, title: 'Community libraries' },
       };
     }
     // The catalog may open the app again with the library in the hash.
@@ -303,14 +329,14 @@ if (!app.requestSingleInstanceLock()) {
     try {
       if (!DEV_URL) {
         if (await portInUse()) {
-          throw new Error(`Port ${PORT} is already used by another program. Close it and open Skairo again.`);
+          throw new Error(`Port ${PORT} is already used by another program. Close it and open DigiDraw again.`);
         }
         startServer();
       }
       await waitForServer(APP_URL);
       createWindow();
     } catch (error) {
-      dialog.showErrorBox('Skairo could not start', error instanceof Error ? error.message : String(error));
+      dialog.showErrorBox('DigiDraw could not start', error instanceof Error ? error.message : String(error));
       app.quit();
     }
   });

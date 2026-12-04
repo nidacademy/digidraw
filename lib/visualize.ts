@@ -35,30 +35,7 @@ const LAYOUT_KINDS: { id: LayoutId; label: string; categories: CategoryId[] }[] 
 
 /** Library frameworks the AI fills with the text when picked (lib/templateFill.ts). */
 const FRAMEWORKS: { title: string; categories: CategoryId[] }[] = [
-  { title: 'SWOT Analysis', categories: ['business', 'problems'] },
-  { title: 'PESTLE Analysis', categories: ['business', 'problems'] },
-  { title: 'Business Model Overview', categories: ['business'] },
-  { title: 'SOAR Analysis', categories: ['business'] },
-  { title: 'Ansoff Matrix', categories: ['business'] },
-  { title: 'Growth-Share Matrix', categories: ['business'] },
-  { title: 'Eisenhower Matrix', categories: ['business', 'hierarchy'] },
-  { title: 'Effort / Impact Matrix', categories: ['business', 'comparison'] },
-  { title: 'Stakeholder Map', categories: ['business'] },
-  { title: 'Startup Plan on a Page', categories: ['business'] },
-  { title: 'Strategy Diamond', categories: ['business'] },
-  { title: 'Scenario Planning', categories: ['business', 'narrative'] },
-  { title: 'Customer Journey Map', categories: ['business', 'narrative', 'process'] },
-  { title: 'Competitor Analysis', categories: ['business', 'comparison'] },
   { title: 'Fishbone Diagram', categories: ['cause', 'problems'] },
-  { title: '5 Whys', categories: ['cause', 'problems'] },
-  { title: 'How Might We', categories: ['problems', 'brainstorming'] },
-  { title: 'Reverse Brainstorming', categories: ['problems', 'brainstorming'] },
-  { title: 'Product Hypothesis Board', categories: ['problems', 'business'] },
-  { title: 'SCAMPER', categories: ['brainstorming'] },
-  { title: 'Affinity Diagram', categories: ['brainstorming'] },
-  { title: 'Six Viewpoints', categories: ['brainstorming', 'comparison'] },
-  { title: 'What? So What? Now What?', categories: ['narrative'] },
-  { title: 'Pros & Cons', categories: ['comparison'] },
 ];
 
 /** The categories of the Visualize panel, in the order they are listed. */

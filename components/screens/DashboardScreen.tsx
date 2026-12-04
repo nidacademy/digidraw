@@ -25,7 +25,7 @@ interface DashboardScreenProps {
 /** Short chip labels for the quick-start templates in the hero. */
 const QUICK_STARTS: { title: string; label: string }[] = [
   { title: 'Microservices Architecture', label: 'Microservices' },
-  { title: 'AWS Serverless Event-Driven System', label: 'Serverless' },
+  { title: 'Serverless Event-Driven System', label: 'Serverless' },
   { title: 'OAuth 2.0 Authorization Code Flow', label: 'OAuth flow' },
   { title: 'E-Commerce Database Schema', label: 'Database schema' },
 ];
@@ -266,7 +266,7 @@ export default function DashboardScreen({
                 </div>
                 <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{greeting()}.</h1>
                 <p className={`mt-2 text-base leading-relaxed max-w-xl ${muted}`}>
-                  An intelligent visual workspace to sketch, think, design and create.
+                  An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-2">

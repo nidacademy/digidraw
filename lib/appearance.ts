@@ -1,6 +1,8 @@
 /**
- * Customization (Settings → Customization): the app's own logo, name, tagline,
- * accent colour and interface font. Kept in localStorage for this browser
+ * Customization (Settings → Customization): accent colour and interface font,
+ * the only parts of the look users may change. The name, tagline and logo are
+ * DigiDraw's and fixed (`DEFAULT_APPEARANCE`); values saved by older versions,
+ * which let users change them, are ignored. Kept in localStorage for this browser
  * (`skairo_appearance_v1`), applied at runtime by overriding CSS variables:
  * the accent rewrites the `--color-brand-*` tokens from app/globals.css, which
  * Tailwind's brand-* classes and the editor skin (editor-theme.css) both read.
@@ -10,11 +12,11 @@ import { useSyncExternalStore } from 'react';
 export type AppFont = 'archivo' | 'system' | 'serif' | 'rounded';
 
 export interface Appearance {
-  /** Shown in the sidebar, the editor's welcome screen and the browser tab. */
+  /** Shown in the sidebar, the editor's welcome screen and the browser tab. Fixed: DigiDraw. */
   appName: string;
-  /** Line under the name in the sidebar. Empty hides it. */
+  /** Line under the name in the sidebar. Fixed: the tagline. */
   tagline: string;
-  /** A data URL (PNG, JPEG, WebP or SVG), or null for the neutral default mark (DefaultMark). */
+  /** Fixed: null, the app's own mark (DefaultMark). */
   logo: string | null;
   /** Hex accent colour, or null for the default blue. */
   accent: string | null;
@@ -22,8 +24,8 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  appName: 'Skairo',
-  tagline: 'Ideas deserve a canvas.',
+  appName: 'DigiDraw',
+  tagline: 'Think it. Prompt it. Draw it.',
   logo: null,
   accent: null,
   font: 'archivo',
@@ -50,8 +52,6 @@ export const FONTS: { id: AppFont; name: string; stack: string }[] = [
 
 const KEY = 'skairo_appearance_v1';
 const EVENT = 'skairo:appearance';
-/** Bigger logos are scaled down to this many pixels on their longest side. */
-export const LOGO_MAX_PX = 256;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -60,9 +60,8 @@ function read(): Appearance {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!raw || typeof raw !== 'object') return DEFAULT_APPEARANCE;
     return {
-      appName: typeof raw.appName === 'string' && raw.appName.trim() ? raw.appName.slice(0, 40) : DEFAULT_APPEARANCE.appName,
-      tagline: typeof raw.tagline === 'string' ? raw.tagline.slice(0, 60) : DEFAULT_APPEARANCE.tagline,
-      logo: typeof raw.logo === 'string' && raw.logo.startsWith('data:image/') ? raw.logo : null,
+      // Name, tagline and logo can't be changed (older versions saved them: ignored).
+      ...DEFAULT_APPEARANCE,
       accent: typeof raw.accent === 'string' && HEX.test(raw.accent) ? raw.accent.toLowerCase() : null,
       font: FONTS.some(f => f.id === raw.font) ? raw.font : 'archivo',
     };
@@ -84,9 +83,13 @@ function snapshot(): Appearance {
   return cache.value;
 }
 
-/** Saves a change; returns false when the browser's storage is full (a large logo). */
-export function saveAppearance(patch: Partial<Appearance>): boolean {
-  const next = { ...snapshot(), ...patch };
+/** The parts of the look users may change. */
+export type AppearanceChange = Partial<Pick<Appearance, 'accent' | 'font'>>;
+
+/** Saves the accent colour and/or font; returns false when the browser's storage is full. */
+export function saveAppearance(patch: AppearanceChange): boolean {
+  const { accent, font } = { ...snapshot(), ...patch };
+  const next = { accent, font };
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
@@ -156,32 +159,5 @@ export function applyAppearance(a: Appearance) {
   const font = FONTS.find(f => f.id === a.font);
   if (font && a.font !== 'archivo') root.setProperty('--font-sans', font.stack);
   else root.removeProperty('--font-sans');
-  document.title = a.appName === DEFAULT_APPEARANCE.appName ? 'Skairo · Ideas deserve a canvas.' : a.appName;
-}
-
-/** Reads an image file as a data URL, scaled down to LOGO_MAX_PX (SVGs are kept as they are). */
-export async function readLogoFile(file: File): Promise<string> {
-  if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type)) throw new Error('Use a PNG, JPEG, WebP, GIF or SVG image.');
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(new Error('Could not read the file.'));
-    r.readAsDataURL(file);
-  });
-  if (file.type === 'image/svg+xml') {
-    if (dataUrl.length > 400_000) throw new Error('That SVG is too large (max about 300 KB).');
-    return dataUrl;
-  }
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const i = new Image();
-    i.onload = () => resolve(i);
-    i.onerror = () => reject(new Error('Could not open the image.'));
-    i.src = dataUrl;
-  });
-  const scale = Math.min(1, LOGO_MAX_PX / Math.max(img.width, img.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(img.width * scale));
-  canvas.height = Math.max(1, Math.round(img.height * scale));
-  canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/png');
+  document.title = `${DEFAULT_APPEARANCE.appName} · ${DEFAULT_APPEARANCE.tagline}`;
 }

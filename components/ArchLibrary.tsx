@@ -198,7 +198,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
       await addPack(api, { id: `file-${Date.now()}`, name: nameFromSource(file.name) }, file);
     } catch (e) {
       console.error(e);
-      setError(`"${file.name}" isn't a valid Excalidraw library file.`);
+      setError(`"${file.name}" isn't a valid library file.`);
     } finally {
       setBusy(false);
     }
@@ -235,7 +235,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
           <button
             onClick={() => fileInput.current?.click()}
             disabled={!api || busy}
-            title="Import a .excalidrawlib file"
+            title="Import a library file"
             aria-label="Import library file"
             className={`h-8 w-8 shrink-0 flex items-center justify-center rounded-lg border disabled:opacity-50 ${
               isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'

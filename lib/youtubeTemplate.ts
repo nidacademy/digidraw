@@ -3,7 +3,7 @@ import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import { Sketch } from '@/lib/nidStyle';
 
 /**
- * "Youtube Template": the user's Arabic course handouts for YouTube videos
+ * "Video Course Handout": the user's Arabic course handouts for their videos
  * (my-templates/Presentation .pdf), rebuilt as a board. A clean document look,
  * not hand-drawn: right-aligned Arabic, every term written "Arabic - English",
  * with the English part kept in Latin script.
@@ -193,7 +193,7 @@ function intro(s: Sketch, y: number): number {
     { text: 'تم تطويرها من طرف شركة' },
     { text: 'Company Name', color: C.red },
     { text: '، وتعمل كبرنامج دردشة تفاعلي مشابه لـ' },
-    { text: 'ChatGPT', color: C.red },
+    { text: 'Assistant Name', color: C.red },
   ], { gap: 70 });
 
   y = label(s, y, 'الشركة المطورة :');
@@ -278,7 +278,7 @@ function interfacePage(s: Sketch, y: number): number {
     s,
     y,
     'روابط الأداة - Connectors :',
-    'أدوات ربط تسمح للأداة بالاتصال بمصادر بيانات أو تطبيقات خارجية بشكل آمن (مثل Google Drive)، فتجيب اعتماداً على بياناتك الفعلية بدلاً من المعلومات التي تدربت عليها مسبقاً فقط.',
+    'أدوات ربط تسمح للأداة بالاتصال بمصادر بيانات أو تطبيقات خارجية بشكل آمن (مثل خدمات التخزين السحابي)، فتجيب اعتماداً على بياناتك الفعلية بدلاً من المعلومات التي تدربت عليها مسبقاً فقط.',
   ) - 44;
 }
 
@@ -377,7 +377,7 @@ function advancedUse(s: Sketch, y: number): number {
 
 const PROMPT_TAGS: [string, string][] = [
   ['Goal', 'إنشاء خطة تسويق رقمي كاملة لمقهى محلي في المغرب لزيادة عدد الزبائن والمتابعين على وسائل التواصل الاجتماعي.'],
-  ['context', '- نوع المشروع: مقهى في الدار البيضاء\n- الجمهور المستهدف: الطلبة، الشباب العاملين، والسياح\n- الميزانية: منخفضة (تسويق مجاني + إعلانات بسيطة)\n- المنصات: Instagram, Facebook, Google Maps'],
+  ['context', '- نوع المشروع: مقهى في الدار البيضاء\n- الجمهور المستهدف: الطلبة، الشباب العاملين، والسياح\n- الميزانية: منخفضة (تسويق مجاني + إعلانات بسيطة)\n- المنصات: شبكات التواصل الاجتماعي وخرائط الإنترنت'],
   ['instructions', '- ابدأ بتحليل بسيط للمقهى والسوق المحلي\n- قدم خطة تسويق خطوة بخطوة وسهلة التطبيق\n- اقترح أفكار محتوى لإنستغرام (صور + ريلز)\n- اجعل النص مناسباً للمبتدئين وسهل الفهم'],
   ['output_format', '- استخدم عناوين واضحة ومنظمة\n- اكتب على شكل فقرات وليس نقاط\n- قدم محتوى عملياً وقابلاً للتطبيق مباشرة'],
 ];

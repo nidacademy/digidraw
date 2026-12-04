@@ -63,6 +63,8 @@ interface AiPenProps {
   boardTitle: string;
   /** ⚡ Visualize: opens the Visualize panel on the selected text. */
   onVisualize?: (text: string) => void;
+  /** The prompt bar opened or closed (the text format bar steps aside meanwhile). */
+  onPromptChange?: (open: boolean) => void;
 }
 
 type View = { sx: number; sy: number; z: number };
@@ -127,7 +129,7 @@ function idleSelection(appState: AppState): string[] {
   return Object.keys(appState.selectedElementIds).filter(id => appState.selectedElementIds[id]);
 }
 
-export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingChange, boardTitle, onVisualize }: AiPenProps) {
+export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingChange, boardTitle, onVisualize, onPromptChange }: AiPenProps) {
   const [view, setView] = useState<View>({ sx: 0, sy: 0, z: 1 });
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [selection, setSelection] = useState<{ ids: string[]; rect: Rect } | null>(null);
@@ -151,6 +153,10 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
   const overlayRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sig = useRef('');
+
+  useEffect(() => {
+    onPromptChange?.(!!target);
+  }, [target, onPromptChange]);
 
   // Follow the view and the selection.
   useEffect(() => {

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { Check, ImageUp, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { Panel, techStyles } from '@/components/screens/techUi';
 import {
@@ -9,34 +9,24 @@ import {
   DEFAULT_ACCENT,
   DEFAULT_APPEARANCE,
   FONTS,
-  readLogoFile,
   resetAppearance,
   saveAppearance,
   useAppearance,
 } from '@/lib/appearance';
 
-/** Settings → Customization: logo, name, tagline, accent colour and font. */
+/**
+ * Settings → Customization: accent colour and interface font. The app's name,
+ * tagline and logo are DigiDraw's and can't be changed (lib/appearance.ts).
+ */
 export default function CustomizationSection({ isDarkMode }: { isDarkMode: boolean }) {
   const t = techStyles(isDarkMode);
   const a = useAppearance();
-  const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const accent = a.accent ?? DEFAULT_ACCENT;
   const customized = JSON.stringify(a) !== JSON.stringify(DEFAULT_APPEARANCE);
 
   const save = (patch: Parameters<typeof saveAppearance>[0]) => {
-    setError(saveAppearance(patch) ? '' : 'The browser storage is full. Try a smaller logo.');
-  };
-
-  const onLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      save({ logo: await readLogoFile(file) });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not use that image.');
-    }
+    setError(saveAppearance(patch) ? '' : "The browser's storage is full, so the change couldn't be saved.");
   };
 
   const label = 'font-bold text-sm';
@@ -48,66 +38,10 @@ export default function CustomizationSection({ isDarkMode }: { isDarkMode: boole
       isDarkMode={isDarkMode}
       title="Customization"
       icon={<Sparkles className="w-3.5 h-3.5" />}
-      description="Make the app yours: logo, name, accent colour and font. Changes apply right away and are kept in this browser."
+      description="Choose the accent colour and interface font. Changes apply right away and are kept in this browser."
     >
       <div className="grid lg:grid-cols-[minmax(0,1fr)_260px] gap-5">
         <div className="space-y-3 min-w-0">
-          {/* Logo */}
-          <div className={row}>
-            <div className="flex items-center gap-4 min-w-0">
-              <div
-                className={`w-16 h-16 shrink-0 rounded-xl border flex items-center justify-center ${
-                  isDarkMode ? 'border-night-line bg-night-3' : 'border-sand-line bg-white'
-                }`}
-              >
-                <AppLogo size={44} />
-              </div>
-              <div className="min-w-0">
-                <p className={label}>Logo</p>
-                <p className={help}>PNG, JPEG, WebP or SVG. Square works best; large images are scaled to 256 px.</p>
-              </div>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <button onClick={() => fileRef.current?.click()} className={t.secondaryBtn}>
-                <ImageUp className="w-4 h-4" />
-                Upload
-              </button>
-              {a.logo && (
-                <button onClick={() => save({ logo: null })} className={t.secondaryBtn} title="Back to the default logo">
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange={onLogo} className="hidden" />
-            </div>
-          </div>
-
-          {/* Name + tagline */}
-          <div className={`${t.inset} p-4 grid sm:grid-cols-2 gap-4`}>
-            <label className="block">
-              <span className={label}>App name</span>
-              <input
-                value={a.appName}
-                maxLength={40}
-                onChange={e => save({ appName: e.target.value })}
-                onBlur={e => !e.target.value.trim() && save({ appName: DEFAULT_APPEARANCE.appName })}
-                className={`${t.field} w-full mt-1.5`}
-                placeholder={DEFAULT_APPEARANCE.appName}
-              />
-              <span className={`${help} block mt-1`}>Sidebar, editor welcome screen and browser tab.</span>
-            </label>
-            <label className="block">
-              <span className={label}>Tagline</span>
-              <input
-                value={a.tagline}
-                maxLength={60}
-                onChange={e => save({ tagline: e.target.value })}
-                className={`${t.field} w-full mt-1.5`}
-                placeholder="e.g. by Your Company (empty hides it)"
-              />
-              <span className={`${help} block mt-1`}>The small line under the name.</span>
-            </label>
-          </div>
-
           {/* Accent colour */}
           <div className={row}>
             <div>
@@ -178,10 +112,8 @@ export default function CustomizationSection({ isDarkMode }: { isDarkMode: boole
             <div className={`h-16 px-4 flex items-center gap-2.5 border-b ${t.line}`}>
               <AppLogo size={34} className="shrink-0" />
               <div className="leading-none min-w-0">
-                <div className="font-bold text-[15px] tracking-tight truncate">{a.appName || DEFAULT_APPEARANCE.appName}</div>
-                {a.tagline && (
-                  <div className="text-[11px] font-semibold text-brand-500 mt-1 truncate">{a.tagline}</div>
-                )}
+                <div className="font-bold text-[15px] tracking-tight truncate">{a.appName}</div>
+                <div className="text-[11px] font-semibold text-brand-500 mt-1 truncate">{a.tagline}</div>
               </div>
             </div>
             <div className="p-3 space-y-2">

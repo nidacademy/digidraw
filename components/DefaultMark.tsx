@@ -1,19 +1,44 @@
 import React from 'react';
 
-/**
- * The Skairo mark: a brush-stroke "S" with a spark, on a rounded square in the
- * accent colour (so it follows Settings → Customization). People can replace
- * it with their own logo there. app/icon.svg and build-resources/icon.png are
- * the same drawing in copper (the app icon keeps it).
- */
-export const SKAIRO_S = 'M21.2 10.6c-1.2-1.7-3.2-2.6-5.4-2.6-3.1 0-5.4 1.8-5.4 4.2 0 5.6 11.2 3.1 11.2 8.9 0 2.6-2.5 4.5-5.8 4.5-2.5 0-4.6-1-5.8-2.8';
+/** The DigiDraw mark (public/brand/digidraw; the traced originals are in build-resources/digidraw-source). */
+export const DIGIDRAW_MARK = '/brand/digidraw/mark.svg';
 
+/**
+ * The DigiDraw mark: the "D" with a pen, on a transparent background, in its own
+ * colours (it does not follow the accent). app/icon.png, app/apple-icon.png and
+ * build-resources/icon.png are made from the same file.
+ */
 export default function DefaultMark({ size = 32, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} role="img" aria-label="Skairo">
-      <rect width="32" height="32" rx="8.5" fill="var(--color-brand-600, #4463dd)" />
-      <path d={SKAIRO_S} fill="none" stroke="#fff" strokeWidth="2.9" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M24.6 4.9l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" fill="#fff" fillOpacity="0.9" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- a local SVG, nothing to optimise
+    <img
+      src={DIGIDRAW_MARK}
+      alt="DigiDraw"
+      width={size}
+      height={size}
+      draggable={false}
+      className={`object-contain select-none ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+/**
+ * The full logo: the mark and "DigiDraw" set as real text (Archivo extra-bold), so it
+ * stays sharp at any size. "Digi" is ink (white in dark mode), "Draw" the logo's purple;
+ * these are the logo's own colours, not the accent.
+ */
+export function DigiDrawLogo({ height = 32, isDarkMode, className = '' }: { height?: number; isDarkMode: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center select-none ${className}`} style={{ height, gap: Math.round(height * 0.22) }} dir="ltr">
+      <DefaultMark size={height} />
+      <span
+        className="font-extrabold leading-none"
+        style={{ fontFamily: 'var(--font-archivo), var(--font-sans), sans-serif', fontSize: Math.round(height * 0.66), letterSpacing: '-0.02em' }}
+      >
+        <span style={{ color: isDarkMode ? '#f4f5fb' : '#16142b' }}>Digi</span>
+        <span style={{ color: isDarkMode ? '#8b78ff' : '#5b3bfb' }}>Draw</span>
+      </span>
+    </span>
   );
 }

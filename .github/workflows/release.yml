@@ -68,6 +68,6 @@ jobs:
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber -R "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" out/* --draft --title "Skairo ${TAG#v}" \
+            gh release create "$TAG" out/* --draft --title "DigiDraw ${TAG#v}" \
               --notes "Release notes to follow." -R "$GITHUB_REPOSITORY"
           fi

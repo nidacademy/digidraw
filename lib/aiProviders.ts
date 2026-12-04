@@ -8,6 +8,8 @@
  * which call the provider (app/api/ai/*).
  */
 
+import { KIE_DEFAULT_MODEL, KIE_MODELS } from '@/lib/kieModels';
+
 export type ServiceId = 'gemini' | 'openrouter' | 'anthropic' | 'openai' | 'pollinations' | 'pexels' | 'kie';
 export type TextProviderId = 'gemini' | 'openrouter' | 'anthropic' | 'openai' | 'pollinations';
 export type ImageProviderId = 'pexels' | 'pollinations' | 'kie';
@@ -65,8 +67,9 @@ export interface ImageProviderInfo {
 
 export const IMAGE_PROVIDERS: ImageProviderInfo[] = [
   { id: 'pexels', name: 'Pexels', description: 'Searches a matching stock photo.', defaultModel: '', suggestions: [] },
-  { id: 'pollinations', name: 'Pollinations', description: 'Generates a picture (a few seconds each).', defaultModel: 'z-image-turbo', suggestions: ['z-image-turbo'] },
-  { id: 'kie', name: 'kie.ai', description: 'Generates a picture (10–60 s each).', defaultModel: 'google/nano-banana', suggestions: ['google/nano-banana', 'nano-banana-2', 'nano-banana-pro'] },
+  { id: 'pollinations', name: 'Pollinations', description: 'Generates a picture (a few seconds each).', defaultModel: 'tongyi-mai/z-image-turbo', suggestions: ['tongyi-mai/z-image-turbo'] },
+  // kie.ai has no model list API: its models are listed in lib/kieModels.ts.
+  { id: 'kie', name: 'kie.ai', description: 'Generates a picture (10–60 s each).', defaultModel: KIE_DEFAULT_MODEL, suggestions: KIE_MODELS.map(m => m.id) },
 ];
 
 export const getTextProvider = (id: unknown): TextProviderInfo => TEXT_PROVIDERS.find(p => p.id === id) ?? TEXT_PROVIDERS[0];

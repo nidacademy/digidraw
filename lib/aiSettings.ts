@@ -28,7 +28,12 @@ export interface AiSettings {
   autoSwitch: boolean;
   /** Models each key can use, loaded when the key is added (not secret, just a cache). */
   modelLists: Partial<Record<ServiceId, { text: string[]; image: string[] }>>;
+  /** MODEL_LISTS_VERSION when the lists were loaded; older lists are loaded again. */
+  modelListsVersion: number;
 }
+
+/** Bump when the way model lists are read changes (2: Pollinations without video / SVG models, every kie.ai model). */
+export const MODEL_LISTS_VERSION = 2;
 
 export const DEFAULT_AI_SETTINGS: AiSettings = {
   keys: {},
@@ -38,6 +43,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   imageModels: {},
   autoSwitch: true,
   modelLists: {},
+  modelListsVersion: MODEL_LISTS_VERSION,
 };
 
 const strings = <K extends string>(raw: unknown, ok: (k: string) => boolean): Partial<Record<K, string>> => {
@@ -66,6 +72,7 @@ export function loadAiSettings(): AiSettings {
       imageModels: strings<ImageProviderId>(raw.imageModels, k => !!getImageProvider(k)),
       autoSwitch: raw.autoSwitch !== false,
       modelLists,
+      modelListsVersion: typeof raw.modelListsVersion === 'number' ? raw.modelListsVersion : 1,
     };
   } catch {
     return DEFAULT_AI_SETTINGS;

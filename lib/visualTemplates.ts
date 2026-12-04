@@ -153,12 +153,12 @@ and write defined terms as "Arabic name - English term" (e.g. "المسبب - Tr
 export const VISUAL_TEMPLATES: VisualTemplate[] = [
   {
     id: 'skairo',
-    name: 'Skairo Clean',
+    name: 'DigiDraw Clean',
     description: 'Colour-coded shapes, any diagram',
     icon: 'network',
     format: 'board',
     placeholder: 'e.g. How an e-commerce business works, from the customer order to delivery and support',
-    look: 'Hand-drawn Excalidraw diagram with rounded, colour-coded shapes: each kind of thing has its own colour and shape (people blue, systems violet, data red ellipses, decisions yellow diamonds). Sections sit in light dashed boxes.',
+    look: 'Hand-drawn whiteboard diagram with rounded, colour-coded shapes: each kind of thing has its own colour and shape (people blue, systems violet, data red ellipses, decisions yellow diamonds). Sections sit in light dashed boxes.',
     style: {},
   },
   {

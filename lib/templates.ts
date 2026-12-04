@@ -24,10 +24,10 @@ export type BoardTemplate = TemplateInfo &
 
 const BUILT_IN: BoardTemplate[] = [
   {
-    title: 'Youtube Template',
+    title: 'Video Course Handout',
     category: 'Course',
     description:
-      'The Arabic YouTube course handout: copper section labels, "Arabic - English" terms in navy, a contents list, pricing table, labelled screenshot, use-case tree and a bad/good prompt example. One frame per part.',
+      'The Arabic video course handout: copper section labels, "Arabic - English" terms in navy, a contents list, pricing table, labelled screenshot, use-case tree and a bad/good prompt example. One frame per part.',
     thumbnailColor: 'bg-amber-500/10 text-amber-600',
     sizeLabel: '9 pages',
     build: buildYoutubeTemplate,
@@ -36,7 +36,7 @@ const BUILT_IN: BoardTemplate[] = [
     title: 'Lesson (vertical)',
     category: 'Course',
     description:
-      'A tall course page in the n8n-lesson style: unit title, numbered agenda, definition, labelled screenshot, terms and a recap formula.',
+      'A tall course page in the Arabic lesson-board style: unit title, numbered agenda, definition, labelled screenshot, terms and a recap formula.',
     thumbnailColor: 'bg-brand-500/10 text-brand-600',
     sizeLabel: 'Vertical page',
     build: buildNidLesson,
@@ -66,7 +66,7 @@ const BUILT_IN: BoardTemplate[] = [
         { id: 'usersdb', kind: 'database', label: 'Users DB' },
         { id: 'ordersdb', kind: 'database', label: 'Orders DB' },
         { id: 'bus', kind: 'queue', label: 'Event Bus' },
-        { id: 'stripe', kind: 'external', label: 'Stripe' },
+        { id: 'stripe', kind: 'external', label: 'Payment\nProvider' },
         { id: 'notify', kind: 'service', label: 'Notification\nService' },
       ],
       edges: [
@@ -105,21 +105,21 @@ const BUILT_IN: BoardTemplate[] = [
     },
   },
   {
-    title: 'AWS Serverless Event-Driven System',
+    title: 'Serverless Event-Driven System',
     category: 'Software & Systems',
-    description: 'CDN-fronted SPA, API Gateway + Lambda, DynamoDB, and async processing through EventBridge and SQS.',
+    description: 'CDN-fronted web app, an API gateway with serverless functions, a NoSQL database, and async processing through an event bus and a queue.',
     thumbnailColor: 'bg-amber-500/10 text-amber-500',
     spec: {
       nodes: [
         { id: 'client', kind: 'client', label: 'Browser' },
-        { id: 'cdn', kind: 'storage', label: 'CloudFront + S3' },
+        { id: 'cdn', kind: 'storage', label: 'CDN + File\nStorage' },
         { id: 'apigw', kind: 'api', label: 'API Gateway' },
-        { id: 'fn', kind: 'service', label: 'Lambda: API' },
-        { id: 'ddb', kind: 'database', label: 'DynamoDB' },
-        { id: 'eb', kind: 'queue', label: 'EventBridge' },
-        { id: 'sqs', kind: 'queue', label: 'SQS' },
-        { id: 'worker', kind: 'service', label: 'Lambda: Worker' },
-        { id: 's3', kind: 'storage', label: 'S3 Reports' },
+        { id: 'fn', kind: 'service', label: 'Function: API' },
+        { id: 'ddb', kind: 'database', label: 'NoSQL\nDatabase' },
+        { id: 'eb', kind: 'queue', label: 'Event Bus' },
+        { id: 'sqs', kind: 'queue', label: 'Queue' },
+        { id: 'worker', kind: 'service', label: 'Function:\nWorker' },
+        { id: 's3', kind: 'storage', label: 'Report\nStorage' },
       ],
       edges: [
         { from: 'client', to: 'cdn' },
@@ -162,9 +162,9 @@ const BUILT_IN: BoardTemplate[] = [
     spec: {
       nodes: [
         { id: 'git', kind: 'client', label: 'git push' },
-        { id: 'ci', kind: 'service', label: 'GitHub Actions' },
+        { id: 'ci', kind: 'service', label: 'CI Server' },
         { id: 'test', kind: 'service', label: 'Lint + Tests' },
-        { id: 'build', kind: 'service', label: 'Docker Build' },
+        { id: 'build', kind: 'service', label: 'Container\nBuild' },
         { id: 'reg', kind: 'storage', label: 'Container\nRegistry' },
         { id: 'stg', kind: 'external', label: 'Staging' },
         { id: 'prod', kind: 'external', label: 'Production' },
@@ -182,7 +182,7 @@ const BUILT_IN: BoardTemplate[] = [
   {
     title: 'Real-time Chat Architecture',
     category: 'Software & Systems',
-    description: 'WebSocket servers behind a load balancer, Redis pub/sub fan-out and durable message storage.',
+    description: 'WebSocket servers behind a load balancer, pub/sub fan-out and durable message storage.',
     thumbnailColor: 'bg-violet-500/10 text-violet-500',
     spec: {
       nodes: [
@@ -190,7 +190,7 @@ const BUILT_IN: BoardTemplate[] = [
         { id: 'lb', kind: 'api', label: 'Load Balancer' },
         { id: 'ws1', kind: 'service', label: 'WS Server 1' },
         { id: 'ws2', kind: 'service', label: 'WS Server 2' },
-        { id: 'redis', kind: 'cache', label: 'Redis Pub/Sub' },
+        { id: 'redis', kind: 'cache', label: 'Pub/Sub\nCache' },
         { id: 'store', kind: 'database', label: 'Messages DB' },
       ],
       edges: [
@@ -226,35 +226,6 @@ const BUILT_IN: BoardTemplate[] = [
       ],
     },
   },
-  {
-    title: 'Product Launch Mind Map',
-    category: 'Brainstorming',
-    description: 'Central goal with workstreams branching out.',
-    thumbnailColor: 'bg-teal-500/10 text-teal-500',
-    spec: {
-      nodes: [
-        { id: 'goal', kind: 'note', label: 'Product Launch' },
-        { id: 'mkt', kind: 'service', label: 'Marketing' },
-        { id: 'eng', kind: 'service', label: 'Engineering' },
-        { id: 'sales', kind: 'service', label: 'Sales' },
-        { id: 'support', kind: 'service', label: 'Support' },
-        { id: 'mkt1', kind: 'note', label: 'Landing page\nPress kit' },
-        { id: 'eng1', kind: 'note', label: 'Feature freeze\nLoad testing' },
-        { id: 'sales1', kind: 'note', label: 'Pricing\nDemo script' },
-        { id: 'sup1', kind: 'note', label: 'Docs\nFAQ' },
-      ],
-      edges: [
-        { from: 'goal', to: 'mkt' },
-        { from: 'goal', to: 'eng' },
-        { from: 'goal', to: 'sales' },
-        { from: 'goal', to: 'support' },
-        { from: 'mkt', to: 'mkt1' },
-        { from: 'eng', to: 'eng1' },
-        { from: 'sales', to: 'sales1' },
-        { from: 'support', to: 'sup1' },
-      ],
-    },
-  },
 ];
 
 /** Every template: the framework library first, then the course and software templates. */
@@ -262,17 +233,8 @@ export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_
 
 /** Category order for the Templates Library filters. */
 export const TEMPLATE_CATEGORIES: string[] = [
-  'Research & Analysis',
-  'Strategy & Planning',
-  'Planners & Productivity',
-  'Agile Workflows',
-  'Meetings & Workshops',
-  'Brainstorming',
   'Diagramming',
-  'Wireframes',
-  'Education',
   'Explainers',
-  'Icebreakers & Games',
   'Software & Systems',
   'Course',
 ].filter(c => TEMPLATES.some(t => t.category === c));

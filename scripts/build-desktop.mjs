@@ -11,9 +11,9 @@
  *    Next leaves out on purpose.
  * 3. Packages it with electron-builder (config in package.json → "build").
  *
- * Result: dist-desktop/Skairo-<version>-arm64.dmg (and the .app under dist-desktop/mac-arm64),
- * dist-desktop/Skairo-<version>-Setup-x64.exe (and the app under dist-desktop/win-unpacked),
- * or dist-desktop/Skairo-<version>-x86_64.AppImage (and the app under dist-desktop/linux-unpacked).
+ * Result: dist-desktop/DigiDraw-<version>-arm64.dmg (and the .app under dist-desktop/mac-arm64),
+ * dist-desktop/DigiDraw-<version>-Setup-x64.exe (and the app under dist-desktop/win-unpacked),
+ * or dist-desktop/DigiDraw-<version>-x86_64.AppImage (and the app under dist-desktop/linux-unpacked).
  * Pass --dir to skip the installer and only make the app folder (faster).
  */
 import { spawnSync } from 'node:child_process';

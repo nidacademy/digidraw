@@ -1,6 +1,6 @@
 # Contributing
 
-Skairo is a private Nid Academy project. This guide is for people with access to the repository.
+DigiDraw is a private Nid Academy project. This guide is for people with access to the repository.
 
 ## Setup
 
@@ -14,7 +14,7 @@ Read [CLAUDE.md](CLAUDE.md) and [docs/architecture.md](docs/architecture.md) bef
 
 ## Workflow
 
-1. Branch from `master`: `feature/<short-name>`, `fix/<short-name>` or `docs/<short-name>`.
+1. Branch from `master`: `feature/<short-name>`, `fix/<short-name>` or `docs/<short-name>` (`release/<version>` for releases, see below).
 2. Keep each pull request to one change, and fill in the template.
 3. Run the checks below before pushing; CI runs them too.
 4. Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
@@ -49,12 +49,13 @@ AI providers, technical screen design and Mac app
 
 ## Releases
 
-1. Update the version in `package.json` and move **Unreleased** in `CHANGELOG.md` under the new version.
-2. Commit, then tag and push: `git tag v<version> && git push origin master v<version>`.
-3. The Release workflow (`.github/workflows/release.yml`) builds the Mac `.dmg` and the Windows `Setup-x64.exe` and attaches them to a draft release for the tag.
-4. Add the notes and publish it: `gh release edit v<version> --notes-file <notes.md> --draft=false`.
+1. Branch from `master` as `release/<version>`. Bump the version with `npm version <version> --no-git-tag-version` and move **Unreleased** in `CHANGELOG.md` into a dated section for the new version, with a compare link.
+2. Commit `package.json`, `package-lock.json` and `CHANGELOG.md` together as `DigiDraw <version>`, open a pull request and merge it.
+3. Tag the merge commit on `master` and push the tag: `git tag v<version> && git push origin v<version>`.
+4. The Release workflow (`.github/workflows/release.yml`) builds the Mac `.dmg`, the Windows `Setup-x64.exe` and the Linux `.AppImage` and attaches them to a draft release for the tag.
+5. Add the notes and publish it: `gh release edit v<version> --notes-file <notes.md> --draft=false --latest`.
 
-To build one app locally, run `npm run desktop:build` on that platform (`.dmg` on a Mac, `.exe` on Windows).
+To build one app locally, run `npm run desktop:build` on that platform (`.dmg` on a Mac, `.exe` on Windows, `.AppImage` on Linux).
 
 ## Secrets
 

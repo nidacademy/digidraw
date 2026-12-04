@@ -8,17 +8,20 @@ const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', displa
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Skairo · Ideas deserve a canvas.',
-  description: 'An intelligent visual workspace to sketch, think, design and create.',
+  title: 'DigiDraw · Think it. Prompt it. Draw it.',
+  applicationName: 'DigiDraw AI Whiteboard',
+  description: 'An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.',
   openGraph: {
-    title: 'Skairo · Ideas deserve a canvas.',
-    description: 'An intelligent visual workspace to sketch, think, design and create.',
+    title: 'DigiDraw · Think it. Prompt it. Draw it.',
+    description: 'An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.',
+    siteName: 'DigiDraw',
+    url: 'https://digidraw.si',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Skairo · Ideas deserve a canvas.',
-    description: 'An intelligent visual workspace to sketch, think, design and create.',
+    title: 'DigiDraw · Think it. Prompt it. Draw it.',
+    description: 'An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.',
   },
 };
 

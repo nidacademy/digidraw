@@ -70,7 +70,7 @@ export default function TemplateLibrary({ isDarkMode, onUse, variant = 'page' }:
         type="text"
         value={query}
         onChange={e => setQuery(e.target.value)}
-        placeholder="Search templates: SWOT, kanban, retro…"
+        placeholder="Search templates: flowchart, fishbone, org chart…"
         aria-label="Search templates"
         className="flex-1 min-w-0 bg-transparent outline-none text-sm placeholder:text-zinc-500"
       />
@@ -99,7 +99,7 @@ export default function TemplateLibrary({ isDarkMode, onUse, variant = 'page' }:
           </span>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Templates Library</h1>
           <p className={`max-w-2xl mx-auto text-base sm:text-lg leading-relaxed ${muted}`}>
-            Start from a ready-made board: strategy canvases, agile boards, research maps, workshops and more. Every template is fully
+            Start from a ready-made board: diagrams, explainers, software architecture and course pages. Every template is fully
             editable.
           </p>
           <div className="max-w-xl mx-auto pt-1">{search}</div>

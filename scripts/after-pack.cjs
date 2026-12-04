@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 exports.default = async function afterPack(context) {
-  // Mac: Skairo.app/Contents/Resources. Windows and Linux: resources/ next to the executable.
+  // Mac: DigiDraw.app/Contents/Resources. Windows and Linux: resources/ next to the executable.
   const resources =
     context.electronPlatformName === 'darwin'
       ? path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`, 'Contents', 'Resources')
