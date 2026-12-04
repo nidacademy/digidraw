@@ -34,12 +34,19 @@ const FONT_IDS: Record<FontKey, number> = {
   excalifont: FONT_FAMILY.Excalifont,
   sans: FONT_FAMILY['Liberation Sans'],
   comic: FONT_FAMILY['Comic Shanns'],
+  // DigiDraw's board fonts (lib/boardFonts.tsx), added to FONT_FAMILY by name.
+  geist: (FONT_FAMILY as Record<string, number>)['Geist'] ?? 218,
+  serif: (FONT_FAMILY as Record<string, number>)['Instrument Serif'] ?? 217,
+  mono: (FONT_FAMILY as Record<string, number>)['Geist Mono'] ?? 219,
 };
 const FONT_NAMES: Record<FontKey, string> = {
   nunito: 'Nunito',
   excalifont: 'Excalifont',
   sans: 'Liberation Sans',
   comic: 'Comic Shanns',
+  geist: 'Geist',
+  serif: 'Instrument Serif',
+  mono: 'Geist Mono',
 };
 
 /**
@@ -48,9 +55,10 @@ const FONT_NAMES: Record<FontKey, string> = {
  */
 export async function loadTemplateFonts(t: VisualTemplate, sample = 'Aa ب'): Promise<void> {
   try {
-    const name = FONT_NAMES[resolveStyle(t).font];
+    const s = resolveStyle(t);
+    const names = [...new Set([s.font, s.display ?? s.font].map(k => FONT_NAMES[k]))];
     await Promise.race([
-      document.fonts.load(`20px "${name}"`, sample),
+      Promise.all(names.map(name => document.fonts.load(`20px "${name}"`, sample))),
       new Promise(r => setTimeout(r, 2500)),
     ]);
   } catch {
@@ -218,6 +226,7 @@ class Composer {
   private s: VisualStyle;
   private font: number;
   private fontName: string;
+  private displayKey: FontKey;
   private ctx: CanvasRenderingContext2D | null;
   /** Node id -> its shape item (positions update as blocks move). */
   private shapes = new Map<string, ShapeItem>();
@@ -233,6 +242,7 @@ class Composer {
     this.s = resolveStyle(t);
     this.font = FONT_IDS[this.s.font];
     this.fontName = FONT_NAMES[this.s.font];
+    this.displayKey = this.s.display ?? this.s.font;
     this.ctx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
   }
 
@@ -242,9 +252,17 @@ class Composer {
 
   /* ----------------------------- Text ------------------------------ */
 
+  /** Title and headings use the display font; everything else the body font. */
+  private isDisplay(size: number) {
+    return this.displayKey !== this.s.font && size >= this.s.sizes.heading * 0.9;
+  }
+  private fontId(size: number) {
+    return this.isDisplay(size) ? FONT_IDS[this.displayKey] : this.font;
+  }
+
   private lineWidth(line: string, size: number) {
     if (!this.ctx) return line.length * size * 0.55;
-    this.ctx.font = `${size}px ${this.fontName}, Xiaolai, Segoe UI Emoji`;
+    this.ctx.font = `${size}px ${this.isDisplay(size) ? FONT_NAMES[this.displayKey] : this.fontName}, Xiaolai, Segoe UI Emoji`;
     return this.ctx.measureText(line).width;
   }
 
@@ -271,7 +289,7 @@ class Composer {
   /** Width and height Excalidraw gives this text. */
   private measure(text: string, size: number) {
     const [el] = convertToExcalidrawElements(
-      [{ type: 'text', x: 0, y: 0, text, fontSize: size, fontFamily: this.font } as ExcalidrawElementSkeleton],
+      [{ type: 'text', x: 0, y: 0, text, fontSize: size, fontFamily: this.fontId(size) } as ExcalidrawElementSkeleton],
       { regenerateIds: false },
     );
     return { w: el.width, h: el.height };
@@ -988,7 +1006,7 @@ class Composer {
           // Single lines are stored left-aligned (same look; Excalidraw's SVG export misplaces right-aligned RTL text).
           const stored = it.align === 'right' && !it.text.includes('\n') ? 'left' : it.align;
           skeletons.push({
-            type: 'text', id: it.id, x: it.x, y: it.y, text: it.text, fontSize: it.size, fontFamily: font,
+            type: 'text', id: it.id, x: it.x, y: it.y, text: it.text, fontSize: it.size, fontFamily: this.fontId(it.size),
             strokeColor: it.color, textAlign: stored, groupIds: groupOf(it.group),
             ...(it.custom ? { customData: it.custom } : {}),
           } as ExcalidrawElementSkeleton);

@@ -125,10 +125,10 @@ export function PreviewStage({
           compact ? 'inset-1.5' : 'inset-3 sm:inset-4'
         }`}
       >
-        {/* The canvas fonts aren't loaded outside the editor: draw the text in a clean sans instead of the browser's serif. */}
+        {/* The canvas's own fonts aren't loaded outside the editor: draw their text in a clean sans instead of the browser's serif. DigiDraw's board fonts (Geist, Instrument Serif) are on the page and keep theirs. */}
         <div
           ref={boardRef}
-          className={`absolute ${compact ? 'inset-1' : 'inset-2'} ${sans ? '[&_text]:[font-family:Nunito,ui-sans-serif,system-ui,sans-serif]' : ''}`}
+          className={`absolute ${compact ? 'inset-1' : 'inset-2'} ${sans ? "[&_text:not([font-family*='Geist']):not([font-family*='Instrument'])]:[font-family:Nunito,ui-sans-serif,system-ui,sans-serif]" : ''}`}
           aria-hidden
         />
         {state === 'idle' && <div className="absolute inset-0 animate-pulse bg-zinc-100" />}

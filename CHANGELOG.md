@@ -8,7 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - **Templates Library: 36 new templates** (62 in all). 24 more diagram types in Diagramming: sequence, state machine, class, entity relationship, data flow, dependency graph, deployment, layered architecture, mind map, timeline, Gantt, branch graph, kanban, customer journey, cycle, pyramid, 2×2 matrix, Sankey, treemap, and bar, line, pie, radar and heatmap charts. Three new categories: **One-page answers** (a tall page that answers a question: the conclusion first, then one panel per question), **Architecture Diagnosis** (dependency cycles, hotspots, layer rules and a findings report) and **Story walkthroughs** (numbered slides that walk through a diagram step by step; Present plays them in order).
 
+- **Editorial look**, adapted from the open-source diagram-design skill: a new **Editorial** AI style (light-grey paper, thin dark lines, one orange accent for what matters, serif title, sans names) and an **Editorial** category of 12 templates in that look (architecture, sequence, flowchart, state machine, priority matrix, timeline, layer stack, swim lanes, data model, pyramid, bar chart, steps). Three new board fonts come with it: Instrument Serif, Geist and Geist Mono.
+
 ### Changed
+- Straight up-and-down or side-to-side arrows in library templates now point exactly at their box instead of veering to one side.
 - **Generate with AI: choose the template by its picture.** The Template list is now a gallery with a preview of every AI style and library template, grouped by category, with search. The chosen template shows as a small picture in the dialog; Change opens the gallery again.
 
 ## [0.9.0] - 2026-12-04

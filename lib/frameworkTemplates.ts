@@ -63,6 +63,10 @@ interface BoxOpts {
   color?: string;
   align?: 'left' | 'center' | 'right';
   valign?: 'top' | 'middle' | 'bottom';
+  /** Label font (the board's own by default). */
+  font?: number;
+  /** Groups to put the shape in (moves with the rest of the group). */
+  groupIds?: string[];
 }
 
 type Head = 'arrow' | 'bar' | 'dot' | 'triangle' | 'triangle_outline' | 'diamond' | 'diamond_outline' | 'circle' | 'circle_outline' | null;
@@ -77,6 +81,8 @@ interface ArrowOpts {
   /** End arrowhead (default 'arrow'; null for none). */
   head?: Head;
   startHead?: Head;
+  /** Label font (the board's own by default). */
+  labelFont?: number;
 }
 
 /** A piece of a multi-colour line of text. */
@@ -130,12 +136,13 @@ export class Board {
         roughness: this.rough,
         roundness: o.square || type !== 'rectangle' ? null : { type: ADAPTIVE },
         opacity: o.opacity ?? 100,
+        ...(o.groupIds ? { groupIds: o.groupIds } : {}),
         ...(o.label
           ? {
               label: {
                 text: o.label,
                 fontSize: o.size ?? 16,
-                fontFamily: this.font,
+                fontFamily: o.font ?? this.font,
                 strokeColor: o.color ?? INK,
                 textAlign: o.align ?? 'center',
                 verticalAlign: o.valign ?? 'middle',
@@ -164,13 +171,30 @@ export class Board {
     return this.shape('diamond', x, y, w, h, o);
   }
 
-  text(x: number, y: number, text: string, o: { size?: number; color?: string; align?: 'left' | 'center' | 'right' } = {}) {
+  text(
+    x: number,
+    y: number,
+    text: string,
+    o: { size?: number; color?: string; align?: 'left' | 'center' | 'right'; font?: number; groupIds?: string[]; opacity?: number } = {},
+  ) {
     const size = o.size ?? 16;
     const lines = text.split('\n');
     const w = Math.max(...lines.map(l => l.length)) * size * 0.55;
     const h = lines.length * size * 1.25;
     this.push(
-      { type: 'text', id: nid(), x, y, text, fontSize: size, fontFamily: this.font, strokeColor: o.color ?? INK, textAlign: o.align ?? 'left' },
+      {
+        type: 'text',
+        id: nid(),
+        x,
+        y,
+        text,
+        fontSize: size,
+        fontFamily: o.font ?? this.font,
+        strokeColor: o.color ?? INK,
+        textAlign: o.align ?? 'left',
+        ...(o.groupIds ? { groupIds: o.groupIds } : {}),
+        ...(o.opacity ? { opacity: o.opacity } : {}),
+      },
       // Centre- and right-aligned text is anchored at x (Excalidraw offsets it by the width).
       o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x,
       y,
@@ -231,6 +255,12 @@ export class Board {
         y: sy,
         width: ex - sx,
         height: ey - sy,
+        // Explicit points: a straight vertical or horizontal arrow has a 0 width or
+        // height, which the converter replaces with its default length.
+        points: [
+          [0, 0],
+          [ex - sx, ey - sy],
+        ],
         strokeColor: o.color ?? '#868e96',
         strokeWidth: o.width ?? 2,
         strokeStyle: o.dashed ? 'dashed' : 'solid',
@@ -239,7 +269,7 @@ export class Board {
         endArrowhead: o.head === undefined ? 'arrow' : o.head,
         start: { id: from },
         end: { id: to },
-        ...(o.label ? { label: { text: o.label, fontSize: o.labelSize ?? 14, fontFamily: this.font, strokeColor: o.labelColor ?? SOFT } } : {}),
+        ...(o.label ? { label: { text: o.label, fontSize: o.labelSize ?? 14, fontFamily: o.labelFont ?? this.font, strokeColor: o.labelColor ?? SOFT } } : {}),
       },
       Math.min(sx, ex),
       Math.min(sy, ey),
@@ -265,7 +295,7 @@ export class Board {
         roughness: this.rough,
         startArrowhead: o.startHead ?? null,
         endArrowhead: o.head === undefined ? 'arrow' : o.head,
-        ...(o.label ? { label: { text: o.label, fontSize: o.labelSize ?? 14, fontFamily: this.font, strokeColor: o.labelColor ?? SOFT } } : {}),
+        ...(o.label ? { label: { text: o.label, fontSize: o.labelSize ?? 14, fontFamily: o.labelFont ?? this.font, strokeColor: o.labelColor ?? SOFT } } : {}),
       },
       Math.min(x, x + dx),
       Math.min(y, y + dy),
@@ -341,6 +371,17 @@ export class Board {
       cx += w + gap;
     });
     return cx - gap - x;
+  }
+
+  /** A borderless background under everything drawn so far, `pad` beyond it on every side. */
+  underlay(fill: string, pad = 40) {
+    const id = nid();
+    const x = X0 - pad;
+    const y = Y0 - pad;
+    const sk = { type: 'rectangle', id, x, y, width: this.x1 - x + pad, height: this.y1 - y + pad, strokeColor: 'transparent', backgroundColor: fill, fillStyle: 'solid', strokeWidth: 1, roughness: 0, roundness: null, locked: false };
+    this.items.unshift(sk as unknown as Sk);
+    this.kids.unshift(id);
+    this.bounds.unshift({ x, y, w: sk.width, h: sk.height });
   }
 
   /** The converted elements without a wrapping frame (library pieces, boards made of `section`s). */
