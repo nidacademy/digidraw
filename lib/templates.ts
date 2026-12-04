@@ -6,7 +6,7 @@ import { FRAMEWORK_TEMPLATES } from '@/lib/frameworkTemplates';
 import { EXPLAINER_TEMPLATES } from '@/lib/explainerTemplates';
 import { DIAGRAM_TEMPLATES } from '@/lib/diagramTemplates';
 import { ANSWER_TEMPLATES } from '@/lib/answerTemplates';
-import { EDITORIAL_TEMPLATES } from '@/lib/editorialTemplates';
+import { DIAGRAM_DESIGN_TEMPLATES } from '@/lib/diagramDesign';
 import { buildYoutubeTemplate } from '@/lib/youtubeTemplate';
 
 interface TemplateInfo {
@@ -232,12 +232,12 @@ const BUILT_IN: BoardTemplate[] = [
 ];
 
 /** Every template: the framework library and diagram types first, then editorial boards, answers, diagnosis and stories, then the rest. */
-export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...DIAGRAM_TEMPLATES, ...EDITORIAL_TEMPLATES, ...ANSWER_TEMPLATES, ...EXPLAINER_TEMPLATES, ...BUILT_IN];
+export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...DIAGRAM_TEMPLATES, ...DIAGRAM_DESIGN_TEMPLATES, ...ANSWER_TEMPLATES, ...EXPLAINER_TEMPLATES, ...BUILT_IN];
 
 /** Category order for the Templates Library filters. */
 export const TEMPLATE_CATEGORIES: string[] = [
   'Diagramming',
-  'Editorial',
+  'Diagram Design',
   'One-page answers',
   'Architecture Diagnosis',
   'Story walkthroughs',

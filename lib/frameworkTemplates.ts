@@ -207,7 +207,7 @@ export class Board {
     x: number,
     y: number,
     points: [number, number][],
-    o: { color?: string; width?: number; dashed?: boolean; fill?: string; curved?: boolean } = {},
+    o: { color?: string; width?: number; dashed?: boolean; fill?: string; curved?: boolean; opacity?: number; groupIds?: string[] } = {},
   ) {
     const xs = points.map(p => p[0]);
     const ys = points.map(p => p[1]);
@@ -225,6 +225,8 @@ export class Board {
         // A closed polygon (first point = last point) with a fill is drawn filled.
         ...(o.fill ? { backgroundColor: o.fill, fillStyle: 'solid' } : {}),
         roundness: o.curved ? { type: 2 } : null,
+        ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
+        ...(o.groupIds ? { groupIds: o.groupIds } : {}),
       },
       x + Math.min(...xs),
       y + Math.min(...ys),

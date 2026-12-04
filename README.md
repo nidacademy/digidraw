@@ -94,7 +94,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
   </tr>
   <tr>
     <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
-    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 109 ready-made boards in 13 categories.</sub></td>
+    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 189 ready-made boards in 13 categories.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>

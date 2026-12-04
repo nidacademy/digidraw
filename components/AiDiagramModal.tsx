@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { GalleryHorizontal, Image as ImageIcon, Languages, LayoutTemplate, Loader2, Play, Sparkles, X, Zap } from 'lucide-react';
+import { OLD_EDITORIAL_TITLES } from '@/lib/diagramDesign';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { sanitizeComposition } from '@/lib/composition';
@@ -36,6 +37,7 @@ interface AiDiagramModalProps {
 /** A library template the AI fills (by title), or null for an AI style. */
 /** Library templates renamed since a choice may have been saved. */
 const RENAMED_BOARDS: Record<string, string> = {
+  ...OLD_EDITORIAL_TITLES,
   'Youtube Template': 'Video Course Handout',
   'AWS Serverless Event-Driven System': 'Serverless Event-Driven System',
 };
