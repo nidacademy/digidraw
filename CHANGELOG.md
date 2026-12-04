@@ -1,9 +1,11 @@
 # Changelog
 
-All notable changes to Skairo are listed here, newest first.
+All notable changes to DigiDraw (called Skairo up to 0.8) are listed here, newest first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.9.0] - 2026-12-04
 
 ### Changed
 - **Templates Library: 26 templates in 4 categories** (Diagramming, Explainers, Software & Systems, Course). The Research & Analysis, Strategy & Planning, Planners & Productivity, Agile Workflows, Meetings & Workshops, Brainstorming, Wireframes, Education and Icebreakers & Games categories were removed (74 templates), and Visualize no longer offers those boards as frameworks.
@@ -15,17 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Board files are `.digidraw`**: Save to file (⌘S) and My Whiteboards download `.digidraw`; Open a board file (⌘O) opens `.digidraw` and older `.excalidraw` files. Backups are named `digidraw-backup-<date>.json`.
 - **Settings → Customization** now offers only the accent colour and the interface font; the app's name, tagline and logo are DigiDraw's and can no longer be changed (custom ones saved earlier are no longer used).
 - The editor no longer names the drawing engine anywhere: its menus, dialogs and font names use DigiDraw's own wording, the Help dialog's outside links are gone, and the Library's ✨ tab keeps the curated packs without the link to the outside catalog.
+- **Font family option**: the quick picks and the "more fonts" button sit on one row (the third button used to wrap), the button lights up when the text uses a font from the menu, and the menu has the panel's look, with each font written in itself and no stray quote marks around names such as "Lilita One".
 
 ### Added
 - **Choose the picture model in Settings → AI integration → Pictures**, next to the service, like the text model: every model your key can use is listed, grouped by maker, with a Reload button and an option to type any other model id. kie.ai now offers all 40 of its text-to-image models (Nano Banana 2/Pro, Imagen 4, GPT Image, Seedream, Flux, Qwen, Grok, Ideogram, Kling…), each sent with the settings that model expects.
-- **Linux app**: Skairo for 64-bit Linux as an AppImage (`Skairo-<version>-x86_64.AppImage`), built with every release next to the Mac and Windows apps.
+- **Linux app**: DigiDraw for 64-bit Linux as an AppImage (`DigiDraw-<version>-x86_64.AppImage`), built with every release next to the Mac and Windows apps.
 - **12 more fonts for board text** (Font family → the "more fonts" button): Arabic fonts Cairo, Tajawal, Amiri, Aref Ruqaa and Lalezar (tagged "عربي"), plus Inter, Caveat, Patrick Hand, Permanent Marker, Playfair Display, Merriweather and JetBrains Mono. They come with the app, so they also work offline in the desktop app. Boards that use them show Excalidraw's default font when opened outside Skairo.
-
 - **Text format bar**: while you type or when text is selected, a compact Word-style panel appears beside it, on its left (on its right when the text is at the left edge); drag its grip to put it anywhere (it stays there; double-click the grip to bring it back beside the text). It has font (each shown in itself, Arabic fonts tagged), size (− / +, S M L XL or any number), bold and italic (⌘B / ⌘I; in a font without them, such as the default Hand-drawn, they offer the fonts that have them), text colour, highlight, left / centre / right alignment, right-to-left / left-to-right and line spacing. Changes apply to the whole text box (or to every selected text) and typing carries on. A highlight is a soft box behind the text that follows it; on a label inside a shape it fills the shape.
 - **Text styles, format painter, clear formatting and lists** in the text panel: a Styles menu (Title, Heading, Subheading, Body, Caption, Quote, plus your own styles saved from a text you formatted); a format painter (click it, then click another text to copy the format; double-click it to paint several, Esc stops); Clear formatting (back to the default: Comic Shanns, 20, black, no highlight or list); new text starts in Comic Shanns; bulleted and numbered lists, where Enter adds the next bullet or number and the numbering is kept right.
-
-### Changed
-- **Font family option**: the quick picks and the "more fonts" button sit on one row (the third button used to wrap), the button lights up when the text uses a font from the menu, and the menu has the panel's look, with each font written in itself and no stray quote marks around names such as "Lilita One".
 
 ### Fixed
 - Pollinations' picture models no longer include video, SVG and animated GIF models, which can't fill a picture box.
@@ -153,7 +152,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/nidacademy/skairo/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nidacademy/skairo/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/nidacademy/skairo/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/nidacademy/skairo/compare/v0.5.2...v0.6.0
