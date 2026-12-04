@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
 ### Added
 - **Desktop app updates.** The app checks GitHub Releases when it starts and every few hours. When a newer version is out, **Update available** appears in the sidebar above Settings, with the version; its panel shows what changed and downloads the update with a progress bar. On Windows it installs and restarts by itself; on the Mac it opens the new version for you to drag into Applications (the app is not signed with an Apple Developer ID, which a silent Mac update requires); an AppImage replaces itself and restarts. Every download is checked against the release before it is used. Settings → About has **Check for updates**.
 - **Templates Library: 36 new templates** (62 in all). 24 more diagram types in Diagramming: sequence, state machine, class, entity relationship, data flow, dependency graph, deployment, layered architecture, mind map, timeline, Gantt, branch graph, kanban, customer journey, cycle, pyramid, 2×2 matrix, Sankey, treemap, and bar, line, pie, radar and heatmap charts. Three new categories: **One-page answers** (a tall page that answers a question: the conclusion first, then one panel per question), **Architecture Diagnosis** (dependency cycles, hotspots, layer rules and a findings report) and **Story walkthroughs** (numbered slides that walk through a diagram step by step; Present plays them in order).
@@ -171,7 +173,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/nidacademy/skairo/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/nidacademy/skairo/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nidacademy/skairo/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/nidacademy/skairo/compare/v0.6.0...v0.7.0
