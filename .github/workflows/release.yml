@@ -4,6 +4,13 @@ name: Release
 # per platform, so the Windows and Linux apps can't be built on a Mac).
 # - Push a tag v<version>: builds all three and attaches them to a draft release for that tag.
 # - Run it by hand (Actions → Release → Run workflow): builds all three as workflow artifacts only.
+#
+# The installed apps update from these releases (electron/updater.cjs): once a release
+# is published (not a draft), every copy sees its tag as the latest version, downloads
+# its installer and checks it against the SHA-256 digest GitHub lists for each asset.
+# Keep the installer names (DigiDraw-<version>-arm64.dmg, -Setup-x64.exe, -x86_64.AppImage):
+# the app finds its installer by them. The release notes, shown in the app's update
+# panel, are the version's section of CHANGELOG.md.
 
 on:
   push:
@@ -55,6 +62,10 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -65,9 +76,17 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ls -l out
+          # The notes: CHANGELOG.md's "## [X.Y.Z]" section, without its heading.
+          awk -v v="${TAG#v}" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on && /^\[[^]]+\]: / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md for what changed." > notes.md
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber -R "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" out/* --draft --title "DigiDraw ${TAG#v}" \
-              --notes "Release notes to follow." -R "$GITHUB_REPOSITORY"
+              --notes-file notes.md -R "$GITHUB_REPOSITORY"
           fi
