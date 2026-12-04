@@ -14,6 +14,7 @@ import AiTemplatePicker, { TemplateChoice } from '@/components/AiTemplatePicker'
 import { makeWalkthrough, WalkthroughError } from '@/lib/walkthrough';
 import { applySlots, collectSlots } from '@/lib/templateSlots';
 import { buildCourse } from '@/lib/courseBuild';
+import { prepareAdaptive } from '@/lib/templateAdapt';
 import type { CourseContent } from '@/lib/courseContent';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
 import {
@@ -218,8 +219,38 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
         return;
       }
 
+      // Story walkthroughs are scenes of one diagram, like walkthrough decks: they keep the slot fill.
+      const adaptive = board && board.category !== 'Story walkthroughs' ? prepareAdaptive(templateElements(board)) : null;
+      if (board && adaptive) {
+        // The template's structure follows the content: the AI plans the pages and
+        // how many items each list needs, and the template is rebuilt to that plan.
+        const res = await fetch('/api/ai/adapt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: textToUse,
+            template: { title: board.title, category: board.category, description: board.description },
+            outline: adaptive.outline,
+            language,
+            length,
+            providers: textProviderChain(ai),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to write the template');
+        const done = finish(adaptive.build(data.pages ?? []), isRtl(language, textToUse));
+        onInsert(done.elements);
+        if (done.note) {
+          setError(done.note);
+          return;
+        }
+        setPrompt('');
+        onClose();
+        return;
+      }
+
       if (board) {
-        // The template as on the Templates screen, its text rewritten about the subject.
+        // Walkthrough decks: the template as on the Templates screen, its text rewritten about the subject.
         const base = templateElements(board);
         const plan = collectSlots(base);
         const res = await fetch('/api/ai/fill', {
@@ -371,7 +402,9 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                   {board?.course
                     ? `${board.description} The AI plans the course around your subject: how many pages, and which parts each needs (terms, tables, screenshots, trees, steps, examples). This template's code draws it in its own style.`
                     : board
-                    ? `${board.description} The AI writes every text of this template about your subject; its layout, pages and colours stay as they are.`
+                    ? board.category === 'Story walkthroughs' || /step by step/i.test(board.title)
+                      ? `${board.description} The AI writes every scene of this walkthrough about your subject; its diagram, scenes and colours stay as they are.`
+                      : `${board.description} The AI adapts this template to your subject: where it has lists, columns or tables, it decides how many items each needs, and it writes every text. The look stays the template's.`
                     : `${template.description}. The AI chooses the structure; the style sets colours, shapes and fonts.`}
                 </p>
                 {!board && (
@@ -440,7 +473,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                 )}
               </div>
 
-              <div className={`grid gap-3 ${board && !board.course ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
                 <div>
                   <label htmlFor="ai-language" className={label}>
                     <Languages className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
@@ -460,7 +493,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                     ))}
                   </select>
                 </div>
-                {(!board || board.course) && (
+                {(
                   <div>
                     <span className={label}>Length</span>
                     <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">

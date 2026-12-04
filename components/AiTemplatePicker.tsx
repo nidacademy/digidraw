@@ -144,7 +144,7 @@ export function TemplateChoice({
             ? 'AI style · the AI plans the layout'
             : item.group === 'Course'
               ? 'Course · the AI plans the pages, the template draws them'
-              : `${item.group} · the AI fills this template`}
+              : `${item.group} · the AI adapts this template`}
         </span>
       </span>
       <span className="shrink-0 text-xs font-semibold text-brand-600 group-hover:underline">Change</span>
@@ -208,7 +208,7 @@ export default function AiTemplatePicker({
               ? 'AI styles set the look; the AI plans the layout from your description.'
               : group === 'Course' && !q
                 ? 'Course templates adapt to your subject: the AI plans the pages and their parts, the template sets the look.'
-                : 'Library templates keep their layout; the AI rewrites every text about your subject.'}
+                : 'Library templates keep their look; the AI adapts their lists, columns and pages to your subject.'}
           </p>
         </div>
       </div>
