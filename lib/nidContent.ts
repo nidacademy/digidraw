@@ -152,10 +152,10 @@ export const DEFAULT_NID_STRIP: NidStripContent = {
       heading: 'الأدوات التي سنستخدمها',
       layout: 'tools',
       items: [
-        { label: 'Google Trends', text: 'يساعدكم على معرفة ما إذا كان الجمهور مهتمًا بالمجال.' },
-        { label: 'Semrush', text: 'يساعدكم على اكتشاف المواقع الناجحة وفهم كيف تربح.' },
-        { label: 'Reddit', text: 'يساعدكم على فهم أسئلة الجمهور ومشكلاته.' },
-        { label: 'Pinterest', text: 'يساعدكم على اكتشاف المواضيع الأكثر انتشارًا.' },
+        { label: 'Search trends tool', text: 'يساعدكم على معرفة ما إذا كان الجمهور مهتمًا بالمجال.' },
+        { label: 'SEO analysis tool', text: 'يساعدكم على اكتشاف المواقع الناجحة وفهم كيف تربح.' },
+        { label: 'Discussion forums', text: 'يساعدكم على فهم أسئلة الجمهور ومشكلاته.' },
+        { label: 'Visual discovery sites', text: 'يساعدكم على اكتشاف المواضيع الأكثر انتشارًا.' },
       ],
     },
     {

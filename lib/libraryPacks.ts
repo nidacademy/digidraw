@@ -33,8 +33,8 @@ const LEGACY_INSTALLED_KEY = 'skairo_installed_libraries_v1';
 
 const builtInPack = (): LibraryPack => ({
   id: SKAIRO_PACK_ID,
-  name: 'Skairo shapes',
-  author: 'Skairo',
+  name: 'DigiDraw shapes',
+  author: 'DigiDraw',
   itemIds: NODE_KINDS.map(kind => `skairo-${kind}`),
   addedAt: 0,
 });
@@ -44,7 +44,7 @@ const NID_PACK_SEEDED_KEY = 'packSeeded:nid-v1';
 const nidPack = (): LibraryPack => ({
   id: NID_PACK_ID,
   name: 'Course pieces',
-  author: 'Skairo',
+  author: 'DigiDraw',
   itemIds: NID_ITEM_IDS,
   addedAt: 1,
 });
@@ -54,7 +54,7 @@ const EXPLAINER_PACK_SEEDED_KEY = 'packSeeded:explainer-v1';
 const explainerPack = (): LibraryPack => ({
   id: EXPLAINER_PACK_ID,
   name: 'Explainer pieces',
-  author: 'Skairo',
+  author: 'DigiDraw',
   itemIds: EXPLAINER_ITEM_IDS,
   addedAt: 2,
 });
@@ -85,7 +85,10 @@ export function loadPacks(): Promise<void> {
     try {
       const stored = await idbGet<LibraryPack[]>(IDB_KEY);
       if (stored?.length) {
-        packs = stored.some(p => p.id === SKAIRO_PACK_ID) ? stored : [builtInPack(), ...stored];
+        // Built-in packs take their current name (older versions saved "Skairo shapes").
+        const builtIn = new Map([builtInPack(), nidPack(), explainerPack()].map(p => [p.id, p]));
+        const named = stored.map(p => (builtIn.has(p.id) ? { ...p, name: builtIn.get(p.id)!.name, author: builtIn.get(p.id)!.author } : p));
+        packs = named.some(p => p.id === SKAIRO_PACK_ID) ? named : [builtInPack(), ...named];
         listeners.forEach(fn => fn());
       } else {
         setPacks([builtInPack()]);

@@ -2,30 +2,24 @@
 
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { Check, ExternalLink, Loader2, Plus } from 'lucide-react';
+import { Check, Loader2, Plus } from 'lucide-react';
 import {
-  LIBRARY_CATALOG_URL,
   RECOMMENDED_LIBRARIES,
   libraryFileUrl,
   type RecommendedLibrary,
 } from '@/lib/recommendedLibraries';
 import { addPack, getPacks, loadPacks, subscribePacks } from '@/lib/libraryPacks';
 
-/** URL of the catalog that sends "Add to library" back to this app (see useHandleLibrary). */
-export function libraryBrowseUrl(api: ExcalidrawImperativeAPI, theme: 'light' | 'dark') {
-  const referrer = encodeURIComponent(window.location.origin + window.location.pathname);
-  return `${LIBRARY_CATALOG_URL}?target=_self&referrer=${referrer}&useHash=true&token=${api.id}&theme=${theme}&version=2`;
-}
-
 interface Props {
   api: ExcalidrawImperativeAPI | null;
   isDarkMode: boolean;
-  /** Called before leaving the page for the catalog, so pending edits are saved. */
-  onBeforeBrowse: () => void;
 }
 
-/** "Recommended" tab of the Library sidebar: one-click install of curated community libraries. */
-export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse }: Props) {
+/**
+ * "Recommended" tab of the Library sidebar: one-click install of curated community
+ * libraries (fetched in the background; no link to the catalog's own website).
+ */
+export default function LibraryRecommendations({ api, isDarkMode }: Props) {
   const packs = useSyncExternalStore(subscribePacks, getPacks, getPacks);
   const installed = new Set(packs.map(p => p.id));
   const [busy, setBusy] = useState<string | null>(null);
@@ -52,19 +46,13 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
     }
   };
 
-  const browseAll = () => {
-    if (!api) return;
-    onBeforeBrowse();
-    window.location.href = libraryBrowseUrl(api, isDarkMode ? 'dark' : 'light');
-  };
-
   const muted = isDarkMode ? 'text-zinc-400' : 'text-ink-soft';
   const card = isDarkMode ? 'bg-night-3/60 hover:bg-night-3' : 'bg-cream hover:bg-sand/60';
 
   return (
     <div className="h-full overflow-y-auto px-3 pb-6 pt-1" style={{ fontFamily: 'var(--ui-font)' }}>
       <p className={`text-xs leading-relaxed mb-3 ${muted}`}>
-        Shape packs from the Excalidraw community. Each one you add gets its own section in your Library and is
+        Shape packs made by the community. Each one you add gets its own section in your Library and is
         saved in this browser.
       </p>
 
@@ -117,20 +105,6 @@ export default function LibraryRecommendations({ api, isDarkMode, onBeforeBrowse
           </ul>
         </section>
       ))}
-
-      <button
-        onClick={browseAll}
-        disabled={!api}
-        className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border transition-colors ${
-          isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
-        }`}
-      >
-        <ExternalLink className="w-3.5 h-3.5" />
-        Browse all 230+ community libraries
-      </button>
-      <p className={`text-[10px] text-center mt-2 ${muted}`}>
-        Click &ldquo;Add to Excalidraw&rdquo; on any library and it comes back here.
-      </p>
     </div>
   );
 }

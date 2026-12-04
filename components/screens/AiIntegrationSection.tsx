@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, ExternalLink, Eye, EyeOff, Image as ImageIcon, KeyRound, Loader2, Shuffle, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Eye, EyeOff, Image as ImageIcon, KeyRound, Loader2, RefreshCw, Shuffle, Sparkles, XCircle } from 'lucide-react';
 import {
   getImageProvider,
   getTextProvider,
@@ -12,7 +12,8 @@ import {
   type ServiceId,
   type TextProviderId,
 } from '@/lib/aiProviders';
-import { loadAiSettings, saveAiSettings, type AiSettings } from '@/lib/aiSettings';
+import { loadAiSettings, MODEL_LISTS_VERSION, saveAiSettings, type AiSettings } from '@/lib/aiSettings';
+import { getKieModel } from '@/lib/kieModels';
 import { Panel, techStyles } from '@/components/screens/techUi';
 
 interface Props {
@@ -54,7 +55,13 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
       if (latest.current.keys[id]?.trim() !== apiKey) return;
       setTests(t => ({ ...t, [id]: { busy: false, ok: !!data.ok, message: data.message || (data.ok ? 'Key works.' : 'Key rejected.') } }));
       const list = (v: unknown) => (Array.isArray(v) ? v.filter((m): m is string => typeof m === 'string') : []);
-      if (data.ok) update(s => ({ ...s, modelLists: { ...s.modelLists, [id]: { text: list(data.models), image: list(data.imageModels) } } }));
+      if (data.ok) {
+        update(s => ({
+          ...s,
+          modelLists: { ...s.modelLists, [id]: { text: list(data.models), image: list(data.imageModels) } },
+          modelListsVersion: MODEL_LISTS_VERSION,
+        }));
+      }
     } catch {
       setTests(t => ({ ...t, [id]: { busy: false, ok: false, message: 'Could not reach the app server.' } }));
     }
@@ -68,12 +75,13 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
     if (value.trim().length >= 8) timers.current[id] = setTimeout(() => test(id, value), 900);
   };
 
-  // Keys saved before model lists existed: load their models once.
+  // Keys without a model list, or with one loaded by an older version: load their models once.
   useEffect(() => {
     const pending = timers.current;
     const s = latest.current;
+    const stale = s.modelListsVersion < MODEL_LISTS_VERSION;
     for (const svc of SERVICES) {
-      if (s.keys[svc.id] && !s.modelLists[svc.id] && svc.id !== 'pexels') pending[svc.id] = setTimeout(() => test(svc.id), 300);
+      if (s.keys[svc.id] && (stale || !s.modelLists[svc.id]) && svc.id !== 'pexels') pending[svc.id] = setTimeout(() => test(svc.id), 300);
     }
     return () => Object.values(pending).forEach(t => clearTimeout(t));
     // Mount only.
@@ -86,8 +94,16 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
     return loaded?.length ? loaded : getTextProvider(id).suggestions;
   };
   const imageModelsOf = (id: ImageProviderId) => {
-    const loaded = settings.modelLists[id]?.image;
+    // kie.ai has no model list API: its list is the one in lib/kieModels.ts.
+    const loaded = id === 'kie' ? undefined : settings.modelLists[id]?.image;
     return loaded?.length ? loaded : (getImageProvider(id)?.suggestions ?? []);
+  };
+  /** How the model list was found, under each picker. */
+  const listNote = (id: ServiceId, count: number, hasKey: boolean) => {
+    if (tests[id]?.busy) return 'Loading the models your key can use…';
+    if (id === 'kie') return `${count} picture models (every kie.ai text-to-image model).`;
+    if (settings.modelLists[id]) return `${count} models loaded from your key.`;
+    return hasKey ? 'Suggested models: press Reload to load all of them.' : 'Suggested models: add a key below to load all of them.';
   };
 
   const ts = techStyles(isDarkMode);
@@ -132,19 +148,21 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
           </select>
-          <label htmlFor="ai-text-model" className={label}>Model</label>
-          <input
+          <ModelPicker
             id="ai-text-model"
-            list="ai-text-models"
+            label="Default text model"
             value={settings.textModels[text.id] ?? ''}
-            onChange={e => update(s => ({ ...s, textModels: { ...s.textModels, [text.id]: e.target.value } }))}
-            placeholder={text.defaultModel}
-            spellCheck={false}
-            className={`${field} w-full`}
+            defaultModel={text.defaultModel}
+            models={textModelsOf(text.id)}
+            groupOf={vendorOf}
+            loading={!!tests[text.id]?.busy}
+            note={listNote(text.id, textModelsOf(text.id).length, !!settings.keys[text.id])}
+            onReload={settings.keys[text.id] ? () => test(text.id) : undefined}
+            onChange={v => update(s => ({ ...s, textModels: { ...s.textModels, [text.id]: v } }))}
+            className={field}
+            labelClass={label}
+            muted={ts.faint}
           />
-          <datalist id="ai-text-models">
-            {textModelsOf(text.id).map(m => <option key={m} value={m} />)}
-          </datalist>
           {textKeyMissing && <p className="mt-2 text-xs font-semibold text-red-500">Add a {text.name} key below.</p>}
         </div>
 
@@ -165,22 +183,25 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
               <option key={p.id} value={p.id}>{p.name}: {p.description}</option>
             ))}
           </select>
-          {image?.defaultModel && (
-            <>
-              <label htmlFor="ai-image-model" className={label}>Model</label>
-              <input
-                id="ai-image-model"
-                list="ai-image-models"
-                value={settings.imageModels[image.id] ?? ''}
-                onChange={e => update(s => ({ ...s, imageModels: { ...s.imageModels, [image.id]: e.target.value } }))}
-                placeholder={image.defaultModel}
-                spellCheck={false}
-                className={`${field} w-full`}
-              />
-              <datalist id="ai-image-models">
-                {imageModelsOf(image.id).map(m => <option key={m} value={m} />)}
-              </datalist>
-            </>
+          {image?.defaultModel ? (
+            <ModelPicker
+              id="ai-image-model"
+              label="Default picture model"
+              value={settings.imageModels[image.id] ?? ''}
+              defaultModel={image.defaultModel}
+              models={imageModelsOf(image.id)}
+              labelOf={image.id === 'kie' ? m => getKieModel(m)?.name ?? m : undefined}
+              groupOf={image.id === 'kie' ? m => getKieModel(m)?.group : vendorOf}
+              loading={!!tests[image.id]?.busy}
+              note={listNote(image.id, imageModelsOf(image.id).length, !!settings.keys[image.id])}
+              onReload={image.id !== 'kie' && settings.keys[image.id] ? () => test(image.id) : undefined}
+              onChange={v => update(s => ({ ...s, imageModels: { ...s.imageModels, [image.id]: v } }))}
+              className={field}
+              labelClass={label}
+              muted={ts.faint}
+            />
+          ) : (
+            image && <p className={`text-xs ${muted}`}>{image.name} searches stock photos, so there is no model to choose.</p>
           )}
           {imageKeyMissing && <p className="mt-2 text-xs font-semibold text-red-500">Add a {image.name} key below.</p>}
         </div>
@@ -198,7 +219,7 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
           <span className="block text-sm font-bold">Switch automatically when busy</span>
           <span className={`block text-xs leading-snug ${muted}`}>
             {settings.autoSwitch
-              ? `When ${text.name} or its model is busy, Skairo tries its other models, then every other service with a key, so generating doesn't stop.`
+              ? `When ${text.name} or its model is busy, DigiDraw tries its other models, then every other service with a key, so generating doesn't stop.`
               : `Only ${text.name} with the chosen model is used; when it is busy, generating stops with an error.`}
           </span>
         </span>
@@ -225,7 +246,6 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
           const inUse = hasKey && (settings.textProvider === svc.id || settings.imageProvider === svc.id);
           const textInfo = TEXT_PROVIDERS.find(p => p.id === svc.id);
           const imageInfo = IMAGE_PROVIDERS.find(p => p.id === svc.id && p.defaultModel);
-          const loading = t?.busy && !settings.modelLists[svc.id];
           return (
             <div key={svc.id} className={inner}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2">
@@ -274,35 +294,16 @@ export default function AiIntegrationSection({ isDarkMode }: Props) {
                   <span className="break-words min-w-0">{t.message}</span>
                 </p>
               )}
-              {hasKey && (textInfo || imageInfo) && (
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {textInfo && (
-                    <ModelPicker
-                      id={`ai-default-text-${svc.id}`}
-                      label="Default text model"
-                      value={settings.textModels[textInfo.id] ?? ''}
-                      defaultModel={textInfo.defaultModel}
-                      models={textModelsOf(textInfo.id)}
-                      loading={!!loading}
-                      onChange={v => update(s => ({ ...s, textModels: { ...s.textModels, [textInfo.id]: v } }))}
-                      className={field}
-                      labelClass={label}
-                    />
-                  )}
-                  {imageInfo && (
-                    <ModelPicker
-                      id={`ai-default-image-${svc.id}`}
-                      label="Default picture model"
-                      value={settings.imageModels[imageInfo.id] ?? ''}
-                      defaultModel={imageInfo.defaultModel}
-                      models={imageModelsOf(imageInfo.id)}
-                      loading={!!loading}
-                      onChange={v => update(s => ({ ...s, imageModels: { ...s.imageModels, [imageInfo.id]: v } }))}
-                      className={field}
-                      labelClass={label}
-                    />
-                  )}
-                </div>
+              {hasKey && settings.modelLists[svc.id] && (textInfo || imageInfo) && (
+                <p className={`mt-2 text-[12px] ${ts.faint}`}>
+                  {[
+                    textInfo && `${textModelsOf(textInfo.id).length} text models`,
+                    imageInfo && `${imageModelsOf(imageInfo.id).length} picture models`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}{' '}
+                  available. Choose the default above.
+                </p>
               )}
             </div>
           );
@@ -319,30 +320,97 @@ interface PickerProps {
   value: string;
   defaultModel: string;
   models: string[];
+  /** Name shown for a model id (kie.ai); the id itself by default. */
+  labelOf?: (model: string) => string;
+  /** Picker group for a model id (its maker); no groups when it returns nothing. */
+  groupOf?: (model: string) => string | undefined;
   loading: boolean;
+  /** Where the list came from, under the picker. */
+  note: string;
+  /** Load the list again from the key. */
+  onReload?: () => void;
   onChange: (model: string) => void;
   className: string;
   labelClass: string;
+  muted: string;
 }
 
-/** A key's default model, from the list loaded with the key. */
-function ModelPicker({ id, label, value, defaultModel, models, loading, onChange, className, labelClass }: PickerProps) {
-  // A model typed in the field above, or no longer listed, stays selectable.
-  const options = value && !models.includes(value) ? [value, ...models] : models;
+/** "google/gemini-3.5-flash" → "google": the maker, for grouping long lists. */
+const vendorOf = (model: string) => (model.includes('/') ? model.split('/')[0] : undefined);
+
+const CUSTOM = '\u0000custom';
+
+/** A default model, chosen from every model the key can use (or typed, for one not listed). */
+function ModelPicker({ id, label, value, defaultModel, models, labelOf, groupOf, loading, note, onReload, onChange, className, labelClass, muted }: PickerProps) {
+  const [typing, setTyping] = useState(false);
+  const name = (m: string) => labelOf?.(m) ?? m;
+  // A model typed earlier, or no longer listed, stays selectable.
+  const all = value && !models.includes(value) ? [value, ...models] : models;
+  const rest = all.filter(m => m !== defaultModel || value === m);
+  const groups = new Map<string, string[]>();
+  for (const m of rest) {
+    const g = groupOf?.(m) ?? '';
+    groups.set(g, [...(groups.get(g) ?? []), m]);
+  }
+  const grouped = groups.size > 1 || (groups.size === 1 && !groups.has(''));
+  const option = (m: string) => (
+    <option key={m} value={m}>
+      {name(m)}
+    </option>
+  );
   return (
     <div className="min-w-0">
       <label htmlFor={id} className={`${labelClass} flex items-center gap-1.5`}>
         {label}
         {loading && <Loader2 className="w-3 h-3 animate-spin" aria-label="Loading models" />}
       </label>
-      <select id={id} value={value} onChange={e => onChange(e.target.value)} className={`${className} w-full`}>
-        <option value="">Default ({defaultModel})</option>
-        {options.filter(m => m !== defaultModel || value === m).map(m => (
-          <option key={m} value={m}>
-            {m}
-          </option>
-        ))}
-      </select>
+      {typing ? (
+        <input
+          id={id}
+          autoFocus
+          defaultValue={value}
+          placeholder={`Model id, e.g. ${defaultModel}`}
+          spellCheck={false}
+          onBlur={e => {
+            onChange(e.target.value.trim());
+            setTyping(false);
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+            if (e.key === 'Escape') setTyping(false);
+          }}
+          className={`${className} w-full font-mono`}
+        />
+      ) : (
+        <select
+          id={id}
+          value={value}
+          onChange={e => (e.target.value === CUSTOM ? setTyping(true) : onChange(e.target.value))}
+          className={`${className} w-full`}
+        >
+          <option value="">Default ({name(defaultModel)})</option>
+          {grouped
+            ? [...groups].map(([g, list]) =>
+                g ? (
+                  <optgroup key={g} label={g}>
+                    {list.map(option)}
+                  </optgroup>
+                ) : (
+                  list.map(option)
+                ),
+              )
+            : rest.map(option)}
+          <option value={CUSTOM}>Other model (type its id)…</option>
+        </select>
+      )}
+      <p className={`mt-1.5 text-[11.5px] flex items-center gap-2 ${muted}`}>
+        <span className="min-w-0">{note}</span>
+        {onReload && !loading && (
+          <button type="button" onClick={onReload} className="shrink-0 inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline">
+            <RefreshCw className="w-3 h-3" /> Reload
+          </button>
+        )}
+      </p>
     </div>
   );
 }

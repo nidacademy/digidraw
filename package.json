@@ -49,7 +49,7 @@
   "main": "electron/main.cjs",
   "build": {
     "appId": "app.skairo.desktop",
-    "productName": "Skairo",
+    "productName": "DigiDraw",
     "directories": {
       "output": "dist-desktop",
       "buildResources": "build-resources"
@@ -84,7 +84,7 @@
       "hardenedRuntime": false
     },
     "dmg": {
-      "title": "Skairo"
+      "title": "DigiDraw"
     },
     "win": {
       "target": [
@@ -96,7 +96,7 @@
         }
       ],
       "icon": "build-resources/icon.png",
-      "artifactName": "Skairo-${version}-Setup-x64.${ext}"
+      "artifactName": "DigiDraw-${version}-Setup-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -104,8 +104,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Skairo",
-      "uninstallDisplayName": "Skairo"
+      "shortcutName": "DigiDraw",
+      "uninstallDisplayName": "DigiDraw AI Whiteboard"
     },
     "linux": {
       "target": [
@@ -118,18 +118,19 @@
       ],
       "icon": "build-resources/icon.png",
       "category": "Office",
-      "synopsis": "Ideas deserve a canvas.",
-      "artifactName": "Skairo-${version}-x86_64.${ext}"
+      "synopsis": "Think it. Prompt it. Draw it.",
+      "artifactName": "DigiDraw-${version}-x86_64.${ext}",
+      "description": "An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content."
     },
     "afterPack": "scripts/after-pack.cjs"
   },
   "engines": {
     "node": ">=20"
   },
-  "description": "A whiteboard for software architecture and course lessons, with AI diagrams and a presentation mode.",
+  "description": "DigiDraw AI Whiteboard: an AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.",
   "author": "Nid Academy (https://www.nidacademy.org)",
   "license": "UNLICENSED",
-  "homepage": "https://github.com/nidacademy/skairo#readme",
+  "homepage": "https://digidraw.si",
   "repository": {
     "type": "git",
     "url": "https://github.com/nidacademy/skairo.git"

@@ -13,9 +13,10 @@ import {
   DefaultSidebar,
   Sidebar,
   useHandleLibrary,
+  loadFromBlob,
 } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
-// Must come after Excalidraw's stylesheet so the Skairo skin wins.
+// Must come after Excalidraw's stylesheet so the DigiDraw skin wins.
 import './editor-theme.css';
 import type {
   AppState,
@@ -50,6 +51,8 @@ import {
   Undo2,
   Trash2,
   Check,
+  FolderOpen,
+  Download,
 } from 'lucide-react';
 import type { SavedAppState, WhiteboardProject } from '@/types/whiteboard';
 import type { DiagramSpec } from '@/lib/diagramSpec';
@@ -71,6 +74,7 @@ import AiDiagramModal from '@/components/AiDiagramModal';
 import TemplateDialog from '@/components/TemplateDialog';
 import { templateElements } from '@/lib/templates';
 import AiPen from '@/components/AiPen';
+import TextFormatBar from '@/components/TextFormatBar';
 import VisualizePanel from '@/components/VisualizePanel';
 import LaserOverlay from '@/components/LaserOverlay';
 import SpotlightOverlay from '@/components/SpotlightOverlay';
@@ -80,6 +84,11 @@ import ToolbarDragHandle from '@/components/ToolbarDragHandle';
 import { useAppearance } from '@/lib/appearance';
 import { realignNidRows } from '@/lib/nidStyle';
 import { fitScene } from '@/lib/textFit';
+import { syncHighlights } from '@/lib/textHighlight';
+import { syncLists } from '@/lib/textLists';
+import { DEFAULT_FORMAT } from '@/lib/textStyles';
+import { watchBrandText } from '@/lib/brandText';
+import { BOARD_ACCEPT, downloadScene } from '@/lib/boardExport';
 
 export interface SavePayload {
   elements: ExcalidrawElement[];
@@ -136,6 +145,7 @@ export default function ArchEditor({
   const [templatesOpen, setTemplatesOpen] = useState(embedded?.startWith === 'templates');
   /** AI Pen drag-a-box mode. */
   const [penDrawing, setPenDrawing] = useState(false);
+  const [penPromptOpen, setPenPromptOpen] = useState(false);
   const { appName } = useAppearance();
   const [title, setTitle] = useState(project.title);
   const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
@@ -203,12 +213,69 @@ export default function ArchEditor({
       appState: {
         viewBackgroundColor: a.viewBackgroundColor ?? '#ffffff',
         gridModeEnabled: a.gridModeEnabled ?? false,
+        // New text starts in the text panel's default font (lib/textStyles.ts).
+        currentItemFontFamily: DEFAULT_FORMAT.fontFamily,
         ...(hasView
           ? { scrollX: a.scrollX, scrollY: a.scrollY, zoom: { value: (a.zoom ?? 1) as AppState['zoom']['value'] } }
           : {}),
       },
     };
   });
+
+  // Board files: DigiDraw's own Open / Save to file (.digidraw, older .excalidraw
+  // files open too) in place of the engine's, which only knows its own extension.
+  const openFileRef = useRef<HTMLInputElement>(null);
+  const openBoardFile = async (file: File) => {
+    if (!api) return;
+    if (
+      getNonDeletedElements(api.getSceneElements()).length &&
+      !window.confirm(`Open "${file.name}"? It replaces what is on this board (Undo brings it back).`)
+    )
+      return;
+    try {
+      const data = await loadFromBlob(file, api.getAppState(), api.getSceneElements());
+      const files = Object.values(data.files ?? {});
+      if (files.length) api.addFiles(files);
+      api.updateScene({
+        elements: data.elements,
+        appState: { viewBackgroundColor: data.appState.viewBackgroundColor },
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      });
+      api.scrollToContent(undefined, { fitToContent: true });
+    } catch {
+      api.setToast({ message: `"${file.name}" isn't a DigiDraw board file.`, closable: true, duration: 5000 });
+    }
+  };
+  const saveBoardFile = () => {
+    if (!api) return;
+    const elements = getNonDeletedElements(api.getSceneElements());
+    const used = new Set(elements.flatMap(el => (el.type === 'image' && el.fileId ? [el.fileId as string] : [])));
+    const files = Object.fromEntries(Object.entries(api.getFiles()).filter(([id]) => used.has(id)));
+    downloadScene(title, elements, files, api.getAppState().viewBackgroundColor);
+  };
+  const fileActions = useRef({ open: () => {}, save: () => {} });
+  useEffect(() => {
+    fileActions.current = { open: () => openFileRef.current?.click(), save: saveBoardFile };
+  });
+  // ⌘/Ctrl+O and ⌘/Ctrl+S would run the engine's own open / save (its file type): use ours.
+  useEffect(() => {
+    if (!api) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'o' && k !== 's') return;
+      if (api.getAppState().viewModeEnabled) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (k === 'o') fileActions.current.open();
+      else fileActions.current.save();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [api]);
+
+  // The engine's own UI strings never show its name (lib/brandText.ts).
+  useEffect(() => (api ? watchBrandText(document.body) : undefined), [api]);
 
   const flushSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -310,7 +377,15 @@ export default function ArchEditor({
       raf = 0;
       const st = api.getAppState();
       if (st.viewModeEnabled || st.isResizing || st.isRotating || st.selectedElementsAreBeingDragged || st.cursorButton === 'down') return;
-      const next = fitScene(api.getSceneElementsIncludingDeleted(), st.editingTextElement?.id ?? null, seen);
+      const editingId = st.editingTextElement?.id ?? null;
+      // Lists (the format panel's bullets / numbers) get their markers and numbering
+      // put right once a text is no longer being typed: lib/textLists.ts.
+      const scene = api.getSceneElementsIncludingDeleted();
+      const listed = syncLists(scene, editingId);
+      const relisted = listed ? (restoreElements(listed, null, { refreshDimensions: true, repairBindings: true }) as typeof scene) : null;
+      const fitted = fitScene(relisted ?? scene, editingId, seen) ?? relisted;
+      // Highlight boxes (the format panel's highlighter) follow their text: lib/textHighlight.ts.
+      const next = syncHighlights(fitted ?? scene) ?? fitted;
       if (next) api.updateScene({ elements: next, captureUpdate: CaptureUpdateAction.NEVER });
     };
     const schedule = () => {
@@ -884,6 +959,17 @@ export default function ArchEditor({
         ref={canvasAreaRef}
         className={`skairo-editor flex-1 min-h-0 relative ${presenting && !controlsShown ? 'ad-controls-hidden' : ''} ${drawing ? 'ad-present-drawing' : ''}`}
       >
+        <input
+          ref={openFileRef}
+          type="file"
+          accept={BOARD_ACCEPT}
+          className="hidden"
+          onChange={e => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void openBoardFile(f);
+          }}
+        />
         <Excalidraw
           excalidrawAPI={setApi}
           initialData={initialData}
@@ -921,8 +1007,12 @@ export default function ArchEditor({
               </MainMenu.Item>
             )}
             <MainMenu.Separator />
-            <MainMenu.DefaultItems.LoadScene />
-            <MainMenu.DefaultItems.Export />
+            <MainMenu.Item icon={<FolderOpen />} shortcut="⌘O" onSelect={() => openFileRef.current?.click()}>
+              Open a board file…
+            </MainMenu.Item>
+            <MainMenu.Item icon={<Download />} shortcut="⌘S" onSelect={saveBoardFile}>
+              Save to file (.digidraw)
+            </MainMenu.Item>
             <MainMenu.DefaultItems.SaveAsImage />
             <MainMenu.DefaultItems.SearchMenu />
             <MainMenu.DefaultItems.CommandPalette />
@@ -935,10 +1025,8 @@ export default function ArchEditor({
             <MainMenu.DefaultItems.ChangeCanvasBackground />
           </MainMenu>
 
+          {/* No arrow hints pointing at the menu, toolbar and help (the owner doesn't want them). */}
           <WelcomeScreen>
-            <WelcomeScreen.Hints.MenuHint />
-            <WelcomeScreen.Hints.ToolbarHint />
-            <WelcomeScreen.Hints.HelpHint />
             <WelcomeScreen.Center>
               <WelcomeScreen.Center.Logo>
                 <span className="font-extrabold tracking-tight text-3xl">{appName}</span>
@@ -952,14 +1040,16 @@ export default function ArchEditor({
                 <WelcomeScreen.Center.MenuItem icon={<Sparkles />} onSelect={() => setAiOpen(true)}>
                   Generate with AI
                 </WelcomeScreen.Center.MenuItem>
-                <WelcomeScreen.Center.MenuItemLoadScene />
+                <WelcomeScreen.Center.MenuItem icon={<FolderOpen />} shortcut="⌘O" onSelect={() => openFileRef.current?.click()}>
+                  Open a board file
+                </WelcomeScreen.Center.MenuItem>
                 <WelcomeScreen.Center.MenuItemHelp />
               </WelcomeScreen.Center.Menu>
             </WelcomeScreen.Center>
           </WelcomeScreen>
 
           <DefaultSidebar
-            // Skairo's grouped library replaces Excalidraw's flat one: anything that
+            // DigiDraw's grouped library replaces the engine's flat one: anything that
             // opens the built-in "library" tab (Library button, "Add to library") lands here.
             onStateChange={state => {
               if (api && state?.tab === 'library') openLibraryTab(api);
@@ -977,7 +1067,7 @@ export default function ArchEditor({
               <ArchLibrary api={api} isDarkMode={isDarkMode} />
             </Sidebar.Tab>
             <Sidebar.Tab tab="recommended">
-              <LibraryRecommendations api={api} isDarkMode={isDarkMode} onBeforeBrowse={flushSave} />
+              <LibraryRecommendations api={api} isDarkMode={isDarkMode} />
             </Sidebar.Tab>
           </DefaultSidebar>
         </Excalidraw>
@@ -990,7 +1080,10 @@ export default function ArchEditor({
           onDrawingChange={setPenDrawing}
           boardTitle={title}
           onVisualize={setVisualizeText}
+          onPromptChange={setPenPromptOpen}
         />
+
+        <TextFormatBar api={api} isDarkMode={isDarkMode} disabled={presenting || penPromptOpen} />
 
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
 

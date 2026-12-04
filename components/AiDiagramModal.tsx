@@ -25,7 +25,13 @@ interface AiDiagramModalProps {
 }
 
 /** A library template the AI fills (by title), or null for an AI style. */
-const findBoard = (title: unknown) => (typeof title === 'string' ? TEMPLATES.find(t => t.title === title) ?? null : null);
+/** Library templates renamed since a choice may have been saved. */
+const RENAMED_BOARDS: Record<string, string> = { 'Youtube Template': 'Video Course Handout', 'AWS Serverless Event-Driven System': 'Serverless Event-Driven System' };
+const findBoard = (title: unknown) => {
+  if (typeof title !== 'string') return null;
+  const name = RENAMED_BOARDS[title] ?? title;
+  return TEMPLATES.find(t => t.title === name) ?? null;
+};
 
 /** Last template / language / length / slides, remembered per browser. */
 const PREFS_KEY = 'skairo_ai_prefs_v1';

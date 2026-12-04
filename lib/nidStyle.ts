@@ -46,7 +46,7 @@ const rid = () => Math.random().toString(36).slice(2, 12);
 
 /**
  * Collects elements; positions text after measuring it. Sketchy strokes by
- * default; `rough = 0` gives clean ones (the YouTube course template).
+ * default; `rough = 0` gives clean ones (the Video Course Handout template).
  */
 export class Sketch {
   els: El[] = [];
@@ -844,12 +844,15 @@ export function buildNidStripFrom(c: NidStripContent, rtl = true): El[] {
       } else if (sl.layout === 'tools') {
         const rowH = Math.min(150, (H - 30 - top) / n);
         const logo = Math.min(84, rowH - 16);
+        const labelOf = (it: (typeof items)[number]) => (rtl ? `: ${it.label} -` : `${it.label} :`);
+        // One style for the whole slide: every row on one line only when all of them fit.
+        const oneLine = items.every(it => !it.text || `${labelOf(it)} ${it.text}`.length <= 70);
         items.forEach((it, i) => {
           const y = top + 10 + i * rowH;
           s.placeholder({ x: rtl ? R - logo : L, y, w: logo, h: logo }, 'logo', 14);
           const tx = rtl ? R - logo - 30 : L + logo + 30;
-          const label = rtl ? `: ${it.label} -` : `${it.label} :`;
-          if (!it.text || `${label} ${it.text}`.length <= 70) {
+          const label = labelOf(it);
+          if (!it.text || oneLine) {
             s.row([{ text: label, color: NID.blue }, ...(it.text ? [{ text: it.text }] : [])], { x: tx, y: y + logo / 2 - 16, size: 24, dir });
           } else {
             s.text(it.label, { x: tx, y, size: 24, color: NID.blue, align });

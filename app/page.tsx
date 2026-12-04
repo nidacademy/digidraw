@@ -6,7 +6,7 @@ const WhiteboardApp = dynamic(() => import('@/components/WhiteboardApp'), {
   ssr: false,
   loading: () => (
     <div className="w-screen h-screen bg-cream flex items-center justify-center text-ink-soft font-sans">
-      Loading Skairo…
+      Loading DigiDraw…
     </div>
   ),
 });

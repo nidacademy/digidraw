@@ -11,7 +11,7 @@ import {
   Sparkles,
   Workflow,
 } from 'lucide-react';
-import AppLogo from '@/components/AppLogo';
+import { DigiDrawLogo } from '@/components/DefaultMark';
 import CreditLinks from '@/components/CreditLinks';
 import NeuralBackground from '@/components/NeuralBackground';
 import NidMark from '@/components/NidMark';
@@ -27,8 +27,8 @@ const TEXT = {
   en: {
     status: 'workspace ready',
     welcome: 'Welcome to',
-    tagline: 'Ideas deserve a canvas.',
-    intro: 'An intelligent visual workspace: sketch, generate with AI and present, all on one board.',
+    tagline: 'Think it. Prompt it. Draw it.',
+    intro: 'An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.',
     pipeline: [
       { label: 'Your idea', meta: 'input' },
       { label: 'AI composer', meta: 'processing' },
@@ -44,8 +44,8 @@ const TEXT = {
   ar: {
     status: 'مساحة العمل جاهزة',
     welcome: 'مرحبًا بك في',
-    tagline: 'أفكارك تستحق لوحة.',
-    intro: 'مساحة عمل بصرية ذكية: ارسم، وأنشئ بالذكاء الاصطناعي، واعرض، كل ذلك على لوحة واحدة.',
+    tagline: 'فكّر بها. اطلبها. ارسمها.',
+    intro: 'سبورة ذكية تعمل بالذكاء الاصطناعي، تحوّل أفكارك إلى مخططات ومسارات عمل وخرائط ذهنية ومحتوى بصري قابل للتعديل.',
     pipeline: [
       { label: 'فكرتك', meta: 'input' },
       { label: 'الذكاء الاصطناعي', meta: 'processing' },
@@ -140,8 +140,7 @@ export default function WelcomeScreen({
         {/* Top bar */}
         <header className="flex items-center justify-between gap-4 py-5">
           <div className="flex items-center gap-2.5">
-            <AppLogo size={28} />
-            <span className="font-semibold tracking-tight">{appearance.appName}</span>
+            <DigiDrawLogo height={34} isDarkMode={isDarkMode} />
             {APP_VERSION && (
               <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded border ${surface} ${muted}`} dir="ltr">
                 v{APP_VERSION}

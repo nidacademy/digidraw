@@ -267,7 +267,7 @@ export async function documentToDocx(title: string, json: JSONContent): Promise<
   }));
 
   const doc = new d.Document({
-    creator: 'Skairo',
+    creator: 'DigiDraw',
     title,
     styles: {
       default: {

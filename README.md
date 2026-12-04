@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/images/banner.webp" alt="Skairo: ideas deserve a canvas" width="100%">
+  <img src=".github/images/banner.webp" alt="DigiDraw: think it, prompt it, draw it" width="100%">
 </p>
 
 <p align="center">
@@ -29,9 +29,11 @@
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
-**Skairo** · *Ideas deserve a canvas.*
+**DigiDraw AI Whiteboard** · *Think it. Prompt it. Draw it.* · [digidraw.si](https://digidraw.si)
 
-An intelligent visual workspace to sketch, think, design and create: architecture diagrams, course lessons, mind maps and presentations. It is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac or Windows app**, and everything is stored on your own machine.
+An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.
+
+DigiDraw is an intelligent visual workspace that combines digital whiteboarding with AI-powered creation. Turn ideas and natural language prompts into diagrams, workflows, mind maps, and structured visual content, then create, edit, organize, and develop them on an interactive canvas with the help of AI agents. Its canvas is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac or Windows app**, and everything is stored on your own machine.
 
 New installs open on a **welcome page** (English or Arabic) and start in **light mode**; dark mode is one click away.
 
@@ -55,7 +57,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 </table>
 
 > [!NOTE]
-> The apps are not signed with a paid developer certificate. **Mac**: the first time, open **Skairo**, click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 14 and earlier, right-click **Skairo** in Applications → **Open** → **Open**); after that it opens normally. **Windows**: if SmartScreen says "Windows protected your PC", click **More info** → **Run anyway** once.
+> The apps are not signed with a paid developer certificate. **Mac**: the first time, open **DigiDraw**, click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (on macOS 14 and earlier, right-click **DigiDraw** in Applications → **Open** → **Open**); after that it opens normally. **Windows**: if SmartScreen says "Windows protected your PC", click **More info** → **Run anyway** once.
 
 ## Features
 
@@ -63,16 +65,16 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 |---|---|---|
 | 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before Home. |
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
-| ✏️ | **Excalidraw editor** | The full hand-drawn editor, with a movable toolbar and a Skairo skin in light and dark. |
-| 🧩 | **Templates Library** | 109 ready-made boards in 13 categories, with search and live previews: SWOT, Kanban, retrospectives, roadmaps, planners, meeting agendas, wireframes, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
-| 📚 | **Shape library** | Architecture shapes, course lesson pieces, explainer pieces and community packs from libraries.excalidraw.com, each in its own section. |
+| ✏️ | **Hand-drawn editor** | The full hand-drawn editor, with a movable toolbar and a DigiDraw skin in light and dark. |
+| 🧩 | **Templates Library** | 26 ready-made boards in 4 categories, with search and live previews: diagrams (fishbone, Venn, org chart, swim lanes, flowcharts), hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
+| 📚 | **Shape library** | Architecture shapes, course lesson pieces, explainer pieces and curated community packs, each in its own section. |
 | ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. Turn on **Make slides** to get presentable 16:9 frames instead of one diagram. |
 | 🖊️ | **AI Pen** | Select a frame, text or shape (or drag a box) and tell the pen what to write: paragraphs, bullet lists, steps, definitions or cards, in the board's own style. It can also rewrite selected text. |
 | 🔌 | **Bring your own AI** | Gemini, OpenRouter, Anthropic (Claude), OpenAI or Pollinations for the text, and Pexels, Pollinations or kie.ai for pictures. |
 | 🌍 | **Five languages** | English, Arabic (right to left, mirrored layouts), French, Spanish, or the language of your description. |
 | 🎞️ | **Presentation mode** | Frames become slides. Arrow keys, a laser pointer, a right-click presenter tools menu (laser, spotlight, pen, highlighter, shapes, arrows, text, zoom), an optional view lock and hidden controls. |
 | 🎨 | **Customization** | Your own logo, app name, tagline, accent colour and interface font, set in Settings. Light mode by default, dark mode in one click. |
-| 💾 | **Local first** | Boards in localStorage, images and libraries in IndexedDB. Export a single board as `.excalidraw` or everything as a backup. |
+| 💾 | **Local first** | Boards in localStorage, images and libraries in IndexedDB. Download a single board as `.digidraw` (older `.excalidraw` files open too) or everything as a backup. |
 | 🖥️ | **Mac and Windows apps** | The same app in its own window, with the AI server bundled inside and a slim title bar in the app's own colours. |
 
 ## Screenshots
@@ -84,7 +86,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
   </tr>
   <tr>
     <td><img src=".github/images/home.webp" alt="Home screen"><br><sub><b>Home</b>: recent boards, favorites, quick start and stats.</sub></td>
-    <td><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the Excalidraw canvas.</sub></td>
+    <td><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, slides, language, length and description.</sub></td>
@@ -163,7 +165,7 @@ The user picks one service that **writes the diagram** and, optionally, one that
 | OpenRouter | Diagram text | `google/gemini-3.5-flash-lite` | [openrouter.ai/keys](https://openrouter.ai/keys) |
 | Anthropic | Diagram text | `claude-opus-5-5` | [platform.claude.com](https://platform.claude.com/settings/keys) |
 | OpenAI | Diagram text | `gpt-5.4-mini` | [platform.openai.com](https://platform.openai.com/api-keys) |
-| Pollinations | Diagram text and pictures | `openai/gpt-5.4-nano`, `z-image-turbo` | [enter.pollinations.ai](https://enter.pollinations.ai) |
+| Pollinations | Diagram text and pictures | `openai/gpt-5.4-nano`, `tongyi-mai/z-image-turbo` | [enter.pollinations.ai](https://enter.pollinations.ai) |
 | Pexels | Stock photos | | [pexels.com/api](https://www.pexels.com/api/) |
 | kie.ai | Generated pictures | `google/nano-banana` | [kie.ai](https://kie.ai/api-key) |
 
@@ -174,8 +176,8 @@ Every model field is editable, and **Test** checks a key and lists the models it
 The Mac and Windows apps are the same Next.js app running as a local server inside Electron, so AI generation works exactly as on the web.
 
 ```bash
-npm run desktop:build      # on a Mac → dist-desktop/Skairo-<version>-arm64.dmg
-                           # on Windows → dist-desktop/Skairo-<version>-Setup-x64.exe
+npm run desktop:build      # on a Mac → dist-desktop/DigiDraw-<version>-arm64.dmg
+                           # on Windows → dist-desktop/DigiDraw-<version>-Setup-x64.exe
 ```
 
 Each app is built on its own platform. Pushing a `v<version>` tag builds both on GitHub Actions and attaches them to a draft release.
@@ -183,7 +185,7 @@ Each app is built on its own platform. Pushing a `v<version>` tag builds both on
 - Data lives in the app's own storage, separate from your browser. Move boards with **Settings → Export backup** in the browser and **Restore backup** in the app.
 - `.env` files are not bundled; enter keys in Settings.
 - On Windows and Mac the system title bar is replaced by a slim one in the app's colours (light or dark).
-- Outside links open in your default browser; the Excalidraw library catalog opens in an app window so **Add to Excalidraw** still works.
+- Outside links open in your default browser.
 
 More: [docs/desktop-app.md](docs/desktop-app.md).
 
@@ -284,7 +286,7 @@ The app has no paid developer certificate. Open it once, then <b>System Settings
 <details>
 <summary><b>The Mac app is "damaged and can't be opened"</b></summary>
 
-Versions 0.5.1 and earlier had a broken signature. Install 0.5.2 or later. To open an older copy anyway, run <code>xattr -cr /Applications/Skairo.app</code> in Terminal.
+Versions 0.5.1 and earlier had a broken signature. Install 0.5.2 or later. To open an older copy anyway, run <code>xattr -cr /Applications/DigiDraw.app</code> in Terminal.
 </details>
 
 <details>

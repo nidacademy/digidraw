@@ -1,6 +1,6 @@
 # Third-party notices
 
-Skairo is proprietary software (see [LICENSE](LICENSE)). It uses the open-source components below, which keep their own licenses. The full license text of every npm package is in its folder under `node_modules/`.
+DigiDraw is proprietary software (see [LICENSE](LICENSE)). It uses the open-source components below, which keep their own licenses. The full license text of every npm package is in its folder under `node_modules/`.
 
 | Component | Version | License | Use |
 |---|---|---|---|

@@ -72,7 +72,7 @@ export default function MyWhiteboardsScreen({
     setExporting('all');
     try {
       const day = new Date().toISOString().split('T')[0];
-      const n = await exportBackup(filteredProjects, `skairo-${filtered ? 'boards' : 'backup'}-${day}.json`);
+      const n = await exportBackup(filteredProjects, `digidraw-${filtered ? 'boards' : 'backup'}-${day}.json`);
       const count = `${filteredProjects.length} ${filteredProjects.length === 1 ? 'board' : 'boards'}`;
       flash(true, `Exported ${count}${n ? ` and ${n} images` : ''}.`);
     } catch (e) {
@@ -207,7 +207,7 @@ export default function MyWhiteboardsScreen({
                         onClick={stop(() => handleExportOne(proj))}
                         disabled={exporting !== null}
                         className={`${t.iconBtn} hover:!text-brand-500`}
-                        title="Export this board (.excalidraw)"
+                        title="Download this board (.digidraw)"
                         aria-label={`Export ${proj.title}`}
                       >
                         {exporting === proj.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}

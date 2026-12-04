@@ -62,7 +62,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
       const hasDocs = !Array.isArray(parsed) && Array.isArray(parsed?.documents);
       const restoredDocs = hasDocs ? normalizeDocuments(parsed.documents) : [];
       if (!restored.length && !restoredDocs.length) {
-        flash(false, 'This file is not a Skairo backup.');
+        flash(false, 'This file is not a DigiDraw backup.');
         return;
       }
       const parts = [

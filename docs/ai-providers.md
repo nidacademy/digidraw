@@ -24,8 +24,8 @@ All text calls ask for JSON in the prompt, allow 16k output tokens, and retry on
 | Service | Default model | How it works |
 |---|---|---|
 | Pexels | | Searches a stock photo with the node's English description. |
-| Pollinations | `z-image-turbo` | Generates a 16:9 picture (a few seconds). |
-| kie.ai | `google/nano-banana` | Creates a task and polls until it is done (10–60 s). |
+| Pollinations | `tongyi-mai/z-image-turbo` | Generates a 16:9 picture (a few seconds). |
+| kie.ai | `google/nano-banana` | Creates a task and polls until it is done (10–60 s). Any of the 40 text-to-image models in `lib/kieModels.ts` can be chosen. |
 
 With a picture service selected, the prompt asks the model for 1–3 `visual` nodes, each with an English `image` description. The editor asks `/api/ai/image` for each one (at most 6) and places the picture inside its box. If some pictures fail, the board is still inserted and the dialog shows what failed.
 

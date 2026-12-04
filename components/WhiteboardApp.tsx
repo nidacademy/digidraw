@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+// Adds the extra board fonts to Excalidraw; must run before it first renders.
+import '@/lib/boardFonts';
 import {
   getStoredProjects,
   saveStoredProjects,

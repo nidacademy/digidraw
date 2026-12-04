@@ -6,6 +6,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI } from '@google/genai';
 import { getImageProvider, getTextProvider, type ProviderRequest, type ServiceId, type TextProviderId } from '@/lib/aiProviders';
+import { KIE_MODELS, kieTaskBody } from '@/lib/kieModels';
 
 /** An HTTP-ish failure from a provider, with a message fit for the dialog. */
 export class ProviderError extends Error {
@@ -171,7 +172,7 @@ const OPENAI_STYLE: Record<OpenAiStyle['id'], OpenAiStyle> = {
     url: 'https://openrouter.ai/api/v1/chat/completions',
     tokenField: 'max_tokens',
     // App attribution on openrouter.ai (optional).
-    headers: { 'X-Title': 'Skairo' },
+    headers: { 'X-Title': 'DigiDraw' },
   },
   pollinations: { id: 'pollinations', name: 'Pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', tokenField: 'max_tokens' },
 };
@@ -355,7 +356,8 @@ async function kieImage(apiKey: string, model: string, prompt: string): Promise<
   const created = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ model, input: { prompt, aspect_ratio: '16:9', output_format: 'jpeg' } }),
+    // Each model names its size and format fields differently (lib/kieModels.ts).
+    body: JSON.stringify(kieTaskBody(model, prompt)),
     signal: AbortSignal.timeout(20_000),
   });
   if (!created.ok) await fail('kie.ai', created);
@@ -437,6 +439,31 @@ export interface KeyTest {
 const ids = (list: unknown, field = 'id'): string[] =>
   Array.isArray(list) ? list.map(m => (m as Record<string, unknown>)?.[field]).filter((x): x is string => typeof x === 'string') : [];
 
+/**
+ * Pollinations' public model lists, kept to what DigiDraw can use: text models
+ * that answer chat completions, and picture models that return a still raster
+ * picture from /v1/images/generations (its "image" list also holds video,
+ * vector (SVG) and animated GIF models, which a picture box can't show).
+ */
+function pollinationsModels(list: unknown, kind: 'text' | 'image'): string[] {
+  if (!Array.isArray(list)) return [];
+  const out: string[] = [];
+  for (const m of list as Record<string, unknown>[]) {
+    const name = m?.name;
+    if (typeof name !== 'string') continue;
+    const outputs = Array.isArray(m.output_modalities) ? m.output_modalities : [];
+    const endpoints = Array.isArray(m.supported_endpoints) ? m.supported_endpoints : [];
+    if (kind === 'text') {
+      if (outputs.includes('text') && (!endpoints.length || endpoints.includes('/v1/chat/completions'))) out.push(name);
+      continue;
+    }
+    const about = `${name} ${typeof m.description === 'string' ? m.description : ''}`.toLowerCase();
+    const still = outputs.length === 1 && outputs[0] === 'image' && !/\bsvg\b|vector|\bgif\b|animated|video/.test(about);
+    if (still && (!endpoints.length || endpoints.includes('/v1/images/generations'))) out.push(name);
+  }
+  return out;
+}
+
 /** Check a key with a cheap call and list the models it can use. */
 export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTest> {
   const get = (url: string, headers: Record<string, string>) => fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
@@ -490,9 +517,9 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
       if (!res.ok && res.status !== 403) await fail('Pollinations', res);
       const balance = res.ok ? (await res.json().catch(() => null))?.balance : undefined;
       const [text, image] = await Promise.all(
-        ['text', 'image'].map(async kind => {
+        (['text', 'image'] as const).map(async kind => {
           const r = await get(`https://gen.pollinations.ai/${kind}/models`, {});
-          return r.ok ? ids(await r.json(), 'name') : [];
+          return r.ok ? pollinationsModels(await r.json(), kind) : [];
         }),
       );
       return { ok: true, message: typeof balance === 'number' ? `Key works: ${balance} pollen left.` : 'Key works.', models: text, imageModels: image };
@@ -507,11 +534,11 @@ export async function testKey(service: ServiceId, apiKey: string): Promise<KeyTe
       if (!res.ok) await fail('kie.ai', res);
       const body = await res.json();
       if (body?.code !== 200) throw new ProviderError(`kie.ai: ${body?.msg || 'key rejected.'}`, Number(body?.code) || 401);
-      // kie.ai has no model list: offer the known picture models.
+      // kie.ai has no model list API: offer every text-to-image model from its docs (lib/kieModels.ts).
       return {
         ok: true,
         message: typeof body.data === 'number' ? `Key works: ${body.data} credits left.` : 'Key works.',
-        imageModels: getImageProvider('kie')?.suggestions,
+        imageModels: KIE_MODELS.map(m => m.id),
       };
     }
   }

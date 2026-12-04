@@ -78,7 +78,7 @@ async function renderPages(title: string, bodyHtml: string): Promise<Blob> {
       pdf.addImage(slice.toDataURL('image/jpeg', 0.92), 'JPEG', MARGIN_MM, MARGIN_MM, CONTENT_W_MM, ((end - start) * CONTENT_W_MM) / CONTENT_W);
       start = end;
     }
-    pdf.setProperties({ title, creator: 'Skairo' });
+    pdf.setProperties({ title, creator: 'DigiDraw' });
     return pdf.output('blob');
   } finally {
     frame.remove();

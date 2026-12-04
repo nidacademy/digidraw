@@ -5,8 +5,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Templates Library: 26 templates in 4 categories** (Diagramming, Explainers, Software & Systems, Course). The Research & Analysis, Strategy & Planning, Planners & Productivity, Agile Workflows, Meetings & Workshops, Brainstorming, Wireframes, Education and Icebreakers & Games categories were removed (74 templates), and Visualize no longer offers those boards as frameworks.
+- **Templates Library: only templates free of trademark and ownership questions.** Removed 10 templates based on owned or branded frameworks (Business Model Overview, Startup Plan on a Page, Offer & Customer Fit, Product Hypothesis Board, Six Viewpoints, Purpose Circles, Growth-Share Matrix, Estimation Cards, Strategy Diamond, What? So What? Now What?). Renamed Youtube Template to Video Course Handout and AWS Serverless Event-Driven System to Serverless Event-Driven System; software diagrams, sample notes and the course templates use generic words instead of company and product names (for example "Payment provider", "Search trends tool", "Assistant Name"). The Course Strip's tools slide now lays out every row the same way.
+- **Library suggestions** (✨ tab) no longer offer packs of company or product logos (cloud providers, DevOps tools, databases and others); the packs of plain shapes stay.
+- A new, empty board no longer shows arrows pointing at the menu, toolbar and help button; its centre (Generate with AI, Open a board file, Help) stays.
+- **Skairo is now DigiDraw AI Whiteboard** (*Think it. Prompt it. Draw it.*, [digidraw.si](https://digidraw.si)): the name, tagline and descriptions in the app, the browser tab, the desktop app and its installers (`DigiDraw-<version>-…`). Boards, documents, settings and keys carry over: the desktop app copies the Skairo data folder on its first launch.
+- **New DigiDraw logo**: the "D" with a pen in the sidebar, title bar and Settings, the full logo on the welcome page (sharp at any size, in light and dark mode), the browser tab icon and the desktop app icon.
+- **Board files are `.digidraw`**: Save to file (⌘S) and My Whiteboards download `.digidraw`; Open a board file (⌘O) opens `.digidraw` and older `.excalidraw` files. Backups are named `digidraw-backup-<date>.json`.
+- **Settings → Customization** now offers only the accent colour and the interface font; the app's name, tagline and logo are DigiDraw's and can no longer be changed (custom ones saved earlier are no longer used).
+- The editor no longer names the drawing engine anywhere: its menus, dialogs and font names use DigiDraw's own wording, the Help dialog's outside links are gone, and the Library's ✨ tab keeps the curated packs without the link to the outside catalog.
+
 ### Added
+- **Choose the picture model in Settings → AI integration → Pictures**, next to the service, like the text model: every model your key can use is listed, grouped by maker, with a Reload button and an option to type any other model id. kie.ai now offers all 40 of its text-to-image models (Nano Banana 2/Pro, Imagen 4, GPT Image, Seedream, Flux, Qwen, Grok, Ideogram, Kling…), each sent with the settings that model expects.
 - **Linux app**: Skairo for 64-bit Linux as an AppImage (`Skairo-<version>-x86_64.AppImage`), built with every release next to the Mac and Windows apps.
+- **12 more fonts for board text** (Font family → the "more fonts" button): Arabic fonts Cairo, Tajawal, Amiri, Aref Ruqaa and Lalezar (tagged "عربي"), plus Inter, Caveat, Patrick Hand, Permanent Marker, Playfair Display, Merriweather and JetBrains Mono. They come with the app, so they also work offline in the desktop app. Boards that use them show Excalidraw's default font when opened outside Skairo.
+
+- **Text format bar**: while you type or when text is selected, a compact Word-style panel appears beside it, on its left (on its right when the text is at the left edge); drag its grip to put it anywhere (it stays there; double-click the grip to bring it back beside the text). It has font (each shown in itself, Arabic fonts tagged), size (− / +, S M L XL or any number), bold and italic (⌘B / ⌘I; in a font without them, such as the default Hand-drawn, they offer the fonts that have them), text colour, highlight, left / centre / right alignment, right-to-left / left-to-right and line spacing. Changes apply to the whole text box (or to every selected text) and typing carries on. A highlight is a soft box behind the text that follows it; on a label inside a shape it fills the shape.
+- **Text styles, format painter, clear formatting and lists** in the text panel: a Styles menu (Title, Heading, Subheading, Body, Caption, Quote, plus your own styles saved from a text you formatted); a format painter (click it, then click another text to copy the format; double-click it to paint several, Esc stops); Clear formatting (back to the default: Comic Shanns, 20, black, no highlight or list); new text starts in Comic Shanns; bulleted and numbered lists, where Enter adds the next bullet or number and the numbering is kept right.
+
+### Changed
+- **Font family option**: the quick picks and the "more fonts" button sit on one row (the third button used to wrap), the button lights up when the text uses a font from the menu, and the menu has the panel's look, with each font written in itself and no stray quote marks around names such as "Lilita One".
+
+### Fixed
+- Pollinations' picture models no longer include video, SVG and animated GIF models, which can't fill a picture box.
 
 ## [0.8.0] - 2026-11-28
 
