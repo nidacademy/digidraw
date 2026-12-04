@@ -167,6 +167,8 @@ export default function ArchEditor({
   const savedFrameRendering = useRef<AppState['frameRendering'] | null>(null);
   /** The current slide was zoomed out to fit (an oversized walkthrough slide). */
   const autoFitted = useRef(false);
+  /** The walkthrough (deck id) of the slide on screen, if any. */
+  const shownDeck = useRef<string | null>(null);
 
   // Autosave bookkeeping
   const lastElementsHash = useRef<number | null>(null);
@@ -531,7 +533,12 @@ export default function ArchEditor({
         api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
       }
       autoFitted.current = tooBig;
-      api.scrollToContent(target ?? all, { fitToViewport: tooBig, viewportZoomFactor: 0.96, animate: true, duration: 400 });
+      // Within one walkthrough the slides are the same diagram in the same place, so
+      // the view jumps instead of gliding: like a slide show, the slide stays and
+      // only the next part lights up.
+      const sameDeck = !!deck && deck === shownDeck.current;
+      shownDeck.current = deck ?? null;
+      api.scrollToContent(target ?? all, { fitToViewport: tooBig, viewportZoomFactor: 0.96, animate: !sameDeck, duration: 400 });
     },
     [api, slides],
   );
@@ -540,6 +547,7 @@ export default function ArchEditor({
     if (!api) return;
     if (presenting) {
       const list = orderSlides(api.getSceneElements());
+      shownDeck.current = null;
       const fr = api.getAppState().frameRendering;
       savedFrameRendering.current = fr;
       api.updateScene({

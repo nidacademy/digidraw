@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **Editorial look**, adapted from the open-source diagram-design skill: a new **Editorial** AI style (light-grey paper, thin dark lines, one orange accent for what matters, serif title, sans names) and an **Editorial** category of 12 templates in that look (architecture, sequence, flowchart, state machine, priority matrix, timeline, layer stack, swim lanes, data model, pyramid, bar chart, steps). Three new board fonts come with it: Instrument Serif, Geist and Geist Mono.
 
-- **Step-by-step walkthroughs.** Select a diagram (a frame, or two or more boxes) and click **Walkthrough**, or turn on **Step-by-step walkthrough** in Generate with AI: you get an overview slide, then one slide per step that lights up the next part in orange and fades what comes later. Steps follow the arrows (reading order when there are none), and Present plays them in order. Walkthrough slides too big for the screen are fitted when presenting; other slides still start at 100%.
+- **Step-by-step walkthroughs.** Select a diagram (a frame, or two or more boxes) and click **Walkthrough**, or turn on **Step-by-step walkthrough** in Generate with AI: you get an overview slide, then one slide per step that lights up the next part in orange and fades what comes later. Steps follow the arrows (reading order when there are none), and Present plays them in order, like a slide show: the slide stays still and only the next part lights up. Walkthrough slides too big for the screen are fitted when presenting; other slides still start at 100%.
 
 ### Changed
 - Straight up-and-down or side-to-side arrows in library templates now point exactly at their box instead of veering to one side.
