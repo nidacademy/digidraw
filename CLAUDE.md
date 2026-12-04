@@ -190,10 +190,11 @@ Use the `@/*` path alias for imports from the repo root.
 
 ## Status (2026-12-04)
 
-Latest release: **DigiDraw 0.9.0** (tag `v0.9.0`, first release under the new name; the repo stays private). Open items, most useful first:
-1. Nobody has run the 0.9.0 installers yet: check the name and icon, that Skairo 0.8 boards are copied on first launch (`useDataFolder`), and that AI keys work in the desktop app.
-2. Dependabot PRs #28 / #29 (upload/download-artifact) clear a Node 20 deprecation warning in the release workflow.
-3. Owner decisions pending: auto switch for pictures silently falls back from Pexels to paid generators (proposed: say so in Settings and add a separate pictures on/off); AI Pen answers land far below the selection on busy boards (`moveBelowObstacles`); keep or hide the grey hint under the toolbar; the Help dialog has no × (Esc or click outside).
-4. Not yet tested after the changes: Visualize, Documents (AI, PDF/Word export), saving/opening `.digidraw`, kie.ai pictures with models other than `google/nano-banana` (each test costs credits).
-5. Brand leftovers: README banner and screenshots in `.github/images/` may still show Skairo; a clean vector of the owner's text logo would allow using it as an image (the app uses mark + live text).
-6. Housekeeping: 9 merged local branches can be deleted (keep `local-backup-old-history`); CLAUDE.md could be shortened by moving long feature sections to `docs/`.
+Latest release: **DigiDraw 0.10.0** (tag `v0.10.0`: adaptive AI templates and courses, desktop updates; the repo stays private for now, so the in-app update check reports "up to date" until it is made public). Open items, most useful first:
+1. Nobody has run the 0.9.0 or 0.10.0 installers yet: check the name and icon, that Skairo 0.8 boards are copied on first launch (`useDataFolder`), that AI keys work in the desktop app, and the desktop PDF export (`skairo:save-pdf`).
+2. Once the repo is public, test a real update from 0.10.0 to the next version (Mac DMG, Windows installer, AppImage).
+3. Dependabot PRs #28 / #29 (upload/download-artifact) clear a Node 20 deprecation warning in the release workflow.
+4. Owner decisions pending: auto switch for pictures silently falls back from Pexels to paid generators (proposed: say so in Settings and add a separate pictures on/off); AI Pen answers land far below the selection on busy boards (`moveBelowObstacles`); keep or hide the grey hint under the toolbar; the Help dialog has no × (Esc or click outside); keep or remove the four method-like Diagram Design boards (Event flow, Story map, Pathway, Quadrant · scenarios).
+5. Known UI nit: the text format bar can open over the style panel when the selection is near the right edge.
+6. Brand leftovers: README banner and screenshots in `.github/images/` may still show Skairo; a clean vector of the owner's text logo would allow using it as an image (the app uses mark + live text).
+7. Housekeeping: merged local branches can be deleted (keep `local-backup-old-history`); CLAUDE.md could be shortened by moving long feature sections to `docs/`.
