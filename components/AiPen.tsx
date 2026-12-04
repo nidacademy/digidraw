@@ -24,6 +24,7 @@ import {
   ListPlus,
   Loader2,
   PenLine,
+  Play,
   Quote,
   Rocket,
   Sparkles,
@@ -63,6 +64,8 @@ interface AiPenProps {
   boardTitle: string;
   /** ⚡ Visualize: opens the Visualize panel on the selected text. */
   onVisualize?: (text: string) => void;
+  /** ▶ Walkthrough: turns the selected diagram into step-by-step slides. */
+  onWalkthrough?: (ids: string[]) => void;
   /** The prompt bar opened or closed (the text format bar steps aside meanwhile). */
   onPromptChange?: (open: boolean) => void;
 }
@@ -129,7 +132,7 @@ function idleSelection(appState: AppState): string[] {
   return Object.keys(appState.selectedElementIds).filter(id => appState.selectedElementIds[id]);
 }
 
-export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingChange, boardTitle, onVisualize, onPromptChange }: AiPenProps) {
+export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingChange, boardTitle, onVisualize, onWalkthrough, onPromptChange }: AiPenProps) {
   const [view, setView] = useState<View>({ sx: 0, sy: 0, z: 1 });
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [selection, setSelection] = useState<{ ids: string[]; rect: Rect } | null>(null);
@@ -361,6 +364,14 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
     return texts.map(t => t.originalText || t.text).join('\n').trim();
   })();
 
+  // A diagram is selected (a frame, or two or more boxes): offer ▶ Walkthrough.
+  const canWalk = (() => {
+    if (!showSpark || !selection || !api || !onWalkthrough) return false;
+    const ids = new Set(selection.ids);
+    const picked = api.getSceneElements().filter(e => ids.has(e.id));
+    return picked.some(e => e.type === 'frame') || picked.filter(e => e.type === 'rectangle' || e.type === 'ellipse' || e.type === 'diamond').length >= 2;
+  })();
+
   return (
     <>
       {drawing && (
@@ -396,7 +407,7 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
           data-ai-pen
           className="absolute z-[50] flex items-center gap-1.5"
           style={{
-            left: Math.max(8, Math.min(spark.x + spark.w - 4, size.w - (selectedText ? 220 : 110) - rightReserve)),
+            left: Math.max(8, Math.min(spark.x + spark.w - 4, size.w - 110 - (selectedText ? 110 : 0) - (canWalk ? 130 : 0) - rightReserve)),
             top: Math.max(8, spark.y - 44),
           }}
         >
@@ -418,6 +429,18 @@ export default function AiPen({ api, isDarkMode, disabled, drawing, onDrawingCha
             >
               <Zap className="w-3.5 h-3.5 text-brand-500" />
               Visualize
+            </button>
+          )}
+          {canWalk && (
+            <button
+              onClick={() => onWalkthrough!(selection.ids)}
+              title="Walkthrough: turn this diagram into slides that reveal it one step at a time"
+              className={`h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-semibold border shadow-lg ${
+                isDarkMode ? 'bg-night-2 border-night-line text-zinc-100 hover:bg-night-3' : 'bg-paper border-sand-line text-ink hover:bg-cream'
+              }`}
+            >
+              <Play className="w-3.5 h-3.5 text-brand-500" />
+              Walkthrough
             </button>
           )}
         </div>

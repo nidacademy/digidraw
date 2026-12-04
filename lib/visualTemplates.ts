@@ -10,7 +10,7 @@
  */
 import type { RoleId } from '@/lib/composition';
 
-export type FontKey = 'nunito' | 'excalifont' | 'sans' | 'comic';
+export type FontKey = 'nunito' | 'excalifont' | 'sans' | 'comic' | 'geist' | 'serif' | 'mono';
 export type ShapeKind = 'rectangle' | 'ellipse' | 'diamond';
 /** board: one free canvas. page: a tall page read top to bottom. slides: one frame per section. */
 export type CanvasFormat = 'board' | 'page' | 'slides';
@@ -30,6 +30,8 @@ export interface Component {
 
 export interface VisualStyle {
   font: FontKey;
+  /** Font for the title and section headings (text at least 0.9 × the heading size); `font` when unset. */
+  display?: FontKey;
   /** Excalidraw sloppiness: 0 architect, 1 artist, 2 cartoonist. */
   roughness: 0 | 1 | 2;
   strokeWidth: 1 | 2 | 4;
@@ -240,6 +242,48 @@ export const VISUAL_TEMPLATES: VisualTemplate[] = [
         external: C('rectangle', '#ffffff', '#adb5bd', { dashed: true }),
         example: C('rectangle', '#f8f9fa', '#adb5bd'),
         note: C('rectangle', '#ffffff', '#adb5bd', { dashed: true, scale: 0.9 }),
+      },
+    },
+  },
+  {
+    id: 'editorial',
+    name: 'Editorial',
+    description: 'Quiet editorial diagram: hairlines, one orange accent',
+    icon: 'minimal',
+    format: 'board',
+    placeholder: 'e.g. How a page request travels from the browser through the cache to the database and back',
+    look: 'Editorial technical diagram, like a figure in a well-designed article: white and light-grey boxes with thin dark outlines, crisp straight lines, small rounded corners, no shadows, lots of whitespace. A serif title, sans-serif names. Colour is a signal, not decoration: everything is ink and grey except ONE or TWO focal elements in burnt orange (the topic or the step that matters most).',
+    voice: 'Write like a careful technical editor: short, exact names (2–4 words), details as compact technical facts (what it stores, the protocol, the number), no filler. Mark only the one or two elements that matter most as the topic.',
+    style: {
+      font: 'geist',
+      display: 'serif',
+      roughness: 0,
+      strokeWidth: 1,
+      rounded: true,
+      colors: { ink: '#2d3142', muted: '#4f5d75', accent: '#2d3142', highlight: '#bf4520' },
+      cardFills: ['#ffffff'],
+      cardStrokes: ['#2d3142'],
+      sizes: { title: 48, heading: 28, text: 16, label: 16, detail: 13, small: 12 },
+      spacing: { gap: 56, section: 120, pad: 16 },
+      cardWidth: 14,
+      section: { container: 'box', fill: '#f5f5f5', stroke: '#d9d9d9', dashed: false, underline: false },
+      connector: { color: '#4f5d75', width: 1, arrowhead: 'triangle' },
+      components: {
+        topic: C('rectangle', '#f6e6e0', '#bf4520', { text: '#2d3142', scale: 1.25 }),
+        concept: C('rectangle', '#ffffff', '#2d3142', { text: '#2d3142' }),
+        step: C('rectangle', '#ffffff', '#2d3142', { text: '#2d3142' }),
+        decision: C('diamond', '#ffffff', '#2d3142', { text: '#2d3142' }),
+        start: C('ellipse', '#ececec', '#2d3142', { text: '#2d3142' }),
+        end: C('ellipse', '#2d3142', '#2d3142', { text: '#f5f5f5' }),
+        actor: C('rectangle', '#ececec', '#2d3142', { text: '#2d3142' }),
+        system: C('rectangle', '#ffffff', '#2d3142', { text: '#2d3142' }),
+        data: C('ellipse', '#ececec', '#4f5d75', { text: '#2d3142' }),
+        event: C('rectangle', '#ffffff', '#2e5aa8', { dashed: true, text: '#2d3142' }),
+        tool: C('rectangle', '#ececec', '#4f5d75', { text: '#2d3142' }),
+        external: C('rectangle', '#ffffff', '#4f5d75', { dashed: true, text: '#2d3142' }),
+        example: C('rectangle', '#f5f5f5', '#bfc0c0', { text: '#2d3142' }),
+        note: C('rectangle', '#f5f5f5', '#bfc0c0', { text: '#4f5d75', scale: 0.9 }),
+        visual: C('rectangle', 'transparent', '#bfc0c0', { dashed: true, text: '#4f5d75' }),
       },
     },
   },

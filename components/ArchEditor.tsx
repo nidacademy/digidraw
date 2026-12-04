@@ -44,6 +44,7 @@ import {
   Moon,
   PenLine,
   Play,
+  Presentation,
   Sparkles,
   Sun,
   X,
@@ -74,9 +75,11 @@ import AiDiagramModal from '@/components/AiDiagramModal';
 import TemplateDialog from '@/components/TemplateDialog';
 import { templateElements } from '@/lib/templates';
 import AiPen from '@/components/AiPen';
+import { collectDiagram, makeWalkthrough, WalkthroughError } from '@/lib/walkthrough';
 import TextFormatBar from '@/components/TextFormatBar';
 import VisualizePanel from '@/components/VisualizePanel';
 import LaserOverlay from '@/components/LaserOverlay';
+import SlideMask from '@/components/SlideMask';
 import SpotlightOverlay from '@/components/SpotlightOverlay';
 import PresentToolsMenu, { EXCALIDRAW_TOOL, INK_COLORS, isDrawTool, type PresentAction, type PresentTool } from '@/components/PresentToolsMenu';
 
@@ -121,6 +124,9 @@ interface ArchEditorProps {
 
 const SAVE_DELAY_MS = 400;
 
+/** Slide show on/off while presenting ('0' = off; on by default). */
+const SLIDE_SHOW_KEY = 'skairo_slide_show_v1';
+
 export default function ArchEditor({
   project,
   isDarkMode,
@@ -164,6 +170,21 @@ export default function ArchEditor({
   const laserOn = presentTool === 'laser';
   const drawing = presenting && isDrawTool(presentTool);
   const savedFrameRendering = useRef<AppState['frameRendering'] | null>(null);
+  /** The current slide was zoomed out to fit (an oversized walkthrough slide). */
+  const autoFitted = useRef(false);
+  /** The walkthrough (deck id) of the slide on screen, if any. */
+  const shownDeck = useRef<string | null>(null);
+  /** Re-shows the first slide once the presentation layout has settled (cancelled by moving on). */
+  const startRefit = useRef<number | undefined>(undefined);
+  /** Slide show (button beside the laser): one slide at a time, changed in place. Remembered. */
+  const [slideShow, setSlideShow] = useState(() => {
+    try {
+      return localStorage.getItem(SLIDE_SHOW_KEY) !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const slideShowRef = useRef(slideShow);
 
   // Autosave bookkeeping
   const lastElementsHash = useRef<number | null>(null);
@@ -452,7 +473,13 @@ export default function ArchEditor({
         // Place the new content to the right of the board, vertically centred on it.
         const [, minY, maxX, maxY] = getCommonBounds(existing);
         const [cMinX, cMinY, , cMaxY] = getCommonBounds(created);
-        const dx = maxX + 200 - cMinX;
+        // A walkthrough keeps the board as far away as its slides are from each other,
+        // so the board doesn't show beside its first slides when presenting.
+        const deck = created
+          .filter(e => e.type === 'frame' && (e.customData as { skairoDeck?: string } | undefined)?.skairoDeck)
+          .sort((a, b) => a.y - b.y || a.x - b.x);
+        const deckGap = deck.length > 1 && deck[1].y === deck[0].y ? Math.abs(deck[1].x - deck[0].x) - deck[0].width : 0;
+        const dx = maxX + Math.max(200, deckGap) - cMinX;
         const dy = (minY + maxY) / 2 - (cMinY + cMaxY) / 2;
         placed = created.map(el => ({ ...el, x: el.x + dx, y: el.y + dy }) as ExcalidrawElement);
       }
@@ -466,6 +493,25 @@ export default function ArchEditor({
       api.scrollToContent(placed, { fitToViewport: true, viewportZoomFactor: 0.8, animate: true });
     },
     [api],
+  );
+
+  /** ▶ Walkthrough: the selected diagram as numbered step slides, added beside the board. */
+  const makeWalkthroughFrom = useCallback(
+    (ids: string[]) => {
+      if (!api) return;
+      const { elements, title: name } = collectDiagram(api.getSceneElements(), ids);
+      const rtl = elements.some(e => e.type === 'text' && /[\u0600-\u06FF]/.test(e.text));
+      try {
+        const created = makeWalkthrough(elements, { title: name, rtl });
+        insertElements(created);
+        const steps = created.filter(e => e.type === 'frame').length - 1;
+        api.setToast({ message: `Walkthrough added: ${steps} steps after an overview. Press Present to play it.`, closable: true, duration: 5000 });
+      } catch (err) {
+        if (!(err instanceof WalkthroughError)) throw err;
+        api.setToast({ message: err.message, closable: true, duration: 4000 });
+      }
+    },
+    [api, insertElements],
   );
 
   /* ---------------------------- Presentation --------------------------- */
@@ -494,7 +540,24 @@ export default function ArchEditor({
       const all = api.getSceneElements();
       if (!target && !all.length) return;
       // Centred at the current zoom (100% when the presentation starts), not fitted.
-      api.scrollToContent(target ?? all, { fitToViewport: false, animate: true, duration: 400 });
+      // A walkthrough slide (as wide as its diagram) that doesn't fit the screen at
+      // 100% is fitted instead; the next ordinary slide goes back to 100%.
+      const { width, height } = api.getAppState();
+      const deck = (target?.customData as { skairoDeck?: string } | undefined)?.skairoDeck;
+      const show = slideShowRef.current;
+      // In a slide show every slide must fit (the rest of the board is covered).
+      const tooBig = !!target && (!!deck || show) && (target.width > width * 0.96 || target.height > height * 0.96);
+      if (!tooBig && autoFitted.current) {
+        api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
+      }
+      autoFitted.current = tooBig;
+      // Within one walkthrough the slides are the same diagram in the same place, so
+      // the view jumps instead of gliding: like a slide show, the slide stays and
+      // only the next part lights up.
+      // In a slide show every change is in place.
+      const sameDeck = !!deck && deck === shownDeck.current;
+      shownDeck.current = deck ?? null;
+      api.scrollToContent(target ?? all, { fitToViewport: tooBig, viewportZoomFactor: 0.96, animate: !sameDeck && !show, duration: 400 });
     },
     [api, slides],
   );
@@ -503,6 +566,7 @@ export default function ArchEditor({
     if (!api) return;
     if (presenting) {
       const list = orderSlides(api.getSceneElements());
+      shownDeck.current = null;
       const fr = api.getAppState().frameRendering;
       savedFrameRendering.current = fr;
       api.updateScene({
@@ -512,6 +576,9 @@ export default function ArchEditor({
       // Presentations start at 100% zoom. Wait a frame so view mode has applied before centring.
       api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
       requestAnimationFrame(() => goToSlide(0, list));
+      // The canvas is still growing as the header hides: show the first slide again
+      // once the layout has settled, so it is sized like the others.
+      startRefit.current = window.setTimeout(() => goToSlide(0, list), 300);
     } else if (savedFrameRendering.current) {
       restoreDrawings();
       api.updateScene({
@@ -555,12 +622,30 @@ export default function ArchEditor({
   const step = useCallback(
     (dir: 1 | -1) => {
       if (!slides.length) return;
+      window.clearTimeout(startRefit.current);
       const next = Math.min(slides.length - 1, Math.max(0, slideIdx + dir));
       setSlideIdx(next);
       goToSlide(next);
     },
     [slides, slideIdx, goToSlide],
   );
+
+  const toggleSlideShow = useCallback(() => {
+    const next = !slideShowRef.current;
+    slideShowRef.current = next;
+    setSlideShow(next);
+    try {
+      localStorage.setItem(SLIDE_SHOW_KEY, next ? '1' : '0');
+    } catch {
+      /* private mode: not remembered */
+    }
+    // Re-show the current slide the new way (fitted when needed, or back to 100%).
+    if (!next && autoFitted.current && api) {
+      autoFitted.current = false;
+      api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
+    }
+    goToSlide(slideIdx);
+  }, [api, goToSlide, slideIdx]);
 
   // Our own laser (LaserOverlay): Excalidraw's laser pans the view in view mode.
   const toggleLaser = useCallback(() => setPresentTool(t => (t === 'laser' ? 'pointer' : 'laser')), []);
@@ -808,26 +893,23 @@ export default function ArchEditor({
     return () => types.forEach(t => area.removeEventListener(t, block, { capture: true }));
   }, [presenting, viewLocked, drawing]);
 
-  // Keep the current slide centred when the window changes size during a presentation.
+  // Keep the current slide in place when the canvas changes size during a presentation:
+  // the window, and the header hiding as the presentation starts (the first slide is
+  // shown before that, on a smaller canvas). Same rules as moving to it (fit or 100%).
   useEffect(() => {
-    if (!presenting) return;
+    const area = canvasAreaRef.current;
+    if (!presenting || !area) return;
     let raf = 0;
-    const refit = () => {
+    const ro = new ResizeObserver(() => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const target = slides[slideIdx];
-        const all = api?.getSceneElements() ?? [];
-        if (api && (target || all.length)) {
-          api.scrollToContent(target ?? all, { fitToViewport: false, animate: false });
-        }
-      });
-    };
-    window.addEventListener('resize', refit);
+      raf = requestAnimationFrame(() => goToSlide(slideIdx));
+    });
+    ro.observe(area);
     return () => {
+      ro.disconnect();
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', refit);
     };
-  }, [presenting, api, slides, slideIdx]);
+  }, [presenting, goToSlide, slideIdx]);
 
   /* -------------------------------- UI -------------------------------- */
 
@@ -1080,6 +1162,7 @@ export default function ArchEditor({
           onDrawingChange={setPenDrawing}
           boardTitle={title}
           onVisualize={setVisualizeText}
+          onWalkthrough={makeWalkthroughFrom}
           onPromptChange={setPenPromptOpen}
         />
 
@@ -1087,6 +1170,7 @@ export default function ArchEditor({
 
         <ToolbarDragHandle containerRef={canvasAreaRef} isDarkMode={isDarkMode} disabled={presenting} />
 
+        {presenting && slideShow && api && slides[slideIdx] && <SlideMask api={api} frameId={slides[slideIdx].id} />}
         {presenting && laserOn && <LaserOverlay onWheel={wheelPan} />}
         {presenting && presentTool === 'spotlight' && <SpotlightOverlay />}
         {presenting && (drawing || hasDrawings) && (
@@ -1199,6 +1283,26 @@ export default function ArchEditor({
             }`}
           >
             <Zap className="w-[18px] h-[18px]" />
+          </button>
+        )}
+        {presenting && slides.length > 0 && (
+          <button
+            data-present-toggle
+            onClick={toggleSlideShow}
+            title={
+              slideShow
+                ? 'Slide show on: one slide at a time, changed in place. Click to glide across the board instead'
+                : 'Slide show off: the view glides across the board. Click to show one slide at a time'
+            }
+            aria-label="Slide show"
+            aria-pressed={slideShow}
+            className={`absolute bottom-5 right-[132px] z-[61] w-11 h-11 rounded-full flex items-center justify-center border shadow-2xl backdrop-blur transition-all ${
+              slideShow
+                ? 'bg-brand-600 border-brand-500 text-white hover:bg-brand-700'
+                : 'bg-night-2/80 border-night-line text-zinc-300 opacity-60 hover:opacity-100 hover:text-white'
+            }`}
+          >
+            <Presentation className="w-[18px] h-[18px]" />
           </button>
         )}
         {presenting && !slides.length && (
