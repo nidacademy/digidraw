@@ -12,7 +12,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **Step-by-step walkthroughs.** Select a diagram (a frame, or two or more boxes) and click **Walkthrough**, or turn on **Step-by-step walkthrough** in Generate with AI: you get an overview slide, then one slide per step that lights up the next part in orange and fades what comes later. Steps follow the arrows (reading order when there are none), and Present plays them in order, like a slide show: the slide stays still and only the next part lights up. Walkthrough slides too big for the screen are fitted when presenting; other slides still start at 100%.
 
+- **Slide show while presenting.** A new button beside the laser pointer (on by default, remembered) shows one slide at a time: everything around the current slide is hidden, slides change in place instead of gliding across the board, and slides bigger than the screen are fitted. Turn it off to glide across the board as before.
+
 ### Changed
+- Slides present in the order they sit on the board: rows from top to bottom, left to right, with a numbered set of slides (a template's or a walkthrough's) kept together where the whole set sits. A diagram, the walkthrough made from it and a second walkthrough now play in that order.
+- The first slide of a presentation is sized like the others (it was fitted before the header had hidden).
 - Straight up-and-down or side-to-side arrows in library templates now point exactly at their box instead of veering to one side.
 - **Generate with AI: choose the template by its picture.** The Template list is now a gallery with a preview of every AI style and library template, grouped by category, with search. The chosen template shows as a small picture in the dialog; Change opens the gallery again.
 

@@ -55,7 +55,8 @@ export function collectDiagram(scene: readonly El[], selectedIds: Iterable<strin
         (e.frameId && frameIds.has(e.frameId)) ||
         (e.type === 'text' && e.containerId && ids.has(e.containerId))),
   );
-  const name = frames.length === 1 && 'name' in frames[0] ? String(frames[0].name ?? '') : '';
+  // A numbered slide's name without its number ("3 · Checkout" → "Checkout").
+  const name = frames.length === 1 && 'name' in frames[0] ? String(frames[0].name ?? '').replace(/^\s*\d+\s*[·.\-–—:)]?\s*/, '') : '';
   return { elements: picked, title: name };
 }
 
