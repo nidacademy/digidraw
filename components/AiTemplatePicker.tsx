@@ -140,7 +140,11 @@ export function TemplateChoice({
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-bold truncate">{item.name}</span>
         <span className="block text-[11px] text-zinc-400 truncate">
-          {isStyle ? 'AI style · the AI plans the layout' : `${item.group} · the AI fills this template`}
+          {isStyle
+            ? 'AI style · the AI plans the layout'
+            : item.group === 'Course'
+              ? 'Course · the AI plans the pages, the template draws them'
+              : `${item.group} · the AI fills this template`}
         </span>
       </span>
       <span className="shrink-0 text-xs font-semibold text-brand-600 group-hover:underline">Change</span>
@@ -202,7 +206,9 @@ export default function AiTemplatePicker({
           <p className="text-xs text-zinc-400">
             {group === STYLES && !q
               ? 'AI styles set the look; the AI plans the layout from your description.'
-              : 'Library templates keep their layout; the AI rewrites every text about your subject.'}
+              : group === 'Course' && !q
+                ? 'Course templates adapt to your subject: the AI plans the pages and their parts, the template sets the look.'
+                : 'Library templates keep their layout; the AI rewrites every text about your subject.'}
           </p>
         </div>
       </div>

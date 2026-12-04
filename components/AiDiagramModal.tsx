@@ -13,6 +13,8 @@ import { TEMPLATES, templateElements } from '@/lib/templates';
 import AiTemplatePicker, { TemplateChoice } from '@/components/AiTemplatePicker';
 import { makeWalkthrough, WalkthroughError } from '@/lib/walkthrough';
 import { applySlots, collectSlots } from '@/lib/templateSlots';
+import { buildCourse } from '@/lib/courseBuild';
+import type { CourseContent } from '@/lib/courseContent';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
 import {
   imageProviderChain,
@@ -192,6 +194,30 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
     setError(null);
 
     try {
+      if (board?.course) {
+        // A course template: the AI plans and writes the course, the template's code draws it.
+        const res = await fetch('/api/ai/course', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: textToUse,
+            kind: board.course,
+            language,
+            length,
+            providers: textProviderChain(ai),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to write the course');
+        const course = data.course as CourseContent;
+        // The course templates draw in Nunito: measure with it, not the fallback.
+        await Promise.race([document.fonts.load('20px "Nunito"', `Aa ب ${textToUse.slice(0, 40)}`).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+        onInsert(buildCourse(course, !!data.rtl));
+        setPrompt('');
+        onClose();
+        return;
+      }
+
       if (board) {
         // The template as on the Templates screen, its text rewritten about the subject.
         const base = templateElements(board);
@@ -342,7 +368,9 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                   isDarkMode={isDarkMode}
                 />
                 <p className="mt-1.5 text-[11px] text-zinc-400 leading-snug">
-                  {board
+                  {board?.course
+                    ? `${board.description} The AI plans the course around your subject: how many pages, and which parts each needs (terms, tables, screenshots, trees, steps, examples). This template's code draws it in its own style.`
+                    : board
                     ? `${board.description} The AI writes every text of this template about your subject; its layout, pages and colours stay as they are.`
                     : `${template.description}. The AI chooses the structure; the style sets colours, shapes and fonts.`}
                 </p>
@@ -378,6 +406,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                     </span>
                   </button>
                 )}
+                {!board?.course && (
                 <button
                   type="button"
                   role="switch"
@@ -408,9 +437,10 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                     />
                   </span>
                 </button>
+                )}
               </div>
 
-              <div className={`grid gap-3 ${board ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
+              <div className={`grid gap-3 ${board && !board.course ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
                 <div>
                   <label htmlFor="ai-language" className={label}>
                     <Languages className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
@@ -430,7 +460,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                     ))}
                   </select>
                 </div>
-                {!board && (
+                {(!board || board.course) && (
                   <div>
                     <span className={label}>Length</span>
                     <div className={`flex h-10 p-1 rounded-xl border ${field}`} role="radiogroup" aria-label="Length">
