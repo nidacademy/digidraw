@@ -77,7 +77,7 @@ PAGES: answer with the pages in order. Each page uses one page type ("type"); re
 RULES
 1. Answer with JSON only:
 {"pages":[{"type":"<page type>","slots":{"<slot id>":"<text>"},"lists":{"<list id>":[["<text 1 of item 1>","<text 2 of item 1>"],["<text 1 of item 2>","<text 2 of item 2>"]]}}]}
-${multiPage ? '' : 'There is exactly one page, of type "p1".\n'}Every page answers every slot id and list id of its type. Every item is an array with exactly as many texts as the list's "item".
+${multiPage ? '' : 'There is exactly one page, of type "p1".\n'}Every page answers EVERY slot id and EVERY list id of its type: never leave one out and never copy a sample text (a sample left in place shows the template's old example to the user). A list can shrink to 1 item but is never skipped; spread the content over all lists (in a board of columns, every column gets items that fit its heading). Every item is an array with exactly as many texts as the list's "item".
 2. Keep each text's job and format from its sample. A title stays a title, a column header stays a header, a question stays a question. Keep prefixes and suffixes: numbering ("1 - ", "Step 2:"; number new items on), bullets and markers (❖ ➢ ■ • -), a trailing " :", a leading emoji.
 3. Fixed framework words (Strengths / Weaknesses, To do / Doing / Done, row and column names that define the method) stay; only translate them. Every "title" and "frame" text names the subject (keep the method next to it, e.g. "SWOT: Online Coffee Shop").
 4. Placeholders and instructions in samples ("write here", "Tool Name", "add a note") become real content about the subject.

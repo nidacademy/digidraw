@@ -53,11 +53,46 @@ export async function POST(req: NextRequest) {
     });
     const pages = sanitizeAdapt(answer.json, outline);
     if (!pages.length) return NextResponse.json({ error: 'The AI did not write the template. Please try again.' }, { status: 422 });
+
+    // Parts the model left out would show the template's sample text: ask once for just those.
+    const types = new Map(outline.pages.map(p => [p.type, p]));
+    const missing = pages.map(p => {
+      const t = types.get(p.type)!;
+      return {
+        type: p.type,
+        slots: t.slots.filter(s => !p.slots[s.id]),
+        lists: t.lists.filter(l => !p.lists[l.id]),
+      };
+    });
+    const gaps = missing.reduce((n, m) => n + m.slots.length + m.lists.length, 0);
+    let filled = 0;
+    if (gaps) {
+      try {
+        const more = await askChain(chain, {
+          system: buildAdaptPrompt(info, language, length, outline.multiPage),
+          user: `SUBJECT:\n${prompt}\n\nANSWER LANGUAGE: write every text in ${answerLanguage(language, prompt)}.\n\nYOUR ANSWER SO FAR:\n${JSON.stringify({ pages })}\n\nIt left out these parts. Write ONLY them, about the subject, without repeating what is already written, as {"pages":[...]} with the same page order and types (empty "slots"/"lists" for pages with nothing missing):\n${JSON.stringify(missing.map(m => ({ type: m.type, slots: m.slots, lists: m.lists })))}`,
+          maxTokens: 8_000,
+          timeoutFor,
+          deadline: Date.now() + 60_000,
+          tries: 2,
+        });
+        const extra = sanitizeAdapt(more.json, outline);
+        pages.forEach((p, i) => {
+          const e = extra[i];
+          if (!e || e.type !== p.type) return;
+          for (const [k, v] of Object.entries(e.slots)) if (!p.slots[k]) (p.slots[k] = v), filled++;
+          for (const [k, v] of Object.entries(e.lists)) if (!p.lists[k]) (p.lists[k] = v), filled++;
+        });
+      } catch (error) {
+        console.warn('AI template adapt: filling the missing parts failed', error);
+      }
+    }
     return NextResponse.json({
       pages,
       rtl: isRtl(language, prompt),
       // Debugging: the plan's shape (pages, list lengths) and who wrote it.
       plan: pages.map(p => ({ type: p.type, lists: Object.fromEntries(Object.entries(p.lists).map(([k, v]) => [k, v.length])) })),
+      missing: { first: gaps, filled },
       answeredBy: { provider: answer.provider.name, model: answer.model, switched: answer.switched },
     });
   } catch (error: unknown) {
