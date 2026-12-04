@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { GalleryHorizontal, Image as ImageIcon, Languages, LayoutTemplate, Loader2, Sparkles, X, Zap } from 'lucide-react';
+import { GalleryHorizontal, Image as ImageIcon, Languages, LayoutTemplate, Loader2, Play, Sparkles, X, Zap } from 'lucide-react';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import { sanitizeComposition } from '@/lib/composition';
@@ -10,6 +10,7 @@ import { AI_LANGUAGES, AI_LENGTHS, getAiLanguage, getAiLength, isRtl, type AiLan
 import { getVisualTemplate, withSlides } from '@/lib/visualTemplates';
 import { TEMPLATES, templateElements } from '@/lib/templates';
 import AiTemplatePicker, { TemplateChoice } from '@/components/AiTemplatePicker';
+import { makeWalkthrough, WalkthroughError } from '@/lib/walkthrough';
 import { applySlots, collectSlots } from '@/lib/templateSlots';
 import { getImageProvider, getTextProvider } from '@/lib/aiProviders';
 import {
@@ -53,6 +54,8 @@ interface Prefs {
   length: AiLengthId;
   /** "Make slides": one frame per section. */
   slides: boolean;
+  /** "Step-by-step walkthrough": an overview, then one slide per step. */
+  walkthrough: boolean;
   /** Title of the library template the AI fills; null when an AI style is chosen. */
   board: string | null;
 }
@@ -67,6 +70,7 @@ function loadPrefs(): Prefs {
       length: getAiLength(raw.length),
       // Saved before the switch existed: slides only with the slides template, as before.
       slides: typeof raw.slides === 'boolean' ? raw.slides : template.format === 'slides',
+      walkthrough: raw.walkthrough === true,
       board: findBoard(raw.board)?.title ?? null,
     };
   } catch {
@@ -75,6 +79,7 @@ function loadPrefs(): Prefs {
       language: 'auto',
       length: 'standard',
       slides: false,
+      walkthrough: false,
       board: null,
     };
   }
@@ -94,6 +99,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
   const [language, setLanguage] = useState<AiLanguageId>(() => loadPrefs().language);
   const [length, setLength] = useState<AiLengthId>(() => loadPrefs().length);
   const [slides, setSlides] = useState<boolean>(() => loadPrefs().slides);
+  const [walkthrough, setWalkthrough] = useState<boolean>(() => loadPrefs().walkthrough);
   const [boardTitle, setBoardTitle] = useState<string | null>(() => loadPrefs().board);
   const [isLoading, setIsLoading] = useState(false);
   const [stage, setStage] = useState<'text' | 'pictures'>('text');
@@ -120,6 +126,7 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
     language,
     length,
     slides,
+    walkthrough,
     board: boardTitle,
   };
   /** Gallery values: "style:<id>" for an AI style, "board:<title>" for a library template. */
@@ -135,8 +142,9 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
     const next = getVisualTemplate(id).format === 'slides' ? true : slides;
     setTemplateId(id);
     setSlides(next);
+    if (next) setWalkthrough(false);
     setBoardTitle(null);
-    savePrefs({ ...current, template: id, slides: next, board: null });
+    savePrefs({ ...current, template: id, slides: next, walkthrough: next ? false : walkthrough, board: null });
   };
   const chooseLanguage = (id: AiLanguageId) => {
     setLanguage(id);
@@ -146,9 +154,26 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
     setLength(id);
     savePrefs({ ...current, length: id });
   };
+  // Slides and walkthrough are two ways of making frames: one at a time.
   const toggleSlides = () => {
     setSlides(!slides);
-    savePrefs({ ...current, slides: !slides });
+    if (!slides) setWalkthrough(false);
+    savePrefs({ ...current, slides: !slides, walkthrough: slides ? walkthrough : false });
+  };
+  const toggleWalkthrough = () => {
+    setWalkthrough(!walkthrough);
+    if (!walkthrough) setSlides(false);
+    savePrefs({ ...current, walkthrough: !walkthrough, slides: walkthrough ? slides : false });
+  };
+  /** The finished diagram, as a walkthrough when the switch is on (left as it is when it has no steps). */
+  const finish = (elements: ExcalidrawElement[], rtl: boolean): { elements: ExcalidrawElement[]; note?: string } => {
+    if (!walkthrough) return { elements };
+    try {
+      return { elements: makeWalkthrough(elements, { rtl }) };
+    } catch (err) {
+      if (!(err instanceof WalkthroughError)) throw err;
+      return { elements, note: 'Added as one diagram: it has fewer than two boxes to step through.' };
+    }
   };
 
   const handleGenerate = async (targetPrompt?: string) => {
@@ -186,7 +211,12 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to fill the template');
-        onInsert(applySlots(base, plan, data.slots ?? {}));
+        const done = finish(applySlots(base, plan, data.slots ?? {}), isRtl(language, textToUse));
+        onInsert(done.elements);
+        if (done.note) {
+          setError(done.note);
+          return;
+        }
         setPrompt('');
         onClose();
         return;
@@ -229,12 +259,17 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
         files = filled.files;
         // A board without some pictures is still useful: insert it and say why.
         if (filled.failed) {
-          onInsert(elements, files);
+          onInsert(finish(elements, rtl).elements, files);
           setError(`The diagram was added, but ${filled.failed} picture${filled.failed > 1 ? 's' : ''} could not be made: ${filled.error}`);
           return;
         }
       }
-      onInsert(elements, files);
+      const done = finish(elements, rtl);
+      onInsert(done.elements, files);
+      if (done.note) {
+        setError(done.note);
+        return;
+      }
       setPrompt('');
       onClose();
     } catch (err) {
@@ -341,6 +376,36 @@ export default function AiDiagramModal({ isOpen, onClose, onInsert, onVisualize,
                     </span>
                   </button>
                 )}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={walkthrough}
+                  onClick={toggleWalkthrough}
+                  disabled={isLoading}
+                  className={`mt-2 w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
+                    isDarkMode ? 'border-night-line hover:bg-night-3' : 'border-sand-line hover:bg-cream'
+                  }`}
+                >
+                  <Play className={`w-4 h-4 shrink-0 ${walkthrough ? 'text-brand-500' : 'text-zinc-400'}`} />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-bold">Step-by-step walkthrough</span>
+                    <span className="block text-[11px] text-zinc-400 leading-snug">
+                      {walkthrough
+                        ? 'An overview, then one slide per step that lights up the next part. Press Present to play it.'
+                        : 'Reveal the diagram one step at a time when presenting'}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={`relative w-9 h-5 shrink-0 rounded-full transition-colors ${
+                      walkthrough ? 'bg-brand-600' : isDarkMode ? 'bg-night-line' : 'bg-sand-line'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${walkthrough ? 'left-[18px]' : 'left-0.5'}`}
+                    />
+                  </span>
+                </button>
               </div>
 
               <div className={`grid gap-3 ${board ? '' : 'sm:grid-cols-[1fr_auto]'}`}>

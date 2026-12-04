@@ -74,6 +74,7 @@ import AiDiagramModal from '@/components/AiDiagramModal';
 import TemplateDialog from '@/components/TemplateDialog';
 import { templateElements } from '@/lib/templates';
 import AiPen from '@/components/AiPen';
+import { collectDiagram, makeWalkthrough, WalkthroughError } from '@/lib/walkthrough';
 import TextFormatBar from '@/components/TextFormatBar';
 import VisualizePanel from '@/components/VisualizePanel';
 import LaserOverlay from '@/components/LaserOverlay';
@@ -164,6 +165,8 @@ export default function ArchEditor({
   const laserOn = presentTool === 'laser';
   const drawing = presenting && isDrawTool(presentTool);
   const savedFrameRendering = useRef<AppState['frameRendering'] | null>(null);
+  /** The current slide was zoomed out to fit (an oversized walkthrough slide). */
+  const autoFitted = useRef(false);
 
   // Autosave bookkeeping
   const lastElementsHash = useRef<number | null>(null);
@@ -468,6 +471,25 @@ export default function ArchEditor({
     [api],
   );
 
+  /** ▶ Walkthrough: the selected diagram as numbered step slides, added beside the board. */
+  const makeWalkthroughFrom = useCallback(
+    (ids: string[]) => {
+      if (!api) return;
+      const { elements, title: name } = collectDiagram(api.getSceneElements(), ids);
+      const rtl = elements.some(e => e.type === 'text' && /[\u0600-\u06FF]/.test(e.text));
+      try {
+        const created = makeWalkthrough(elements, { title: name, rtl });
+        insertElements(created);
+        const steps = created.filter(e => e.type === 'frame').length - 1;
+        api.setToast({ message: `Walkthrough added: ${steps} steps after an overview. Press Present to play it.`, closable: true, duration: 5000 });
+      } catch (err) {
+        if (!(err instanceof WalkthroughError)) throw err;
+        api.setToast({ message: err.message, closable: true, duration: 4000 });
+      }
+    },
+    [api, insertElements],
+  );
+
   /* ---------------------------- Presentation --------------------------- */
 
   /** Puts the board back as it was before the presenter drew on it. */
@@ -494,7 +516,16 @@ export default function ArchEditor({
       const all = api.getSceneElements();
       if (!target && !all.length) return;
       // Centred at the current zoom (100% when the presentation starts), not fitted.
-      api.scrollToContent(target ?? all, { fitToViewport: false, animate: true, duration: 400 });
+      // A walkthrough slide (as wide as its diagram) that doesn't fit the screen at
+      // 100% is fitted instead; the next ordinary slide goes back to 100%.
+      const { width, height } = api.getAppState();
+      const deck = (target?.customData as { skairoDeck?: string } | undefined)?.skairoDeck;
+      const tooBig = !!target && !!deck && (target.width > width * 0.96 || target.height > height * 0.96);
+      if (!tooBig && autoFitted.current) {
+        api.updateScene({ appState: { zoom: { value: 1 as AppState['zoom']['value'] } }, captureUpdate: CaptureUpdateAction.NEVER });
+      }
+      autoFitted.current = tooBig;
+      api.scrollToContent(target ?? all, { fitToViewport: tooBig, viewportZoomFactor: 0.96, animate: true, duration: 400 });
     },
     [api, slides],
   );
@@ -1080,6 +1111,7 @@ export default function ArchEditor({
           onDrawingChange={setPenDrawing}
           boardTitle={title}
           onVisualize={setVisualizeText}
+          onWalkthrough={makeWalkthroughFrom}
           onPromptChange={setPenPromptOpen}
         />
 
