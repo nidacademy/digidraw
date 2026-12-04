@@ -301,24 +301,26 @@ const DIAGNOSIS: Entry[] = [
     description: 'Modules around a ring with every dependency drawn; cycles in red, with findings and the fix for each.',
     sizeLabel: '8 modules, 2 cycles',
     build: diagnosis('Dependency Cycle Map', 'Grey arrows are healthy dependencies. Red arrows close a loop: those modules cannot change on their own.', bd => {
-      const cx = X0 + 430;
-      const cy = TOP + 380;
-      const r = 290;
+      const cx = X0 + 450;
+      const cy = TOP + 420;
+      const r = 340;
       const names = ['app', 'orders', 'billing', 'shared', 'catalog', 'notifications', 'users', 'auth'];
       const ids: Record<string, string> = {};
       names.forEach((n, i) => {
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / names.length;
         const inCycle = ['orders', 'billing', 'auth', 'users', 'notifications'].includes(n);
-        ids[n] = bd.rect(cx + r * Math.cos(a) - 95, cy + r * Math.sin(a) - 35, 190, 70, inCycle
+        ids[n] = bd.rect(cx + r * Math.cos(a) - 80, cy + r * Math.sin(a) - 32, 160, 64, inCycle
           ? { fill: TONES.red.tint, stroke: TONES.red.solid, strokeWidth: 2, label: n, size: 17 }
           : { fill: TONES.gray.tint, stroke: TONES.gray.solid, strokeWidth: 2, label: n, size: 17 });
       });
       const ok: [string, string][] = [['app', 'orders'], ['app', 'catalog'], ['orders', 'catalog'], ['catalog', 'shared'], ['billing', 'shared'], ['users', 'shared']];
       ok.forEach(([f, t]) => bd.arrow(ids[f], ids[t], { color: '#adb5bd' }));
-      const bad: [string, string][] = [['orders', 'billing'], ['billing', 'orders'], ['auth', 'users'], ['users', 'notifications'], ['notifications', 'auth']];
+      // orders ⇄ billing: one arrow with a head at each end.
+      bd.arrow(ids.orders, ids.billing, { color: TONES.red.solid, width: 3, startHead: 'arrow' });
+      const bad: [string, string][] = [['auth', 'users'], ['users', 'notifications'], ['notifications', 'auth']];
       bad.forEach(([f, t]) => bd.arrow(ids[f], ids[t], { color: TONES.red.solid, width: 3 }));
       bd.text(X0, TOP - 10, '2 cycles · 5 modules caught', { size: 20, color: TONES.red.solid });
-      findings(bd, X0 + 900, TOP, 460, [
+      findings(bd, X0 + 960, TOP, 460, [
         { sev: 'High', title: 'orders ⇄ billing', fix: 'move the shared invoice type\ninto its own small module' },
         { sev: 'High', title: 'auth → users → notifications → auth', fix: 'notifications should get the\nuser it needs, not call auth' },
         { sev: 'Low', title: 'shared is used by 3 modules', fix: 'fine for now; keep it small\nand free of business rules' },
