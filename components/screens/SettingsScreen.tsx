@@ -16,6 +16,7 @@ import { saveFiles } from '@/lib/storage';
 import { exportBackup } from '@/lib/boardExport';
 import { normalizeDocuments, replaceAllDocuments, useDocuments } from '@/lib/documents';
 import AiIntegrationSection from '@/components/screens/AiIntegrationSection';
+import { UpdateCheckRow } from '@/components/UpdateNotice';
 
 interface SettingsScreenProps {
   isDarkMode: boolean;
@@ -158,6 +159,7 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
           </div>
           <CreditLinks isDarkMode={isDarkMode} />
         </div>
+        <UpdateCheckRow isDarkMode={isDarkMode} />
       </Panel>
     </ScreenShell>
   );

@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Desktop app updates.** The app checks GitHub Releases when it starts and every few hours. When a newer version is out, **Update available** appears in the sidebar above Settings, with the version; its panel shows what changed and downloads the update with a progress bar. On Windows it installs and restarts by itself; on the Mac it opens the new version for you to drag into Applications (the app is not signed with an Apple Developer ID, which a silent Mac update requires); an AppImage replaces itself and restarts. Every download is checked against the release before it is used. Settings → About has **Check for updates**.
+
 ## [0.9.0] - 2026-12-04
 
 ### Changed
