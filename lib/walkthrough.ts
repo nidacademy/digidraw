@@ -204,8 +204,12 @@ export function makeWalkthrough(source: readonly El[], o: { title?: string; rtl?
   const capH = Math.round(capSize * 2.4);
   const frameW = W + pad * 2;
   const frameH = H + pad * 2 + capH;
-  // Wide gaps: a fitted slide doesn't show its neighbours, and frame names don't touch.
-  const gap = Math.round(Math.max(200, frameW * 0.4));
+  // Gaps wide enough that the neighbours stay off screen while a slide is shown:
+  // at 100% on a large screen (about 2000 × 1200 px visible), and when a slide too
+  // big for the screen is fitted (Present fits it to 96% of the screen; a 21:9
+  // screen shows about 2.4 × the slide's height across, 16:9 about 0.6 × its width down).
+  const gapX = Math.round(Math.max(200, frameW * 0.4, 1000 - frameW / 2, frameH * 1.25 - frameW / 2) + 80);
+  const gapY = Math.round(Math.max(200, frameH * 0.4, 600 - frameH / 2, frameW * 0.6 - frameH / 2) + 80);
   const deck = Math.random().toString(36).slice(2, 10);
   const total = layers.length + 1;
   const perRow = 3;
@@ -236,8 +240,8 @@ export function makeWalkthrough(source: readonly El[], o: { title?: string; rtl?
     });
     const col = f % perRow;
     const row = Math.floor(f / perRow);
-    const fx = 100 + (o.rtl ? perRow - 1 - col : col) * (frameW + gap);
-    const fy = 100 + row * (frameH + gap);
+    const fx = 100 + (o.rtl ? perRow - 1 - col : col) * (frameW + gapX);
+    const fy = 100 + row * (frameH + gapY);
     const copies = cloneWithNewIds(styled, fx + pad - all.x1, fy + pad + capH - all.y1);
     const caption = o.rtl
       ? f === 0

@@ -455,7 +455,13 @@ export default function ArchEditor({
         // Place the new content to the right of the board, vertically centred on it.
         const [, minY, maxX, maxY] = getCommonBounds(existing);
         const [cMinX, cMinY, , cMaxY] = getCommonBounds(created);
-        const dx = maxX + 200 - cMinX;
+        // A walkthrough keeps the board as far away as its slides are from each other,
+        // so the board doesn't show beside its first slides when presenting.
+        const deck = created
+          .filter(e => e.type === 'frame' && (e.customData as { skairoDeck?: string } | undefined)?.skairoDeck)
+          .sort((a, b) => a.y - b.y || a.x - b.x);
+        const deckGap = deck.length > 1 && deck[1].y === deck[0].y ? Math.abs(deck[1].x - deck[0].x) - deck[0].width : 0;
+        const dx = maxX + Math.max(200, deckGap) - cMinX;
         const dy = (minY + maxY) / 2 - (cMinY + cMaxY) / 2;
         placed = created.map(el => ({ ...el, x: el.x + dx, y: el.y + dy }) as ExcalidrawElement);
       }
