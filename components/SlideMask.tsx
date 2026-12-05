@@ -22,7 +22,7 @@ export default function SlideMask({ api, frameId }: { api: ExcalidrawImperativeA
       const z = s.zoom.value;
       const r = box.getBoundingClientRect();
       // Dark mode draws the canvas through a filter; draw the cover through the same one.
-      const canvas = document.querySelector('.skairo-editor .excalidraw');
+      const canvas = document.querySelector('.digidraw-editor .excalidraw');
       const filter = s.theme === 'dark' && canvas ? getComputedStyle(canvas).getPropertyValue('--theme-filter').trim() : '';
       const next = {
         x: s.offsetLeft - r.left + (frame.x + s.scrollX) * z,

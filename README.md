@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nidacademy/skairo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/skairo?style=flat-square&color=4c6ef5&label=release"></a>
+  <a href="https://github.com/nidacademy/digidraw/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/digidraw?style=flat-square&color=4c6ef5&label=release"></a>
   <a href="https://digidraw.si"><img alt="Website: digidraw.si" src="https://img.shields.io/badge/web-digidraw.si-4c6ef5?style=flat-square"></a>
   <img alt="Platform: macOS, Windows, Linux and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20web-17181b?style=flat-square">
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
@@ -47,15 +47,15 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 <table>
   <tr>
     <td><b>Mac app</b> (Apple Silicon, M1 or later)</td>
-    <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.dmg</code></td>
+    <td><a href="https://github.com/nidacademy/digidraw/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.dmg</code></td>
   </tr>
   <tr>
     <td><b>Windows app</b> (Windows 10 or 11, 64-bit)</td>
-    <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>Setup-x64.exe</code></td>
+    <td><a href="https://github.com/nidacademy/digidraw/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>Setup-x64.exe</code></td>
   </tr>
   <tr>
     <td><b>Linux app</b> (x86-64)</td>
-    <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.AppImage</code>, make it executable and run it</td>
+    <td><a href="https://github.com/nidacademy/digidraw/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.AppImage</code>, make it executable and run it</td>
   </tr>
   <tr>
     <td><b>Web app</b></td>
@@ -127,8 +127,8 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 ### Install and run
 
 ```bash
-git clone https://github.com/nidacademy/skairo.git
-cd skairo
+git clone https://github.com/nidacademy/digidraw.git
+cd digidraw
 npm install
 npm run dev            # http://localhost:3000
 ```

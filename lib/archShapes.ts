@@ -6,7 +6,7 @@ import type { DiagramSpec, DiagramNode, NodeKind } from '@/lib/diagramSpec';
 import { NODE_KINDS } from '@/lib/diagramSpec';
 
 /**
- * Visual language for Skairo node kinds. Colours come from Excalidraw's
+ * Visual language for DigiDraw node kinds. Colours come from Excalidraw's
  * own palette so they invert correctly in dark mode.
  */
 interface KindStyle {
@@ -241,7 +241,7 @@ export function diagramToElements(
   return convertToExcalidrawElements(skeletons, { regenerateIds: false });
 }
 
-/** Skairo's built-in shape library (shown in Excalidraw's library sidebar). */
+/** DigiDraw's built-in shape library (shown in Excalidraw's library sidebar). */
 export function buildArchLibrary(): LibraryItem[] {
   return NODE_KINDS.map(kind => ({
     id: `skairo-${kind}`,

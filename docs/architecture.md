@@ -73,4 +73,4 @@ flowchart LR
 | Images | IndexedDB `skairo-files` | Excalidraw `FileId` |
 | Shape library | IndexedDB `skairo-files`, store `kv` | `library`, `libraryPacks` |
 | AI settings and keys | localStorage | `skairo_ai_settings_v1` |
-| Toolbar position | localStorage | `skairo_toolbar_offset_v1` |
+| Toolbar position | localStorage | `skairo_toolbar_offset_v2` |

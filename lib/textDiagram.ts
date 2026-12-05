@@ -1,7 +1,7 @@
 /**
  * Documents' "Turn into a diagram" (browser only): selected text drawn as a
  * diagram by the AI, through the same route and composer as the board's AI
- * Diagram, in the clean Skairo look. The model may only use the text's own
+ * Diagram, in the clean DigiDraw look. The model may only use the text's own
  * ideas (`fromText` in lib/aiOptions.ts); `layout` asks for one kind of diagram.
  */
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';

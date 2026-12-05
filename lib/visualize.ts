@@ -4,7 +4,7 @@
  * ideas, how they relate, an icon each); the composer then draws that same
  * content as different kinds of visual (process, mind map, hierarchy,
  * timeline…) in the chosen style, without asking the AI again. The kinds and
- * options are Skairo's own; the drawing is the composer's (lib/composer.ts).
+ * options are DigiDraw's own; the drawing is the composer's (lib/composer.ts).
  */
 import { exportToSvg } from '@excalidraw/excalidraw';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';

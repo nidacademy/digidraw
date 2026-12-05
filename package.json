@@ -1,5 +1,5 @@
 {
-  "name": "skairo",
+  "name": "digidraw",
   "version": "0.10.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "desktop:dev": "SKAIRO_URL=http://localhost:3000 electron .",
+    "desktop:dev": "DIGIDRAW_URL=http://localhost:3000 electron .",
     "desktop:build": "node scripts/build-desktop.mjs",
     "desktop:app": "node scripts/build-desktop.mjs --dir"
   },
@@ -133,6 +133,6 @@
   "homepage": "https://digidraw.si",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nidacademy/skairo.git"
+    "url": "https://github.com/nidacademy/digidraw.git"
   }
 }

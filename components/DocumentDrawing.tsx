@@ -67,7 +67,7 @@ export const Drawing = Node.create<{ onEdit: EditDrawing | null }>({
     const width = node.attrs.width as number | null;
     return [
       'figure',
-      mergeAttributes({ 'data-type': 'drawing', class: 'skairo-drawing' }),
+      mergeAttributes({ 'data-type': 'drawing', class: 'digidraw-drawing' }),
       ['img', { src: HTMLAttributes.src, alt: node.attrs.title, style: width ? `width:${width}px;max-width:100%` : 'max-width:100%' }],
     ];
   },
@@ -84,7 +84,7 @@ function DrawingView({ node, selected, getPos, extension }: NodeViewProps) {
     if (typeof pos === 'number') (extension.options as { onEdit: EditDrawing | null }).onEdit?.(pos, attrs);
   };
   return (
-    <NodeViewWrapper className="skairo-drawing-view" data-drag-handle>
+    <NodeViewWrapper className="digidraw-drawing-view" data-drag-handle>
       <div
         className={`group relative mx-auto rounded-lg border transition-shadow ${selected ? 'ring-2 ring-brand-500 border-transparent' : 'border-transparent hover:border-[var(--doc-line)]'}`}
         style={{ width: attrs.width ? `min(100%, ${attrs.width}px)` : '100%' }}

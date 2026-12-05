@@ -222,7 +222,7 @@ export default function WhiteboardApp() {
   // Desktop app: presenting goes full screen without the title strip (hidden above) or the Mac's traffic lights.
   const presenting = screen === 'presentation';
   useEffect(() => {
-    window.skairoDesktop?.setPresenting?.(presenting);
+    window.digidrawDesktop?.setPresenting?.(presenting);
   }, [presenting]);
   // In the editor the sidebar is hidden unless opened from the top bar; presenting and focus mode always hide it.
   const showSidebar = !inEditor || (editorSidebar && screen === 'editor' && !focusMode);

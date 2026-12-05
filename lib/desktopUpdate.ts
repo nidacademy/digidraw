@@ -41,7 +41,7 @@ interface UpdateBridge {
 }
 
 const bridge = (): UpdateBridge | undefined =>
-  typeof window !== 'undefined' ? (window as unknown as { skairoDesktop?: { updates?: UpdateBridge } }).skairoDesktop?.updates : undefined;
+  typeof window !== 'undefined' ? (window as unknown as { digidrawDesktop?: { updates?: UpdateBridge } }).digidrawDesktop?.updates : undefined;
 
 const UNSUPPORTED: UpdateState = { status: 'unsupported' };
 let current: UpdateState = UNSUPPORTED;

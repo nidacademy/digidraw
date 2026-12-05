@@ -10,7 +10,7 @@ import { idbGet, idbSet } from '@/lib/storage';
  * Stored in IndexedDB because community icon packs can be several MB, far
  * more than localStorage allows next to the boards.
  *
- * Also exposes the current items as a tiny external store so Skairo's own
+ * Also exposes the current items as a tiny external store so DigiDraw's own
  * Library tab (components/ArchLibrary.tsx) can render them grouped by pack.
  */
 
@@ -41,7 +41,7 @@ export function subscribeLibrary(fn: () => void) {
 export const libraryAdapter: LibraryPersistenceAdapter = {
   async load({ source }) {
     const stored = await idbGet<{ libraryItems: LibraryItems }>(IDB_KEY);
-    // First run: start with Skairo's own architecture shapes.
+    // First run: start with DigiDraw's own architecture shapes.
     const data = stored ?? { libraryItems: buildArchLibrary() };
     // Add the Nid Academy pieces once, for new and existing libraries alike.
     if (!(await idbGet<boolean>(NID_SEEDED_KEY))) {

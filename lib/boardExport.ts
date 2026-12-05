@@ -12,7 +12,7 @@
 import type { BinaryFileData } from '@excalidraw/excalidraw/types';
 import type { WhiteboardProject } from '@/types/whiteboard';
 import { loadFiles } from '@/lib/storage';
-import { drawingFileIds, exportAllDocuments, type SkairoDocument } from '@/lib/documents';
+import { drawingFileIds, exportAllDocuments, type DigiDrawDocument } from '@/lib/documents';
 
 export interface BackupFile {
   version: 2;
@@ -20,7 +20,7 @@ export interface BackupFile {
   projects: WhiteboardProject[];
   files: Record<string, BinaryFileData>;
   /** Settings' full backup only. */
-  documents?: SkairoDocument[];
+  documents?: DigiDrawDocument[];
 }
 
 const imageIds = (projects: WhiteboardProject[]) => [

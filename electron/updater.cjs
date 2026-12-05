@@ -20,8 +20,8 @@
  * (see "files" in package.json), so a library updater would have to be packed
  * by hand, and its Mac path needs the Developer ID signature anyway.
  *
- * The state goes to the page over `skairo:update-state`; the page asks with
- * `skairo:update-check`, `-download` and `-install` (electron/preload.cjs).
+ * The state goes to the page over `digidraw:update-state`; the page asks with
+ * `digidraw:update-check`, `-download` and `-install` (electron/preload.cjs).
  * While the repo is private GitHub answers 404 to the app: that counts as "no
  * update", so nothing is shown.
  */
@@ -31,16 +31,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const REPO = 'nidacademy/skairo';
+const REPO = 'nidacademy/digidraw';
 const FIRST_CHECK_MS = 8_000;
 const CHECK_EVERY_MS = 4 * 60 * 60 * 1000;
 
 /**
- * Testing only (unpackaged app): SKAIRO_UPDATE_FEED points at a stand-in for the
- * releases API, SKAIRO_UPDATE_VERSION pretends the app is that version.
+ * Testing only (unpackaged app): DIGIDRAW_UPDATE_FEED points at a stand-in for the
+ * releases API, DIGIDRAW_UPDATE_VERSION pretends the app is that version.
  */
-const TEST_FEED = !app.isPackaged ? process.env.SKAIRO_UPDATE_FEED : undefined;
-const TEST_VERSION = !app.isPackaged ? process.env.SKAIRO_UPDATE_VERSION : undefined;
+const TEST_FEED = !app.isPackaged ? process.env.DIGIDRAW_UPDATE_FEED : undefined;
+const TEST_VERSION = !app.isPackaged ? process.env.DIGIDRAW_UPDATE_VERSION : undefined;
 const FEED = TEST_FEED || `https://api.github.com/repos/${REPO}/releases/latest`;
 
 /** @type {{status: string, current: string, version?: string, name?: string, notes?: string, url?: string, date?: string, asset?: {name: string, size: number}, percent?: number, transferred?: number, total?: number, error?: string, platform: string, checkedAt?: number, file?: string}} */
@@ -53,7 +53,7 @@ let timer = null;
 function send() {
   const { file, ...shown } = state;
   for (const win of BrowserWindow.getAllWindows()) {
-    if (!win.isDestroyed()) win.webContents.send('skairo:update-state', shown);
+    if (!win.isDestroyed()) win.webContents.send('digidraw:update-state', shown);
   }
   return shown;
 }
@@ -224,11 +224,11 @@ function startUpdater({ enabled }) {
     if (!BrowserWindow.fromWebContents(event.sender)) return send();
     return fn(...args);
   };
-  ipcMain.handle('skairo:update-state', fromPage(async () => send()));
-  ipcMain.handle('skairo:update-check', fromPage(async () => (enabled || TEST_FEED ? check() : set({ status: 'none' }))));
-  ipcMain.handle('skairo:update-download', fromPage(download));
-  ipcMain.handle('skairo:update-install', fromPage(install));
-  ipcMain.handle('skairo:update-open-page', fromPage(async () => {
+  ipcMain.handle('digidraw:update-state', fromPage(async () => send()));
+  ipcMain.handle('digidraw:update-check', fromPage(async () => (enabled || TEST_FEED ? check() : set({ status: 'none' }))));
+  ipcMain.handle('digidraw:update-download', fromPage(download));
+  ipcMain.handle('digidraw:update-install', fromPage(install));
+  ipcMain.handle('digidraw:update-open-page', fromPage(async () => {
     if (state.url && /^https:\/\/github\.com\//.test(state.url)) await shell.openExternal(state.url);
     return send();
   }));

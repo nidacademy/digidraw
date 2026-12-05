@@ -30,7 +30,7 @@ export interface DocMeta {
   isFavorite?: boolean;
 }
 
-export interface SkairoDocument extends DocMeta {
+export interface DigiDrawDocument extends DocMeta {
   content: JSONContent;
 }
 
@@ -150,16 +150,16 @@ export async function deleteDocument(id: string): Promise<void> {
 /* ------------------------------ backups ---------------------------------- */
 
 /** Every document with its content, for a backup file. */
-export async function exportAllDocuments(): Promise<SkairoDocument[]> {
+export async function exportAllDocuments(): Promise<DigiDrawDocument[]> {
   const list = await allDocs();
   return Promise.all(list.map(async d => ({ ...d, content: await loadDocumentContent(d.id) })));
 }
 
 /** Documents from a backup file, checked; anything malformed is dropped. */
-export function normalizeDocuments(raw: unknown): SkairoDocument[] {
+export function normalizeDocuments(raw: unknown): DigiDrawDocument[] {
   if (!Array.isArray(raw)) return [];
   return raw
-    .filter((d): d is SkairoDocument => isMeta(d) && !!(d as SkairoDocument).content && (d as SkairoDocument).content.type === 'doc')
+    .filter((d): d is DigiDrawDocument => isMeta(d) && !!(d as DigiDrawDocument).content && (d as DigiDrawDocument).content.type === 'doc')
     .map(d => ({
       id: d.id,
       title: d.title || UNTITLED,
@@ -173,7 +173,7 @@ export function normalizeDocuments(raw: unknown): SkairoDocument[] {
 }
 
 /** Replace every document with the ones from a backup. */
-export async function replaceAllDocuments(next: SkairoDocument[]): Promise<void> {
+export async function replaceAllDocuments(next: DigiDrawDocument[]): Promise<void> {
   const old = await allDocs();
   for (const d of next) await idbSet(docKey(d.id), d.content);
   const keep = new Set(next.map(d => d.id));

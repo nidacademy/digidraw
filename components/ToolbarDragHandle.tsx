@@ -8,7 +8,7 @@ import { GripVertical } from 'lucide-react';
  *
  * Excalidraw has no API for this, so we move its `.App-toolbar` element with a
  * CSS transform driven by the `--tb-x` / `--tb-y` variables on the editor
- * wrapper (see `.skairo-editor .App-toolbar` in globals.css), and render our
+ * wrapper (see `.digidraw-editor .App-toolbar` in globals.css), and render our
  * own grip next to it. The offset is remembered per browser.
  *
  * Until the user moves it, the toolbar is docked at the bottom centre of the
