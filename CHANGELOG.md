@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Security
+
+- Updated libraries with known vulnerabilities (cross-spawn, DOMPurify, PostCSS, nanoid, lodash-es, KaTeX, tar, minimatch).
+
 ## [0.0.1] - 2026-12-05
 
 ### Changed
