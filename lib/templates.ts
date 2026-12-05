@@ -4,13 +4,23 @@ import { buildNidLesson, buildNidStrip } from '@/lib/nidStyle';
 import { diagramToElements } from '@/lib/archShapes';
 import { FRAMEWORK_TEMPLATES } from '@/lib/frameworkTemplates';
 import { EXPLAINER_TEMPLATES } from '@/lib/explainerTemplates';
+import { DIAGRAM_TEMPLATES } from '@/lib/diagramTemplates';
+import { ANSWER_TEMPLATES } from '@/lib/answerTemplates';
+import { DIAGRAM_DESIGN_TEMPLATES } from '@/lib/diagramDesign';
 import { buildYoutubeTemplate } from '@/lib/youtubeTemplate';
+import type { CourseKind } from '@/lib/courseContent';
 
 interface TemplateInfo {
   title: string;
   category: string;
   description: string;
   thumbnailColor: string;
+  /**
+   * Drawn by code from course content (lib/courseContent.ts): the AI then writes
+   * the content itself, with as many pages and items as the subject needs,
+   * instead of filling the sample's fixed text slots.
+   */
+  course?: CourseKind;
 }
 
 /**
@@ -30,6 +40,7 @@ const BUILT_IN: BoardTemplate[] = [
       'The Arabic video course handout: copper section labels, "Arabic - English" terms in navy, a contents list, pricing table, labelled screenshot, use-case tree and a bad/good prompt example. One frame per part.',
     thumbnailColor: 'bg-amber-500/10 text-amber-600',
     sizeLabel: '9 pages',
+    course: 'handout',
     build: buildYoutubeTemplate,
   },
   {
@@ -39,6 +50,7 @@ const BUILT_IN: BoardTemplate[] = [
       'A tall course page in the Arabic lesson-board style: unit title, numbered agenda, definition, labelled screenshot, terms and a recap formula.',
     thumbnailColor: 'bg-brand-500/10 text-brand-600',
     sizeLabel: 'Vertical page',
+    course: 'lesson',
     build: buildNidLesson,
   },
   {
@@ -48,6 +60,7 @@ const BUILT_IN: BoardTemplate[] = [
       'Six numbered slides side by side, right to left, in the blog-course style: intro, idea tree, criteria, tools, chip map and steps.',
     thumbnailColor: 'bg-brand-500/10 text-brand-600',
     sizeLabel: '6 slides',
+    course: 'strip',
     build: buildNidStrip,
   },
   {
@@ -228,12 +241,16 @@ const BUILT_IN: BoardTemplate[] = [
   },
 ];
 
-/** Every template: the framework library first, then the course and software templates. */
-export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...EXPLAINER_TEMPLATES, ...BUILT_IN];
+/** Every template: the framework library and diagram types first, then editorial boards, answers, diagnosis and stories, then the rest. */
+export const TEMPLATES: BoardTemplate[] = [...FRAMEWORK_TEMPLATES, ...DIAGRAM_TEMPLATES, ...DIAGRAM_DESIGN_TEMPLATES, ...ANSWER_TEMPLATES, ...EXPLAINER_TEMPLATES, ...BUILT_IN];
 
 /** Category order for the Templates Library filters. */
 export const TEMPLATE_CATEGORIES: string[] = [
   'Diagramming',
+  'Diagram Design',
+  'One-page answers',
+  'Architecture Diagnosis',
+  'Story walkthroughs',
   'Explainers',
   'Software & Systems',
   'Course',

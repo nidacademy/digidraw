@@ -98,6 +98,9 @@ const FONT_IDS: Record<FontKey, number> = {
   excalifont: FONT_FAMILY.Excalifont,
   sans: FONT_FAMILY['Liberation Sans'],
   comic: FONT_FAMILY['Comic Shanns'],
+  geist: (FONT_FAMILY as Record<string, number>)['Geist'] ?? 218,
+  serif: (FONT_FAMILY as Record<string, number>)['Instrument Serif'] ?? 217,
+  mono: (FONT_FAMILY as Record<string, number>)['Geist Mono'] ?? 219,
 };
 
 let seq = 0;

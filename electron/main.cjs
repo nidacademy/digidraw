@@ -14,6 +14,7 @@ const { app, BrowserWindow, dialog, ipcMain, shell, utilityProcess, Menu } = req
 const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
+const { startUpdater } = require('./updater.cjs');
 
 const PORT = 38917;
 const HOST = '127.0.0.1';
@@ -335,6 +336,8 @@ if (!app.requestSingleInstanceLock()) {
       }
       await waitForServer(APP_URL);
       createWindow();
+      // Updates from GitHub Releases: only in the installed app, not on `npm run dev`.
+      startUpdater({ enabled: app.isPackaged && !DEV_URL });
     } catch (error) {
       dialog.showErrorBox('DigiDraw could not start', error instanceof Error ? error.message : String(error));
       app.quit();

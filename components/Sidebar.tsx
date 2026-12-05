@@ -17,6 +17,7 @@ import {
   FileText,
 } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
+import { UpdateNotice } from '@/components/UpdateNotice';
 import { useAppearance } from '@/lib/appearance';
 import type { WhiteboardProject } from '@/types/whiteboard';
 
@@ -292,6 +293,8 @@ export default function Sidebar({
 
       {/* Footer */}
       <div className={`shrink-0 px-2 py-2 border-t ${t.line}`}>
+        {/* Desktop app only, when GitHub has a newer release. */}
+        <UpdateNotice isDarkMode={isDarkMode} collapsed={collapsed} />
         <button
           onClick={() => onNavigate('settings')}
           className={`w-full flex items-center gap-2.5 h-9 rounded-lg text-[14px] font-medium transition-colors ${

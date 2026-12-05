@@ -33,20 +33,20 @@ export const TONES = {
 export type Tone = keyof typeof TONES;
 
 const FONT = FONT_FAMILY.Nunito;
-const INK = '#1e1e1e';
-const SOFT = '#868e96';
-const LINE = '#dee2e6';
-const DARK = '#343a40';
+export const INK = '#1e1e1e';
+export const SOFT = '#868e96';
+export const LINE = '#dee2e6';
+export const DARK = '#343a40';
 const ADAPTIVE = 3; // ROUNDNESS.ADAPTIVE_RADIUS
 
 const NOTE_W = 140;
 const NOTE_H = 86;
-const GAP = 12;
+export const GAP = 12;
 /** Frame origin; Excalidraw treats a frame at x/y 0 as "fit to children". */
 export const X0 = 100;
 export const Y0 = 100;
 /** Content starts under the title and subtitle. */
-const TOP = Y0 + 116;
+export const TOP = Y0 + 116;
 
 let seq = 0;
 export const nid = () => `tpl-${(++seq).toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -63,6 +63,26 @@ interface BoxOpts {
   color?: string;
   align?: 'left' | 'center' | 'right';
   valign?: 'top' | 'middle' | 'bottom';
+  /** Label font (the board's own by default). */
+  font?: number;
+  /** Groups to put the shape in (moves with the rest of the group). */
+  groupIds?: string[];
+}
+
+type Head = 'arrow' | 'bar' | 'dot' | 'triangle' | 'triangle_outline' | 'diamond' | 'diamond_outline' | 'circle' | 'circle_outline' | null;
+
+interface ArrowOpts {
+  label?: string;
+  labelSize?: number;
+  labelColor?: string;
+  color?: string;
+  dashed?: boolean;
+  width?: number;
+  /** End arrowhead (default 'arrow'; null for none). */
+  head?: Head;
+  startHead?: Head;
+  /** Label font (the board's own by default). */
+  labelFont?: number;
 }
 
 /** A piece of a multi-colour line of text. */
@@ -81,6 +101,10 @@ export class Board {
 
   private items: Sk[] = [];
   private kids: string[] = [];
+  /** Bounds of each entry in `kids`, so `section` can frame what it drew. */
+  private bounds: { x: number; y: number; w: number; h: number }[] = [];
+  /** Frames made by `section`, converted after their children. */
+  private frames: Sk[] = [];
   private x1 = X0;
   private y1 = Y0;
   /** Geometry of every box, so arrows can start from its edge. */
@@ -89,6 +113,7 @@ export class Board {
   private push(sk: Record<string, unknown>, x: number, y: number, w: number, h: number) {
     this.items.push(sk as unknown as Sk);
     this.kids.push(sk.id as string);
+    this.bounds.push({ x, y, w, h });
     this.x1 = Math.max(this.x1, x + w);
     this.y1 = Math.max(this.y1, y + h);
   }
@@ -111,12 +136,13 @@ export class Board {
         roughness: this.rough,
         roundness: o.square || type !== 'rectangle' ? null : { type: ADAPTIVE },
         opacity: o.opacity ?? 100,
+        ...(o.groupIds ? { groupIds: o.groupIds } : {}),
         ...(o.label
           ? {
               label: {
                 text: o.label,
                 fontSize: o.size ?? 16,
-                fontFamily: this.font,
+                fontFamily: o.font ?? this.font,
                 strokeColor: o.color ?? INK,
                 textAlign: o.align ?? 'center',
                 verticalAlign: o.valign ?? 'middle',
@@ -145,13 +171,30 @@ export class Board {
     return this.shape('diamond', x, y, w, h, o);
   }
 
-  text(x: number, y: number, text: string, o: { size?: number; color?: string; align?: 'left' | 'center' | 'right' } = {}) {
+  text(
+    x: number,
+    y: number,
+    text: string,
+    o: { size?: number; color?: string; align?: 'left' | 'center' | 'right'; font?: number; groupIds?: string[]; opacity?: number } = {},
+  ) {
     const size = o.size ?? 16;
     const lines = text.split('\n');
     const w = Math.max(...lines.map(l => l.length)) * size * 0.55;
     const h = lines.length * size * 1.25;
     this.push(
-      { type: 'text', id: nid(), x, y, text, fontSize: size, fontFamily: this.font, strokeColor: o.color ?? INK, textAlign: o.align ?? 'left' },
+      {
+        type: 'text',
+        id: nid(),
+        x,
+        y,
+        text,
+        fontSize: size,
+        fontFamily: o.font ?? this.font,
+        strokeColor: o.color ?? INK,
+        textAlign: o.align ?? 'left',
+        ...(o.groupIds ? { groupIds: o.groupIds } : {}),
+        ...(o.opacity ? { opacity: o.opacity } : {}),
+      },
       // Centre- and right-aligned text is anchored at x (Excalidraw offsets it by the width).
       o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x,
       y,
@@ -164,7 +207,7 @@ export class Board {
     x: number,
     y: number,
     points: [number, number][],
-    o: { color?: string; width?: number; dashed?: boolean; fill?: string; curved?: boolean } = {},
+    o: { color?: string; width?: number; dashed?: boolean; fill?: string; curved?: boolean; opacity?: number; groupIds?: string[] } = {},
   ) {
     const xs = points.map(p => p[0]);
     const ys = points.map(p => p[1]);
@@ -182,6 +225,8 @@ export class Board {
         // A closed polygon (first point = last point) with a fill is drawn filled.
         ...(o.fill ? { backgroundColor: o.fill, fillStyle: 'solid' } : {}),
         roundness: o.curved ? { type: 2 } : null,
+        ...(o.opacity !== undefined ? { opacity: o.opacity } : {}),
+        ...(o.groupIds ? { groupIds: o.groupIds } : {}),
       },
       x + Math.min(...xs),
       y + Math.min(...ys),
@@ -191,7 +236,7 @@ export class Board {
   }
 
   /** An arrow bound to two boxes drawn on this board (it follows them when moved). */
-  arrow(from: string, to: string, o: { label?: string; color?: string; dashed?: boolean } = {}) {
+  arrow(from: string, to: string, o: ArrowOpts = {}) {
     const a = this.boxes.get(from);
     const b = this.boxes.get(to);
     if (!a || !b) return;
@@ -212,20 +257,69 @@ export class Board {
         y: sy,
         width: ex - sx,
         height: ey - sy,
+        // Explicit points: a straight vertical or horizontal arrow has a 0 width or
+        // height, which the converter replaces with its default length.
+        points: [
+          [0, 0],
+          [ex - sx, ey - sy],
+        ],
         strokeColor: o.color ?? '#868e96',
-        strokeWidth: 2,
+        strokeWidth: o.width ?? 2,
         strokeStyle: o.dashed ? 'dashed' : 'solid',
         roughness: this.rough,
-        endArrowhead: 'arrow',
+        startArrowhead: o.startHead ?? null,
+        endArrowhead: o.head === undefined ? 'arrow' : o.head,
         start: { id: from },
         end: { id: to },
-        ...(o.label ? { label: { text: o.label, fontSize: 14, fontFamily: this.font, strokeColor: SOFT } } : {}),
+        ...(o.label ? { label: { text: o.label, fontSize: o.labelSize ?? 14, fontFamily: o.labelFont ?? this.font, strokeColor: o.labelColor ?? SOFT } } : {}),
       },
       Math.min(sx, ex),
       Math.min(sy, ey),
       Math.abs(ex - sx),
       Math.abs(ey - sy),
     );
+  }
+
+  /** An arrow between two points, bound to nothing (sequence messages, axes, chart pointers). */
+  pointer(x: number, y: number, dx: number, dy: number, o: ArrowOpts = {}) {
+    this.push(
+      {
+        type: 'arrow',
+        id: nid(),
+        x,
+        y,
+        width: dx,
+        height: dy,
+        points: [[0, 0], [dx, dy]],
+        strokeColor: o.color ?? '#868e96',
+        strokeWidth: o.width ?? 2,
+        strokeStyle: o.dashed ? 'dashed' : 'solid',
+        roughness: this.rough,
+        startArrowhead: o.startHead ?? null,
+        endArrowhead: o.head === undefined ? 'arrow' : o.head,
+        ...(o.label ? { label: { text: o.label, fontSize: o.labelSize ?? 14, fontFamily: o.labelFont ?? this.font, strokeColor: o.labelColor ?? SOFT } } : {}),
+      },
+      Math.min(x, x + dx),
+      Math.min(y, y + dy),
+      Math.abs(dx),
+      Math.abs(dy),
+    );
+  }
+
+  /**
+   * Draws with `draw`, then wraps what it drew in its own frame named `name`
+   * (boards with several slides). Convert with `elements()`, not `build()`.
+   */
+  section(name: string, draw: () => void, pad = 48) {
+    const start = this.kids.length;
+    draw();
+    const own = this.bounds.slice(start);
+    if (!own.length) return;
+    const x = Math.min(...own.map(r => r.x)) - pad;
+    const y = Math.min(...own.map(r => r.y)) - pad;
+    const w = Math.max(...own.map(r => r.x + r.w)) + pad - x;
+    const h = Math.max(...own.map(r => r.y + r.h)) + pad - y;
+    this.frames.push({ type: 'frame', id: nid(), name, x, y, width: w, height: h, children: this.kids.slice(start) } as unknown as Sk);
   }
 
   /** A sticky note. */
@@ -281,9 +375,20 @@ export class Board {
     return cx - gap - x;
   }
 
-  /** The converted elements without a frame (library pieces). */
+  /** A borderless background under everything drawn so far, `pad` beyond it on every side. */
+  underlay(fill: string, pad = 40) {
+    const id = nid();
+    const x = X0 - pad;
+    const y = Y0 - pad;
+    const sk = { type: 'rectangle', id, x, y, width: this.x1 - x + pad, height: this.y1 - y + pad, strokeColor: 'transparent', backgroundColor: fill, fillStyle: 'solid', strokeWidth: 1, roughness: 0, roundness: null, locked: false };
+    this.items.unshift(sk as unknown as Sk);
+    this.kids.unshift(id);
+    this.bounds.unshift({ x, y, w: sk.width, h: sk.height });
+  }
+
+  /** The converted elements without a wrapping frame (library pieces, boards made of `section`s). */
   elements(): ExcalidrawElement[] {
-    return convertToExcalidrawElements(this.items) as ExcalidrawElement[];
+    return convertToExcalidrawElements([...this.items, ...this.frames]) as ExcalidrawElement[];
   }
 
   /** Wraps everything drawn so far in one frame named `name`. */
@@ -305,7 +410,7 @@ export class Board {
 
 /* -------------------------------- layouts -------------------------------- */
 
-interface TableSpec {
+export interface TableSpec {
   cols: { title: string; tone: Tone }[];
   rows: { title: string; hint?: string }[];
   /** cells[row][col]: notes in that cell. */
@@ -317,7 +422,7 @@ interface TableSpec {
 }
 
 /** Column headers × row headers, a light cell at each crossing. */
-function table(b: Board, ox: number, oy: number, t: TableSpec) {
+export function table(b: Board, ox: number, oy: number, t: TableSpec) {
   const rowHeadW = t.rowHeadW ?? 170;
   const colW = t.colW ?? 220;
   const rowH = t.rowH ?? 130;
@@ -393,14 +498,14 @@ function venn(b: Board, ox: number, oy: number, sets: { title: string; tone: Ton
   b.text(ox + 300, oy + 330, middle, { size: 16, color: DARK });
 }
 
-interface TreeNode {
+export interface TreeNode {
   label: string;
   tone?: Tone;
   children?: TreeNode[];
 }
 
 /** Top-down tree with elbow connectors (org chart). */
-function tree(b: Board, ox: number, oy: number, root: TreeNode) {
+export function tree(b: Board, ox: number, oy: number, root: TreeNode) {
   const leafW = 200;
   const nodeW = 176;
   const nodeH = 72;
