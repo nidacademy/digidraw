@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://github.com/nidacademy/skairo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/skairo?style=flat-square&color=4c6ef5&label=release"></a>
-  <img alt="Platform: macOS, Windows and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20web-17181b?style=flat-square">
+  <a href="https://digidraw.si"><img alt="Website: digidraw.si" src="https://img.shields.io/badge/web-digidraw.si-4c6ef5?style=flat-square"></a>
+  <img alt="Platform: macOS, Windows, Linux and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20web-17181b?style=flat-square">
   <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
@@ -33,7 +34,9 @@
 
 An AI-powered whiteboard that transforms ideas into diagrams, workflows, mind maps, and editable visual content.
 
-DigiDraw is an intelligent visual workspace that combines digital whiteboarding with AI-powered creation. Turn ideas and natural language prompts into diagrams, workflows, mind maps, and structured visual content, then create, edit, organize, and develop them on an interactive canvas with the help of AI agents. Its canvas is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac or Windows app**, and everything is stored on your own machine.
+**Category:** AI-powered whiteboard and visual workspace.
+
+DigiDraw is an intelligent visual workspace that combines digital whiteboarding with AI-powered creation. Turn ideas and natural language prompts into diagrams, workflows, mind maps, and structured visual content, then create, edit, organize, and develop them on an interactive canvas with the help of AI agents. Its canvas is built on the open-source [Excalidraw](https://github.com/excalidraw/excalidraw) editor and adds everything around it: a dashboard of boards, architecture and lesson templates, a shape library with community packs, **AI diagram generation** with the provider of your choice, and a **presentation mode** that turns frames into slides. It runs in the browser or as a **Mac, Windows or Linux app**, and everything is stored on your own machine.
 
 New installs open on a **welcome page** (English or Arabic) and start in **light mode**; dark mode is one click away.
 
@@ -51,6 +54,10 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
     <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>Setup-x64.exe</code></td>
   </tr>
   <tr>
+    <td><b>Linux app</b> (x86-64)</td>
+    <td><a href="https://github.com/nidacademy/skairo/releases/latest"><b>Latest release →</b></a> &nbsp;download the <code>.AppImage</code>, make it executable and run it</td>
+  </tr>
+  <tr>
     <td><b>Web app</b></td>
     <td>Run it locally, see <a href="#getting-started">Getting started</a></td>
   </tr>
@@ -66,16 +73,16 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 | 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before Home. |
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Hand-drawn editor** | The full hand-drawn editor, with a movable toolbar and a DigiDraw skin in light and dark. |
-| 🧩 | **Templates Library** | 74 ready-made boards in 8 categories, with search and live previews: 33 diagram types, 12 editorial diagrams (flowcharts, sequence, state, class, ER, mind maps, timelines, Gantt, kanban, charts…), one-page answers, architecture diagnosis, story walkthroughs that present step by step, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
+| 🧩 | **Templates Library** | 154 ready-made boards in 8 categories, with search and live previews: 33 diagram types, 92 Diagram Design boards (flowcharts, sequence, state, class, ER, mind maps, timelines, Gantt, kanban, charts…), one-page answers, architecture diagnosis, story walkthroughs that present step by step, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
 | 📚 | **Shape library** | Architecture shapes, course lesson pieces, explainer pieces and curated community packs, each in its own section. |
 | ✨ | **Generate with AI** | Describe a subject, pick a visual template, language and length: the model plans the structure, the template sets the look. Turn on **Make slides** to get presentable 16:9 frames instead of one diagram. |
 | 🖊️ | **AI Pen** | Select a frame, text or shape (or drag a box) and tell the pen what to write: paragraphs, bullet lists, steps, definitions or cards, in the board's own style. It can also rewrite selected text. |
 | 🔌 | **Bring your own AI** | Gemini, OpenRouter, Anthropic (Claude), OpenAI or Pollinations for the text, and Pexels, Pollinations or kie.ai for pictures. |
 | 🌍 | **Five languages** | English, Arabic (right to left, mirrored layouts), French, Spanish, or the language of your description. |
 | 🎞️ | **Presentation mode** | Frames become slides. Arrow keys, a laser pointer, a right-click presenter tools menu (laser, spotlight, pen, highlighter, shapes, arrows, text, zoom), an optional view lock and hidden controls. |
-| 🎨 | **Customization** | Your own logo, app name, tagline, accent colour and interface font, set in Settings. Light mode by default, dark mode in one click. |
+| 🎨 | **Customization** | Accent colour and interface font, set in Settings. Light mode by default, dark mode in one click. |
 | 💾 | **Local first** | Boards in localStorage, images and libraries in IndexedDB. Download a single board as `.digidraw` (older `.excalidraw` files open too) or everything as a backup. |
-| 🖥️ | **Mac and Windows apps** | The same app in its own window, with the AI server bundled inside and a slim title bar in the app's own colours. |
+| 🖥️ | **Mac, Windows and Linux apps** | The same app in its own window, with the AI server bundled inside and a slim title bar in the app's own colours. |
 
 ## Screenshots
 
@@ -94,11 +101,11 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
   </tr>
   <tr>
     <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
-    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 189 ready-made boards in 13 categories.</sub></td>
+    <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 154 ready-made boards in 8 categories.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
-    <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: your logo, name, accent colour and font.</sub></td>
+    <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: accent colour and interface font.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: rename, export, duplicate and delete.</sub></td>
@@ -114,7 +121,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 ### Requirements
 
 - **Node.js 20 or later** (22 LTS recommended, see `.nvmrc`) and npm
-- macOS, Windows or Linux for the web app; macOS on Apple Silicon for the Mac app build, Windows for the Windows app build
+- macOS, Windows or Linux for the web app; each desktop app is built on its own platform (macOS on Apple Silicon, Windows, Linux)
 - An API key for at least one AI provider, only if you want AI generation
 
 ### Install and run
@@ -143,10 +150,10 @@ cp .env.example .env.local   # then set GEMINI_API_KEY
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm run desktop:dev` | Electron window on a running `npm run dev` |
 | `npm run desktop:app` | Build the desktop app folder only (fast) |
-| `npm run desktop:build` | Build the installer for this platform into `dist-desktop/` (`.dmg` on a Mac, `.exe` on Windows) |
+| `npm run desktop:build` | Build the installer for this platform into `dist-desktop/` (`.dmg` on a Mac, `.exe` on Windows, `.AppImage` on Linux) |
 
 > [!WARNING]
-> `npm run build` writes to the same `.next` folder as `npm run dev`. If a dev server is running, it starts answering 500: stop it, delete `.next` and start it again. The Mac app build uses its own folder (`desktop-next/`) and does not have this problem.
+> `npm run build` writes to the same `.next` folder as `npm run dev`. If a dev server is running, it starts answering 500: stop it, delete `.next` and start it again. The desktop app build uses its own folder (`desktop-next/`) and does not have this problem.
 
 ### Environment variables
 
@@ -173,14 +180,15 @@ Every model field is editable, and **Test** checks a key and lists the models it
 
 ## Desktop app
 
-The Mac and Windows apps are the same Next.js app running as a local server inside Electron, so AI generation works exactly as on the web.
+The Mac, Windows and Linux apps are the same Next.js app running as a local server inside Electron, so AI generation works exactly as on the web.
 
 ```bash
 npm run desktop:build      # on a Mac → dist-desktop/DigiDraw-<version>-arm64.dmg
                            # on Windows → dist-desktop/DigiDraw-<version>-Setup-x64.exe
+                           # on Linux → dist-desktop/DigiDraw-<version>-x86_64.AppImage
 ```
 
-Each app is built on its own platform. Pushing a `v<version>` tag builds both on GitHub Actions and attaches them to a draft release.
+Each app is built on its own platform. Pushing a `v<version>` tag builds all three on GitHub Actions and attaches them to a draft release.
 
 - Data lives in the app's own storage, separate from your browser. Move boards with **Settings → Export backup** in the browser and **Restore backup** in the app.
 - `.env` files are not bundled; enter keys in Settings.
