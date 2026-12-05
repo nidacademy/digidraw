@@ -5,10 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
 ### Changed
 - **No more Home page.** The app opens on My whiteboards, which has the New whiteboard button and search; Home is gone from the sidebar, and the button left of a board's title goes back to My whiteboards.
 - My whiteboards shows DigiDraw's name, version and the Nid Academy credit (linked to its YouTube channel) in place of the board and element counts.
-- The GitHub repository is now `nidacademy/digidraw` (the old address redirects), and the code no longer uses the old Skairo name. Saved boards, documents and settings are untouched.
+- The old Skairo name is gone from the app's code, and its GitHub home is now `nidacademy/digidraw` (the old address still works). Your boards, documents and settings are untouched.
 
 ## [0.10.0] - 2026-12-04
 
@@ -178,7 +180,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/digidraw/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/nidacademy/digidraw/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/nidacademy/digidraw/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/nidacademy/digidraw/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/nidacademy/digidraw/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nidacademy/digidraw/compare/v0.7.0...v0.8.0
