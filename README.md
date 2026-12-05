@@ -88,28 +88,12 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/images/welcome.webp" alt="Welcome page"><br><sub><b>Welcome</b>: the first-launch page, with the Nid Academy credit.</sub></td>
-    <td width="50%"><img src=".github/images/welcome-ar.webp" alt="Welcome page in Arabic"><br><sub><b>مرحبًا</b>: the same page in Arabic, right to left.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: the start screen. Search (⌘K), rename, export, duplicate and delete.</sub></td>
-    <td><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
+    <td width="50%"><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: the start screen. Search (⌘K), rename, export, duplicate and delete.</sub></td>
+    <td width="50%"><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
   </tr>
   <tr>
     <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, slides, language, length and description.</sub></td>
-    <td><img src=".github/images/ai-pen.webp" alt="AI Pen prompt bar next to a selected shape"><br><sub><b>AI Pen</b>: select something and the AI writes there, in the board's style.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
     <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 154 ready-made boards in 8 categories.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
-    <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: accent colour and interface font.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/boards-dark.webp" alt="My Whiteboards screen in dark mode"><br><sub><b>Dark mode</b>: every screen has both themes.</sub></td>
-    <td><img src=".github/images/about.webp" alt="Settings, About"><br><sub><b>About</b>: version, credit and links, in Settings.</sub></td>
   </tr>
 </table>
 
