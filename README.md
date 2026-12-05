@@ -25,7 +25,6 @@
   <a href="#getting-started">Getting started</a> ·
   <a href="#ai-providers">AI providers</a> ·
   <a href="#desktop-app">Desktop app</a> ·
-  <a href="#architecture">Architecture</a> ·
   <a href="#data-and-privacy">Data &amp; privacy</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
@@ -178,53 +177,6 @@ Each app is built on its own platform. Pushing a `v<version>` tag builds all thr
 
 More: [docs/desktop-app.md](docs/desktop-app.md).
 
-## Architecture
-
-```mermaid
-flowchart LR
-  subgraph Client["Browser / Electron window"]
-    UI["Screens<br/>Boards · Templates · Documents · Settings"]
-    Editor["ArchEditor<br/>(Excalidraw)"]
-    Composer["Composer<br/>layouts → Excalidraw elements"]
-    Store[("localStorage<br/>IndexedDB")]
-  end
-  subgraph Server["Next.js server (routes)"]
-    Diagram["/api/ai/diagram"]
-    Image["/api/ai/image"]
-    Test["/api/ai/test"]
-    Write["/api/ai/write<br/>(AI Pen)"]
-  end
-  Providers["AI providers<br/>Gemini · OpenRouter · Anthropic<br/>OpenAI · Pollinations · Pexels · kie.ai"]
-
-  UI --> Editor
-  Editor <--> Store
-  Editor -- "description + template" --> Diagram
-  Diagram -- "Composition JSON" --> Composer
-  Composer --> Editor
-  Composer -- "picture boxes" --> Image
-  UI -- "check key" --> Test
-  Editor -- "pen prompt + context" --> Write
-  Diagram & Image & Test & Write --> Providers
-```
-
-- **Client-only SPA.** `app/page.tsx` loads `WhiteboardApp` without SSR; a screen state replaces routing.
-- **AI pipeline.** The model returns a `Composition` (sections, layouts, roles, edges), `sanitizeComposition` cleans it, `lib/diagramLayouts.ts` places it and `lib/composer.ts` turns it into native, editable Excalidraw elements in one batch.
-- **Visual templates** (`lib/visualTemplates.ts`) are design systems: palette, typography, a component per role. Adding one is a single entry.
-
-Full walkthrough: [docs/architecture.md](docs/architecture.md).
-
-### Project structure
-
-```text
-app/                 Next.js App Router: page, layout, global styles, API routes (app/api/ai/*)
-components/          WhiteboardApp, ArchEditor, Sidebar, library panels, AI dialog
-components/screens/  My Whiteboards, Templates, Documents, Settings and the shared look (techUi.tsx)
-lib/                 Composition, layouts, composer, templates, AI providers, storage, library packs
-electron/            Desktop app main process
-scripts/             Desktop app build and packaging hooks
-docs/                Architecture, AI providers, desktop app
-```
-
 ## Keyboard shortcuts
 
 | Where | Keys | Action |
@@ -296,12 +248,29 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, code style and checks. 
 
 ## Credits
 
-- Designed and developed by [Nid Academy](https://www.nidacademy.org) ([YouTube](https://www.youtube.com/@Nid.Academy), [GitHub](https://github.com/nidacademy)).
-- [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT): the drawing engine.
-- [Excalidraw libraries](https://github.com/excalidraw/excalidraw-libraries) (MIT): the community shape catalog.
-- Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open Font License).
+Designed and developed by [Nid Academy](https://www.nidacademy.org) ([YouTube](https://www.youtube.com/@Nid.Academy), [GitHub](https://github.com/nidacademy)).
 
-Third-party licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+DigiDraw is built on these open-source projects:
+
+| Project | License | Used for |
+|---|---|---|
+| [Excalidraw](https://github.com/excalidraw/excalidraw) | MIT | The drawing engine and canvas |
+| [Excalidraw libraries](https://github.com/excalidraw/excalidraw-libraries) | MIT | Community shape packs in the Library (downloaded when you add one) |
+| [diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | The design system behind the Editorial AI style and the Diagram Design templates |
+| [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) | MIT | The app and its AI routes |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | MIT | Styling |
+| [Lucide](https://github.com/lucide-icons/lucide) | ISC | Icons |
+| [Tiptap](https://github.com/ueberdosis/tiptap) | MIT | The Documents editor |
+| [docx](https://github.com/dolanmiu/docx) | MIT | Word export |
+| [jsPDF](https://github.com/parallax/jsPDF), [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro) | MIT | PDF export in the browser |
+| [Google Gen AI SDK](https://github.com/googleapis/js-genai), [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) | Apache-2.0 | Gemini and Claude requests |
+| [Electron](https://github.com/electron/electron), [electron-builder](https://github.com/electron-userland/electron-builder) | MIT | The Mac, Windows and Linux apps |
+
+**Fonts:** [Archivo](https://fonts.google.com/specimen/Archivo) for the interface; on the board, Amiri, Aref Ruqaa, Cairo, Caveat, Geist, Geist Mono, Inter, Instrument Serif, JetBrains Mono, Lalezar, Merriweather, Nunito, Patrick Hand, Permanent Marker, Playfair Display and Tajawal (SIL Open Font License 1.1, from [Fontsource](https://fontsource.org)), plus the fonts that come with Excalidraw (Excalifont, Comic Shanns, Lilita One), under their own licenses.
+
+**AI and pictures** come from the services you connect in Settings: Gemini, OpenRouter, Anthropic, OpenAI, Pollinations, Pexels and kie.ai. They are not bundled.
+
+Full license texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [public/fonts/board/LICENSES.txt](public/fonts/board/LICENSES.txt).
 
 ## Follow Nid Academy
 

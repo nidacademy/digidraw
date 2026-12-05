@@ -12,13 +12,18 @@ DigiDraw is proprietary software (see [LICENSE](LICENSE)). It uses the open-sour
 | [Lucide](https://github.com/lucide-icons/lucide) | | ISC | Icons |
 | [Google Gen AI SDK](https://github.com/googleapis/js-genai) | 2 | Apache-2.0 | Gemini requests |
 | [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) | 1 | Apache-2.0 | Claude requests |
-| [Electron](https://github.com/electron/electron) | 45 | MIT | Mac app shell |
-| [electron-builder](https://github.com/electron-userland/electron-builder) | 26 | MIT | Mac app packaging (build only) |
+| [Electron](https://github.com/electron/electron) | 45 | MIT | Desktop app shell (Mac, Windows, Linux) |
+| [electron-builder](https://github.com/electron-userland/electron-builder) | 26 | MIT | Desktop app packaging (build only) |
 | [Archivo](https://fonts.google.com/specimen/Archivo) | | SIL OFL 1.1 | Interface font |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | | SIL OFL 1.1 | Monospace font |
 | [diagram-design](https://github.com/cathrynlavery/diagram-design) | | MIT | Design system of the Editorial AI style and Editorial templates (colours, type roles, focal-accent rule, legend strip), adapted |
 | [Instrument Serif](https://github.com/Instrument/instrument-serif) | | SIL OFL 1.1 | Board font (Editorial titles) |
 | [Geist](https://github.com/vercel/geist-font) / Geist Mono | | SIL OFL 1.1 | Board fonts (Editorial names and tags) |
+| [Tiptap](https://github.com/ueberdosis/tiptap) | 3 | MIT | Documents editor |
+| [docx](https://github.com/dolanmiu/docx) | 9 | MIT | Word export of documents |
+| [jsPDF](https://github.com/parallax/jsPDF) | 4 | MIT | PDF export of documents in the browser |
+| [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro) | 2 | MIT | PDF export of documents in the browser |
+| Board fonts (Amiri, Aref Ruqaa, Cairo, Caveat, Inter, Lalezar, Merriweather, Patrick Hand, Permanent Marker, Playfair Display, Tajawal…) | | SIL OFL 1.1 | Fonts for text on the board, via [Fontsource](https://fontsource.org); licences in [public/fonts/board/LICENSES.txt](public/fonts/board/LICENSES.txt) |
 
 ## Excalidraw (MIT)
 
