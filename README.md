@@ -189,6 +189,14 @@ More: [docs/desktop-app.md](docs/desktop-app.md).
 - **Backups** (Settings → Export backup) contain boards and their images as JSON; restoring also accepts older formats.
 - Clearing site data deletes your boards: export a backup first.
 
+**Where the desktop app keeps your data** (boards, documents, pictures, shape library, settings and AI keys):
+
+| | Mac | Windows | Linux |
+|---|---|---|---|
+| DigiDraw data | `~/Library/Application Support/DigiDraw` | `%APPDATA%\DigiDraw` | `~/.config/DigiDraw` |
+
+Installing a new version keeps this folder. To start fresh, export a backup, quit DigiDraw, and rename the folder (for example to `DigiDraw-old`); the app creates a new one on its next launch. Rename it back to undo.
+
 ## Troubleshooting
 
 <details>
