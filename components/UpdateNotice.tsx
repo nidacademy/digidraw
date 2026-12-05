@@ -201,7 +201,7 @@ function ReleaseNotes({ text, muted }: { text: string; muted: string }) {
       continue;
     }
     flush();
-    if (!line || /^<!--.*-->$/.test(line)) continue;
+    if (!line || /^<!--[\s\S]*?-->$/.test(line)) continue;
     const heading = /^#{1,6}\s+(.*)$/.exec(line);
     if (heading) blocks.push(<h3 key={blocks.length} className="font-bold text-sm mt-1">{inline(heading[1])}</h3>);
     else blocks.push(<p key={blocks.length} className={muted}>{inline(line)}</p>);

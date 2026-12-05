@@ -419,7 +419,7 @@ export async function generateImageChain(reqs: ProviderRequest[], query: string,
       return { ...(await generateImage(req, query, prompt)), provider: req.id };
     } catch (error) {
       firstError ??= error;
-      if (reqs.length > 1) console.warn(`AI picture (${req.id}) failed, switching:`, error instanceof Error ? error.message : error);
+      if (reqs.length > 1) console.warn('AI picture (%s) failed, switching:', req.id, error instanceof Error ? error.message : error);
     }
   }
   throw firstError ?? new ProviderError('No picture service is set up.', 400);
@@ -605,7 +605,7 @@ export async function askChain(chain: TextProvider[], req: ChainCall): Promise<C
       try {
         json = parseModelJson(text || '{}');
       } catch {
-        console.error(`Failed to parse ${a.p.name} (${a.model}) response:`, text?.slice(0, 300));
+        console.error('Failed to parse %s (%s) response:', a.p.name, a.model, text?.slice(0, 300));
         throw new TruncatedError('The AI returned invalid JSON.');
       }
       return { json, provider: a.p, model: a.model, switched: a.p !== chain[0] || a.model !== chain[0].models[0] };
@@ -615,7 +615,7 @@ export async function askChain(chain: TextProvider[], req: ChainCall): Promise<C
       if (!code || [401, 402, 403, 422].includes(code)) skipped.add(a.p);
       else if (!isBusy(error)) dead.add(keyOf(a));
       const more = attempts.slice(i + 1).some(n => !skipped.has(n.p) && !dead.has(keyOf(n)));
-      if (more) console.warn(`AI ${a.p.name} (${a.model}) failed, switching:`, error instanceof Error ? error.message : error);
+      if (more) console.warn('AI %s (%s) failed, switching:', a.p.name, a.model, error instanceof Error ? error.message : error);
     }
   }
   throw firstError;

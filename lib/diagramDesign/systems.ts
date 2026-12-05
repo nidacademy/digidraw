@@ -481,7 +481,7 @@ export function accessMatrix() {
     grid[j].forEach((v, i) => {
       const focal = v.endsWith('*');
       const fill = focal ? ACCENT_TINT : v === 'Admin' ? '#c9ccd3' : v === 'Write' ? WHITE : v === 'Read' ? PAPER_2 : '#f9f9f9';
-      e.cell(x0 + i * (CW + 8), y, CW, RH, v.replace('*', ''), { fill, stroke: focal ? ACCENT : HAIR, color: focal ? ACCENT : v === 'None' ? SOFT : INK, bold: v === 'Admin', sub: focal ? 'shared reports only' : undefined });
+      e.cell(x0 + i * (CW + 8), y, CW, RH, focal ? v.slice(0, -1) : v, { fill, stroke: focal ? ACCENT : HAIR, color: focal ? ACCENT : v === 'None' ? SOFT : INK, bold: v === 'Admin', sub: focal ? 'shared reports only' : undefined });
     });
   });
   e.legend(TOP + 380, 1080, [['store', 'Read'], ['box', 'Write'], ['focal', 'Crosses the boundary']]);
