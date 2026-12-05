@@ -28,7 +28,7 @@ import type {
 import type { ExcalidrawElement, OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import {
   ArrowLeft,
-  Home,
+  FolderKanban,
   PanelLeftClose,
   PanelLeftOpen,
   LayoutTemplate,
@@ -117,7 +117,7 @@ interface ArchEditorProps {
   onExitPresentation: () => void;
   /**
    * Opened from a document to edit a drawing block (components/DocumentDrawing.tsx):
-   * no sidebar, Home, Present or Focus; a Done button returns to the document.
+   * no sidebar, My whiteboards, Present or Focus; a Done button returns to the document.
    */
   embedded?: { onDone: () => void; startWith?: 'ai' | 'templates' };
 }
@@ -985,7 +985,7 @@ export default function ArchEditor({
         <header className={`h-14 shrink-0 flex items-center gap-2 px-3 sm:px-4 border-b ${
           isDarkMode ? 'bg-night-2 border-night-line text-zinc-100' : 'bg-paper border-sand-line text-ink'
         }`}>
-          {/* Breadcrumb: Home › board title (editable) */}
+          {/* Breadcrumb: My whiteboards › board title (editable) */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 min-w-0">
             {embedded ? (
               <button onClick={() => { flushSave(); embedded.onDone(); }} title="Back to the document" aria-label="Back to the document"
@@ -1000,9 +1000,9 @@ export default function ArchEditor({
               className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${headerMuted}`}>
               {sidebarOpen ? <PanelLeftClose className="w-[18px] h-[18px]" /> : <PanelLeftOpen className="w-[18px] h-[18px]" />}
             </button>
-            <button onClick={() => { flushSave(); onBack(); }} title="Home" aria-label="Back to Home"
+            <button onClick={() => { flushSave(); onBack(); }} title="My whiteboards" aria-label="Back to My whiteboards"
               className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${headerMuted}`}>
-              <Home className="w-[18px] h-[18px]" />
+              <FolderKanban className="w-[18px] h-[18px]" />
             </button>
             <ChevronRight className={`w-4 h-4 shrink-0 ${isDarkMode ? 'text-zinc-600' : 'text-ink-soft/60'}`} />
             </>

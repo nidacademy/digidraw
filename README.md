@@ -70,7 +70,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 
 | | Feature | |
 |---|---|---|
-| 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before Home. |
+| 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before My whiteboards. |
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Hand-drawn editor** | The full hand-drawn editor, with a movable toolbar and a DigiDraw skin in light and dark. |
 | 🧩 | **Templates Library** | 154 ready-made boards in 8 categories, with search and live previews: 33 diagram types, 92 Diagram Design boards (flowcharts, sequence, state, class, ER, mind maps, timelines, Gantt, kanban, charts…), one-page answers, architecture diagnosis, story walkthroughs that present step by step, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
@@ -202,7 +202,7 @@ More: [docs/desktop-app.md](docs/desktop-app.md).
 ```mermaid
 flowchart LR
   subgraph Client["Browser / Electron window"]
-    UI["Screens<br/>Home · Boards · Templates · Settings"]
+    UI["Screens<br/>Boards · Templates · Documents · Settings"]
     Editor["ArchEditor<br/>(Excalidraw)"]
     Composer["Composer<br/>layouts → Excalidraw elements"]
     Store[("localStorage<br/>IndexedDB")]
@@ -237,7 +237,7 @@ Full walkthrough: [docs/architecture.md](docs/architecture.md).
 ```text
 app/                 Next.js App Router: page, layout, global styles, API routes (app/api/ai/*)
 components/          WhiteboardApp, ArchEditor, Sidebar, library panels, AI dialog
-components/screens/  Home, My Whiteboards, Templates, Settings and the shared look (techUi.tsx)
+components/screens/  My Whiteboards, Templates, Documents, Settings and the shared look (techUi.tsx)
 lib/                 Composition, layouts, composer, templates, AI providers, storage, library packs
 electron/            Desktop app main process
 scripts/             Desktop app build and packaging hooks
@@ -248,7 +248,7 @@ docs/                Architecture, AI providers, desktop app
 
 | Where | Keys | Action |
 |---|---|---|
-| Home | <kbd>⌘</kbd> <kbd>K</kbd> | Focus the search |
+| My whiteboards | <kbd>⌘</kbd> <kbd>K</kbd> | Focus the search |
 | Generate with AI | <kbd>⌘</kbd> <kbd>Enter</kbd> | Generate |
 | AI Pen | <kbd>Enter</kbd> / <kbd>Shift</kbd> <kbd>Enter</kbd> | Write / new line |
 | AI Pen | <kbd>Esc</kbd> | Close the prompt or leave the drag-a-box mode |

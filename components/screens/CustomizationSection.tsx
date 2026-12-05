@@ -117,8 +117,8 @@ export default function CustomizationSection({ isDarkMode }: { isDarkMode: boole
               </div>
             </div>
             <div className="p-3 space-y-2">
-              <div className="h-8 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center px-3">Home</div>
-              <div className={`h-8 rounded-lg text-xs font-semibold flex items-center px-3 ${t.muted}`}>My whiteboards</div>
+              <div className="h-8 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center px-3">My whiteboards</div>
+              <div className={`h-8 rounded-lg text-xs font-semibold flex items-center px-3 ${t.muted}`}>Templates</div>
               <button className={`${t.primaryBtn} w-full !h-9`}>New whiteboard</button>
             </div>
           </div>
