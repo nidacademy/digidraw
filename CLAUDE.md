@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is an AI-powered whiteboard and visual workspace: diagrams, workflows, mind maps, lessons and presentations, with AI generation and a presentation mode. Stack: Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18), credited in `THIRD_PARTY_NOTICES.md` (keep that file: the licence requires the notice). DigiDraw supplies the app around it: dashboard, boards, templates, the shape library, AI generation, documents and presenting. The current version and what changed are in `CHANGELOG.md`; open items are in [docs/status.md](docs/status.md).
+DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is an AI-powered whiteboard and visual workspace: diagrams, workflows, mind maps, lessons and presentations, with AI generation and a presentation mode. Stack: Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18), credited in `THIRD_PARTY_NOTICES.md` (keep that file: the licence requires the notice). DigiDraw supplies the app around it: dashboard, boards, templates, the shape library, AI generation, documents and presenting. The current version and what changed are in `CHANGELOG.md`.
 
 **Old name.** It was called Skairo up to 0.8; code, CSS classes, update channels, environment variables and the GitHub repo (`nidacademy/digidraw`) now say DigiDraw. Names saved in users' data keep `skairo`: don't rename them, or saved boards and settings are lost. They are the localStorage keys (`skairo_*`), the IndexedDB database `skairo-files`, the element tags in `customData` (`skairoDeck`, `skairoList`, `skairoHighlightFor`), the built-in library pack id `skairo` and its item ids `skairo-<kind>`, the visual template id `skairo` (saved in the AI and Visualize preferences), and the Windows `appId` `app.skairo.desktop` (changing it makes the next update install a second copy). Data from builds before Skairo is moved over once by `lib/legacyData.ts`; the desktop data folder `<appData>/Skairo` is copied to `<appData>/DigiDraw` once by `useDataFolder` in `electron/main.cjs`; built-in library-pack names are renamed on load (`loadPacks`).
 
@@ -77,6 +77,5 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 | Documents | `docs/documents.md` |
 | Storage, shape library, legacy data | `docs/storage.md` |
 | Desktop app, releases, updates | `docs/desktop-app.md` |
-| Open items | `docs/status.md` |
 
 When you change a feature, update its doc in the same commit.

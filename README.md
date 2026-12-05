@@ -274,6 +274,6 @@ Full license texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [public
 
 ## License
 
-Copyright © 2026 Nid Academy. All rights reserved. This is proprietary software; see [LICENSE](LICENSE). Bundled open-source components keep their own licenses ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+Copyright © 2026 Nid Academy. All rights reserved. DigiDraw is proprietary: the source is public to read, and the official releases are free to use, but it may not be copied, modified, redistributed or rebranded without permission; see [LICENSE](LICENSE). Bundled open-source components keep their own licenses ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 <p align="center"><sub>Made by <a href="https://www.nidacademy.org">Nid Academy</a></sub></p>
