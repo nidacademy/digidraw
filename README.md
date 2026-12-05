@@ -3,15 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nidacademy/digidraw/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/nidacademy/digidraw?style=flat-square&color=4c6ef5&label=release"></a>
-  <a href="https://digidraw.si"><img alt="Website: digidraw.si" src="https://img.shields.io/badge/web-digidraw.si-4c6ef5?style=flat-square"></a>
-  <img alt="Platform: macOS, Windows, Linux and web" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20web-17181b?style=flat-square">
-  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
-  <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
-</p>
-
-<p align="center">
   <a href="https://www.youtube.com/@Nid.Academy"><img alt="YouTube" src="https://img.shields.io/badge/YouTube-Nid%20Academy-ff0000?style=flat-square&logo=youtube&logoColor=white"></a>
   <a href="https://www.instagram.com/nidacademy_/"><img alt="Instagram" src="https://img.shields.io/badge/Instagram-nidacademy__-e4405f?style=flat-square&logo=instagram&logoColor=white"></a>
   <a href="https://www.facebook.com/nidacademy1"><img alt="Facebook" src="https://img.shields.io/badge/Facebook-nidacademy1-1877f2?style=flat-square&logo=facebook&logoColor=white"></a>
