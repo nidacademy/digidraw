@@ -4,9 +4,7 @@ Where the work stands and what is open. Update it when a release ships or an ite
 
 ## 2026-12-05
 
-**Release in progress:** tag `v0.10.0` exists, but its installers are not published yet. The Release run (47441831242) failed twice at uploading the installers because the account's Actions storage was full; after the GitHub plan upgrade, re-run it with `gh run rerun 47441831242 --failed`, check the draft has the `.dmg`, `.exe` and `.AppImage`, publish it (`gh release edit v0.10.0 --draft=false --latest`) and delete that run's artifacts. Until then the latest published release is 0.9.0. Proposed, not approved: upload installers straight to the release instead of through artifacts. Remove this paragraph once 0.10.0 is published.
-
-Current version: **DigiDraw 0.10.0** (tag `v0.10.0`: adaptive AI templates and courses, desktop updates; the repo stays private for now, so the in-app update check reports "up to date" until it is made public). Open items, most useful first:
+Latest release: **DigiDraw 0.10.0** (tag `v0.10.0`, published 2026-12-05 after two upload failures on a full Actions storage quota; installers now go through artifacts kept for one day: adaptive AI templates and courses, desktop updates; the repo stays private for now, so the in-app update check reports "up to date" until it is made public). Open items, most useful first:
 1. Nobody has run the 0.9.0 or 0.10.0 installers yet: check the name and icon, that Skairo 0.8 boards are copied on first launch (`useDataFolder`), that AI keys work in the desktop app, and the desktop PDF export (`skairo:save-pdf`).
 2. Once the repo is public, test a real update from 0.10.0 to the next version (Mac DMG, Windows installer, AppImage).
 3. Dependabot PRs #28 / #29 (upload/download-artifact) clear a Node 20 deprecation warning in the release workflow.
