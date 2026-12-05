@@ -29,7 +29,7 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 
 ## Don't break these
 
-- Don't rename the `skairo_*` localStorage keys or the `skairo-files` IndexedDB database: saved boards and settings are lost.
+- Don't rename the `skairo_*` localStorage keys or the `skairo-files` IndexedDB database: saved boards and settings are lost. The `_vN` suffix is part of the key: a new suffix starts from nothing unless code moves the old data over (as `lib/legacyMigration.ts` does from `skairo_boards_v3` to `_v4`), so bump it only to drop the old value on purpose.
 - Import `components/editor-theme.css` after `@excalidraw/excalidraw/index.css`; import order decides several specificity ties.
 - Convert arrows in the same `convertToExcalidrawElements` call as the shapes they bind to, or they float ("No element for start binding").
 - Frame x/y must not be 0, or Excalidraw refits the frame to its children.
@@ -43,7 +43,7 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 
 ## Architecture
 
-**Client-only SPA.** `app/page.tsx` loads `components/WhiteboardApp.tsx` with `ssr: false` (the engine needs `window`). A `currentScreen` state value (`ScreenType` in `Sidebar.tsx`) picks the screen; there is no routing. `WhiteboardApp` owns the board list, persists it through `updateProjects(fn)` and renders `<ArchEditor key={project.id}>`, so the editor remounts per board (which flushes the pending save). `editor` and `presentation` render the same `ArchEditor` instance. The only server code is `app/api/ai/*`.
+**Client-only SPA.** `app/page.tsx` loads `components/WhiteboardApp.tsx` with `ssr: false` (the engine needs `window`). A `currentScreen` state value (`ScreenType` in `Sidebar.tsx`) picks the screen; there is no routing. `WhiteboardApp` owns the board list, persists it through `updateProjects(fn)` and renders `<ArchEditor key={project.id}>`, so the editor remounts per board (which flushes the pending save). `editor` and `presentation` render the same `ArchEditor` instance. The only server code is `app/api/ai/*`, one folder per route (a running dev server needs a restart to see a new one).
 
 **Editor** (`components/ArchEditor.tsx`): `<Excalidraw>` as an uncontrolled component. `onChange` autosaves after 400 ms, skipping no-op changes (`hashElementsVersion` + a view signature); autosave is off while presenting. `insertElements` places AI results and templates to the right of the existing content. Presentation mode, slides (frames, ordered by `orderSlides` in `lib/slides.ts`), walkthroughs, the laser and presenter tools, the movable toolbar, the editor skin, board fonts, the text format bar and fit-to-content text are all in [docs/editor.md](docs/editor.md).
 
