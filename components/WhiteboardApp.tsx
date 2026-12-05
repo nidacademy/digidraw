@@ -17,8 +17,7 @@ import {
 import type { BoardTemplate } from '@/lib/templates';
 import { hasPendingLibraryImport } from '@/lib/libraryPacks';
 import type { WhiteboardProject } from '@/types/whiteboard';
-import Sidebar, { ScreenType } from '@/components/Sidebar';
-import DashboardScreen from '@/components/screens/DashboardScreen';
+import Sidebar, { SCREENS, ScreenType } from '@/components/Sidebar';
 import MyWhiteboardsScreen from '@/components/screens/MyWhiteboardsScreen';
 import TemplatesScreen from '@/components/screens/TemplatesScreen';
 import SettingsScreen from '@/components/screens/SettingsScreen';
@@ -60,8 +59,10 @@ export default function WhiteboardApp() {
   const [currentScreen, setCurrentScreen] = useState<ScreenType>(() => {
     // Returning from libraries.excalidraw.com with a library to import: open the editor.
     if (hasPendingLibraryImport()) return 'editor';
-    const s = getStoredCurrentScreen() as ScreenType;
-    return s === 'presentation' ? 'editor' : s;
+    const s = getStoredCurrentScreen();
+    if (s === 'presentation') return 'editor';
+    // 'home' (the dashboard, removed) and anything unknown open My whiteboards.
+    return (SCREENS as readonly string[]).includes(s) ? (s as ScreenType) : 'boards';
   });
   // The document open on the Documents screen ('' = the list).
   const [docId, setDocId] = useState(getCurrentDocId);
@@ -111,7 +112,7 @@ export default function WhiteboardApp() {
   const closeWelcome = () => {
     writeBool(WELCOME_SEEN_KEY, true);
     setShowWelcome(false);
-    handleNavigate('home');
+    handleNavigate('boards');
   };
 
   const toggleDarkMode = () => {
@@ -215,9 +216,9 @@ export default function WhiteboardApp() {
     ]);
   };
 
-  // With no board to open (e.g. the last one was deleted), show the dashboard instead of an empty editor.
+  // With no board to open (e.g. the last one was deleted), show My whiteboards instead of an empty editor.
   const screen: ScreenType =
-    (currentScreen === 'editor' || currentScreen === 'presentation') && !currentProject ? 'home' : currentScreen;
+    (currentScreen === 'editor' || currentScreen === 'presentation') && !currentProject ? 'boards' : currentScreen;
   const inEditor = screen === 'editor' || screen === 'presentation';
   // Desktop app: presenting goes full screen without the title strip (hidden above) or the Mac's traffic lights.
   const presenting = screen === 'presentation';
@@ -270,10 +271,6 @@ export default function WhiteboardApp() {
           </div>
         )}
 
-        {screen === 'home' && (
-          <DashboardScreen projects={projects} onNavigate={handleNavigate} onUseTemplate={handleUseTemplate} {...boardListProps} />
-        )}
-
         {screen === 'boards' && (
           <MyWhiteboardsScreen projects={projects} onRenameBoard={renameBoard} {...boardListProps} />
         )}
@@ -322,7 +319,7 @@ export default function WhiteboardApp() {
             onToggleDarkMode={toggleDarkMode}
             onSave={handleSaveBoard}
             onTitleChange={title => renameBoard(currentProject.id, title)}
-            onBack={() => handleNavigate('home')}
+            onBack={() => handleNavigate('boards')}
             onStartPresentation={() => handleNavigate('presentation')}
             onExitPresentation={() => handleNavigate('editor')}
           />

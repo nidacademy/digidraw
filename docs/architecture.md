@@ -7,7 +7,7 @@ DigiDraw is a client-only Next.js app around the Excalidraw editor, plus three s
 | Layer | Where | What it does |
 |---|---|---|
 | Shell | `app/page.tsx`, `components/WhiteboardApp.tsx` | Loads the app without SSR (Excalidraw needs `window`), owns the board list, picks the screen from `currentScreen` (no routing). |
-| Screens | `components/screens/*` | Home, My Whiteboards / Favorites, Templates, Settings, built on the shared kit in `techUi.tsx`. |
+| Screens | `components/screens/*` | My Whiteboards / Favorites (the start screen), Templates, Documents, Settings, built on the shared kit in `techUi.tsx`. |
 | Editor | `components/ArchEditor.tsx` | Wraps `<Excalidraw>` as an uncontrolled component: autosave, presentation mode, laser, view lock, font re-measuring, AI insertion. Remounted per board (`key={project.id}`). |
 | Library | `components/ArchLibrary.tsx`, `lib/libraryStore.ts`, `lib/libraryPacks.ts` | One flat Excalidraw library in IndexedDB, grouped into packs. |
 | AI (client) | `components/AiDiagramModal.tsx`, `lib/composer.ts`, `lib/diagramLayouts.ts`, `lib/aiImages.ts` | Sends the request, lays out the answer and turns it into Excalidraw elements. |

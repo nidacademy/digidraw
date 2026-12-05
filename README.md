@@ -69,7 +69,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 
 | | Feature | |
 |---|---|---|
-| 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before Home. |
+| 👋 | **Welcome page** | A first-launch page in English or Arabic (from the system language, with a switch), shown once before My whiteboards. |
 | 🧭 | **Dashboard** | Recent boards, favorites, search (<kbd>⌘</kbd> <kbd>K</kbd>), quick-start templates and live stats. |
 | ✏️ | **Hand-drawn editor** | The full hand-drawn editor, with a movable toolbar and a DigiDraw skin in light and dark. |
 | 🧩 | **Templates Library** | 154 ready-made boards in 8 categories, with search and live previews: 33 diagram types, 92 Diagram Design boards (flowcharts, sequence, state, class, ER, mind maps, timelines, Gantt, kanban, charts…), one-page answers, architecture diagnosis, story walkthroughs that present step by step, hand-drawn explainer sheets, software architecture and course layouts. Start a board from one or insert it into the open board. |
@@ -87,31 +87,12 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/images/welcome.webp" alt="Welcome page"><br><sub><b>Welcome</b>: the first-launch page, with the Nid Academy credit.</sub></td>
-    <td width="50%"><img src=".github/images/welcome-ar.webp" alt="Welcome page in Arabic"><br><sub><b>مرحبًا</b>: the same page in Arabic, right to left.</sub></td>
+    <td width="50%"><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: the start screen. Search (⌘K), rename, export, duplicate and delete.</sub></td>
+    <td width="50%"><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/home.webp" alt="Home screen"><br><sub><b>Home</b>: recent boards, favorites, quick start and stats.</sub></td>
-    <td><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, slides, language, length and description.</sub></td>
-    <td><img src=".github/images/ai-pen.webp" alt="AI Pen prompt bar next to a selected shape"><br><sub><b>AI Pen</b>: select something and the AI writes there, in the board's style.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/present.webp" alt="Presentation mode with the presenter tools rail"><br><sub><b>Present</b>: frames as slides; right-click for the presenter tools.</sub></td>
+    <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: pick a template from the gallery, then slides or a walkthrough, language, length and description.</sub></td>
     <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 154 ready-made boards in 8 categories.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/settings-ai.webp" alt="AI integration settings"><br><sub><b>AI integration</b>: one key per service, chosen text and picture providers.</sub></td>
-    <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: accent colour and interface font.</sub></td>
-  </tr>
-  <tr>
-    <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: rename, export, duplicate and delete.</sub></td>
-    <td><img src=".github/images/home-dark.webp" alt="Home screen in dark mode"><br><sub><b>Dark mode</b>: every screen has both themes.</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src=".github/images/about.webp" alt="Settings, About" width="70%"><br><sub><b>About</b>: version, credit and links, in Settings.</sub></td>
   </tr>
 </table>
 
@@ -200,7 +181,7 @@ More: [docs/desktop-app.md](docs/desktop-app.md).
 
 | Where | Keys | Action |
 |---|---|---|
-| Home | <kbd>⌘</kbd> <kbd>K</kbd> | Focus the search |
+| My whiteboards | <kbd>⌘</kbd> <kbd>K</kbd> | Focus the search |
 | Generate with AI | <kbd>⌘</kbd> <kbd>Enter</kbd> | Generate |
 | AI Pen | <kbd>Enter</kbd> / <kbd>Shift</kbd> <kbd>Enter</kbd> | Write / new line |
 | AI Pen | <kbd>Esc</kbd> | Close the prompt or leave the drag-a-box mode |

@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import {
-  Home,
   FolderKanban,
   Heart,
   LayoutTemplate,
@@ -21,7 +20,8 @@ import { UpdateNotice } from '@/components/UpdateNotice';
 import { useAppearance } from '@/lib/appearance';
 import type { WhiteboardProject } from '@/types/whiteboard';
 
-export type ScreenType = 'home' | 'boards' | 'favorites' | 'templates' | 'documents' | 'settings' | 'editor' | 'presentation';
+export const SCREENS = ['boards', 'favorites', 'templates', 'documents', 'settings', 'editor', 'presentation'] as const;
+export type ScreenType = (typeof SCREENS)[number];
 
 /** Boards listed under "Boards" (most recently edited first); the rest are on My whiteboards. */
 const RECENT_LIMIT = 12;
@@ -63,7 +63,6 @@ export default function Sidebar({
   const [boardsOpen, setBoardsOpen] = useState(true);
 
   const navItems = [
-    { id: 'home' as ScreenType, label: 'Home', icon: Home },
     { id: 'boards' as ScreenType, label: 'My whiteboards', icon: FolderKanban },
     { id: 'templates' as ScreenType, label: 'Templates', icon: LayoutTemplate },
     { id: 'documents' as ScreenType, label: 'Documents', icon: FileText },

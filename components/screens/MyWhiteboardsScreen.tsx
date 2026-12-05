@@ -1,7 +1,8 @@
 'use client';
 
+import AppCredit from '@/components/AppCredit';
 import BoardThumbnail from '@/components/BoardThumbnail';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { WhiteboardProject } from '@/types/whiteboard';
 import { Check, Clock, Copy, Download, Edit3, FolderKanban, Heart, Loader2, Plus, Terminal, Trash2 } from 'lucide-react';
 import { Notice, PageHeader, ScreenShell, SearchBar, SectionTitle, techStyles } from '@/components/screens/techUi';
@@ -35,6 +36,19 @@ export default function MyWhiteboardsScreen({
   emptyText = 'No whiteboards yet. Create one to get started.',
 }: MyWhiteboardsScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // ⌘K / Ctrl+K focuses the search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   /** 'all' or a board id while its export runs. */
@@ -85,7 +99,6 @@ export default function MyWhiteboardsScreen({
 
   const t = techStyles(isDarkMode);
   const isFavorites = title.toLowerCase().includes('favorite');
-  const elementCount = filteredProjects.reduce((n, p) => n + p.elements.length, 0);
   const startRename = (proj: WhiteboardProject) => {
     setEditingId(proj.id);
     setEditTitle(proj.title);
@@ -123,15 +136,15 @@ export default function MyWhiteboardsScreen({
             </button>
           </>
         }
-        stats={[
-          { label: 'Showing', value: `${filteredProjects.length} of ${projects.length}` },
-          { label: 'Elements', value: elementCount.toLocaleString() },
-        ]}
       />
+
+      <div className={`${t.inset} px-4 py-3`}>
+        <AppCredit isDarkMode={isDarkMode} inline />
+      </div>
 
       {notice && <Notice ok={notice.ok}>{notice.text}</Notice>}
 
-      <SearchBar isDarkMode={isDarkMode} value={searchQuery} onChange={setSearchQuery} placeholder="Search whiteboards, categories…" />
+      <SearchBar isDarkMode={isDarkMode} value={searchQuery} onChange={setSearchQuery} placeholder="Search whiteboards, categories…" inputRef={searchRef} shortcut="⌘K" />
 
       {filteredProjects.length === 0 ? (
         <div className={`rounded-xl border border-dashed py-12 text-center ${isDarkMode ? 'border-night-line bg-night-2/60' : 'border-sand bg-paper/70'}`}>
