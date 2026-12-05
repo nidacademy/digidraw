@@ -76,7 +76,7 @@ function setItem(key: string, value: string): void {
 
 export const getStoredCurrentBoardId = () => getItem(CURRENT_BOARD_KEY, 'proj-1');
 export const saveStoredCurrentBoardId = (id: string) => setItem(CURRENT_BOARD_KEY, id);
-export const getStoredCurrentScreen = () => getItem(CURRENT_SCREEN_KEY, 'home');
+export const getStoredCurrentScreen = () => getItem(CURRENT_SCREEN_KEY, 'boards');
 export const saveStoredCurrentScreen = (screen: string) => setItem(CURRENT_SCREEN_KEY, screen);
 
 /* ------------------------------------------------------------------ */

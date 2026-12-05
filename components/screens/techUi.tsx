@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Shared look of the app screens (Home, My Whiteboards, Favorites, Templates,
+ * Shared look of the app screens (My Whiteboards, Favorites, Templates,
  * Settings): a calm workspace style, plain surfaces, soft rounded cards, light
  * borders and one accent colour, matching the sidebar and editor. Animations
  * live in app/globals.css (.ad-flow, .ad-cursor, .ad-pulse).
