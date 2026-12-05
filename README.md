@@ -92,7 +92,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
     <td width="50%"><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: visual template, slides, language, length and description.</sub></td>
+    <td><img src=".github/images/ai-dialog.webp" alt="Generate with AI dialog"><br><sub><b>Generate with AI</b>: pick a template from the gallery, then slides or a walkthrough, language, length and description.</sub></td>
     <td><img src=".github/images/templates.webp" alt="Templates Library"><br><sub><b>Templates Library</b>: 154 ready-made boards in 8 categories.</sub></td>
   </tr>
 </table>
