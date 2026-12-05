@@ -239,29 +239,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, code style and checks. 
 
 ## Credits
 
-Designed and developed by [Nid Academy](https://www.nidacademy.org) ([YouTube](https://www.youtube.com/@Nid.Academy), [GitHub](https://github.com/nidacademy)).
+Designed and developed by [Nid Academy](https://www.nidacademy.org).
 
-DigiDraw is built on these open-source projects:
-
-| Project | License | Used for |
-|---|---|---|
-| [Excalidraw](https://github.com/excalidraw/excalidraw) | MIT | The drawing engine and canvas |
-| [Excalidraw libraries](https://github.com/excalidraw/excalidraw-libraries) | MIT | Community shape packs in the Library (downloaded when you add one) |
-| [diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | The design system behind the Editorial AI style and the Diagram Design templates |
-| [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) | MIT | The app and its AI routes |
-| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | MIT | Styling |
-| [Lucide](https://github.com/lucide-icons/lucide) | ISC | Icons |
-| [Tiptap](https://github.com/ueberdosis/tiptap) | MIT | The Documents editor |
-| [docx](https://github.com/dolanmiu/docx) | MIT | Word export |
-| [jsPDF](https://github.com/parallax/jsPDF), [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro) | MIT | PDF export in the browser |
-| [Google Gen AI SDK](https://github.com/googleapis/js-genai), [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) | Apache-2.0 | Gemini and Claude requests |
-| [Electron](https://github.com/electron/electron), [electron-builder](https://github.com/electron-userland/electron-builder) | MIT | The Mac, Windows and Linux apps |
-
-**Fonts:** [Archivo](https://fonts.google.com/specimen/Archivo) for the interface; on the board, Amiri, Aref Ruqaa, Cairo, Caveat, Geist, Geist Mono, Inter, Instrument Serif, JetBrains Mono, Lalezar, Merriweather, Nunito, Patrick Hand, Permanent Marker, Playfair Display and Tajawal (SIL Open Font License 1.1, from [Fontsource](https://fontsource.org)), plus the fonts that come with Excalidraw (Excalifont, Comic Shanns, Lilita One), under their own licenses.
-
-**AI and pictures** come from the services you connect in Settings: Gemini, OpenRouter, Anthropic, OpenAI, Pollinations, Pexels and kie.ai. They are not bundled.
-
-Full license texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [public/fonts/board/LICENSES.txt](public/fonts/board/LICENSES.txt).
+Built on [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT), with Next.js, React, Tailwind CSS, Tiptap and Electron. The full list of open-source projects and fonts, with their licenses, is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Follow Nid Academy
 
