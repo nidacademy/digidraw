@@ -92,7 +92,7 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
     <td width="50%"><img src=".github/images/welcome-ar.webp" alt="Welcome page in Arabic"><br><sub><b>مرحبًا</b>: the same page in Arabic, right to left.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/home.webp" alt="Home screen"><br><sub><b>Home</b>: recent boards, favorites, quick start and stats.</sub></td>
+    <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: the start screen. Search (⌘K), rename, export, duplicate and delete.</sub></td>
     <td><img src=".github/images/editor.webp" alt="Editor with a microservices diagram"><br><sub><b>Editor</b>: the Microservices template on the canvas.</sub></td>
   </tr>
   <tr>
@@ -108,11 +108,8 @@ New installs open on a **welcome page** (English or Arabic) and start in **light
     <td><img src=".github/images/customization.webp" alt="Customization settings"><br><sub><b>Customization</b>: accent colour and interface font.</sub></td>
   </tr>
   <tr>
-    <td><img src=".github/images/boards.webp" alt="My Whiteboards screen"><br><sub><b>My Whiteboards</b>: rename, export, duplicate and delete.</sub></td>
-    <td><img src=".github/images/home-dark.webp" alt="Home screen in dark mode"><br><sub><b>Dark mode</b>: every screen has both themes.</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src=".github/images/about.webp" alt="Settings, About" width="70%"><br><sub><b>About</b>: version, credit and links, in Settings.</sub></td>
+    <td><img src=".github/images/boards-dark.webp" alt="My Whiteboards screen in dark mode"><br><sub><b>Dark mode</b>: every screen has both themes.</sub></td>
+    <td><img src=".github/images/about.webp" alt="Settings, About"><br><sub><b>About</b>: version, credit and links, in Settings.</sub></td>
   </tr>
 </table>
 
