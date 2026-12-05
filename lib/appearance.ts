@@ -51,7 +51,7 @@ export const FONTS: { id: AppFont; name: string; stack: string }[] = [
 ];
 
 const KEY = 'skairo_appearance_v1';
-const EVENT = 'skairo:appearance';
+const EVENT = 'digidraw:appearance';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

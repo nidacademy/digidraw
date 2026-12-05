@@ -6,23 +6,23 @@
  */
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('skairoDesktop', {
+contextBridge.exposeInMainWorld('digidrawDesktop', {
   platform: process.platform,
-  setTitleBarTheme: dark => ipcRenderer.send('skairo:titlebar-theme', !!dark),
-  setPresenting: on => ipcRenderer.send('skairo:presenting', !!on),
+  setTitleBarTheme: dark => ipcRenderer.send('digidraw:titlebar-theme', !!dark),
+  setPresenting: on => ipcRenderer.send('digidraw:presenting', !!on),
   // A document's print page saved as a real PDF (Electron's print engine), after a save dialog.
-  savePdf: (html, name) => ipcRenderer.invoke('skairo:save-pdf', String(html), String(name)),
+  savePdf: (html, name) => ipcRenderer.invoke('digidraw:save-pdf', String(html), String(name)),
   // Updates from GitHub Releases: each call resolves to the new state, and onState follows it.
   updates: {
-    getState: () => ipcRenderer.invoke('skairo:update-state'),
-    check: () => ipcRenderer.invoke('skairo:update-check'),
-    download: () => ipcRenderer.invoke('skairo:update-download'),
-    install: () => ipcRenderer.invoke('skairo:update-install'),
-    openReleasePage: () => ipcRenderer.invoke('skairo:update-open-page'),
+    getState: () => ipcRenderer.invoke('digidraw:update-state'),
+    check: () => ipcRenderer.invoke('digidraw:update-check'),
+    download: () => ipcRenderer.invoke('digidraw:update-download'),
+    install: () => ipcRenderer.invoke('digidraw:update-install'),
+    openReleasePage: () => ipcRenderer.invoke('digidraw:update-open-page'),
     onState: callback => {
       const listener = (_event, state) => callback(state);
-      ipcRenderer.on('skairo:update-state', listener);
-      return () => ipcRenderer.removeListener('skairo:update-state', listener);
+      ipcRenderer.on('digidraw:update-state', listener);
+      return () => ipcRenderer.removeListener('digidraw:update-state', listener);
     },
   },
 });

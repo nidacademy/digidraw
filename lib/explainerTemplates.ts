@@ -6,7 +6,7 @@
  *
  * The parts are plain functions, so the templates and the "Explainer pieces"
  * library pack (`buildExplainerLibrary`) share them. Icons are emoji, the
- * text and topics were written for Skairo.
+ * text and topics were written for DigiDraw.
  */
 import { FONT_FAMILY } from '@excalidraw/excalidraw';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';

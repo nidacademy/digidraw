@@ -3,7 +3,7 @@
  * from the content the AI read out of the user's text. Each kind is a small
  * draw function on a `Sheet` (a few primitives on top of Excalidraw skeletons,
  * mirrored for right-to-left text) in the colours and font of the chosen style.
- * The kinds and their drawings are Skairo's own; they cover the usual families
+ * The kinds and their drawings are DigiDraw's own; they cover the usual families
  * of explanatory visuals (process, data, comparison, metaphors, hierarchy…).
  */
 import { convertToExcalidrawElements, FONT_FAMILY } from '@excalidraw/excalidraw';

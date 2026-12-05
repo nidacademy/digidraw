@@ -124,7 +124,7 @@ export function fontCssName(id: number): string {
 
 /** The line height Excalidraw uses for a font (what a text gets when its font is chosen). */
 export function fontLineHeight(id: number): number {
-  const reg = (globalThis as Global).__skairoFontRegistry;
+  const reg = (globalThis as Global).__digidrawFontRegistry;
   const m = reg?.get(id)?.metadata.metrics as Metrics | undefined;
   return m?.lineHeight ?? 1.25;
 }
@@ -151,7 +151,7 @@ interface RegistryEntry {
   fontFaces: FontFaceLike[];
 }
 type Registry = Map<number, RegistryEntry>;
-type Global = typeof globalThis & { __skairoFontRegistry?: Registry };
+type Global = typeof globalThis & { __digidrawFontRegistry?: Registry };
 
 const isEntry = (key: unknown, value: unknown): value is RegistryEntry =>
   typeof key === 'number' &&
@@ -200,9 +200,9 @@ function addFonts(registry: Registry, FaceClass: FontFaceClass) {
 function addPickerTags() {
   const ids = FONT_FAMILIES.filter(f => f.arabic).map(f => f.id);
   const style = document.createElement('style');
-  style.dataset.skairo = 'board-fonts';
+  style.dataset.digidraw = 'board-fonts';
   style.textContent = ids
-    .map(id => `.skairo-editor .dropdown-menu.fonts .dropdown-menu-item[value="${id}"] .dropdown-menu-item__text::after{content:"عربي"}`)
+    .map(id => `.digidraw-editor .dropdown-menu.fonts .dropdown-menu-item[value="${id}"] .dropdown-menu-item__text::after{content:"عربي"}`)
     .join('\n');
   document.head.appendChild(style);
 }
@@ -212,8 +212,8 @@ function install() {
   const g = globalThis as Global;
   const names = FONT_FAMILY as Record<string, number>;
   for (const [id, { name }] of BY_ID) if (!(name in names)) names[name] = id;
-  if (!document.querySelector('style[data-skairo="board-fonts"]')) addPickerTags();
-  if (g.__skairoFontRegistry) return; // module re-run by hot reload: already added
+  if (!document.querySelector('style[data-digidraw="board-fonts"]')) addPickerTags();
+  if (g.__digidrawFontRegistry) return; // module re-run by hot reload: already added
 
   const originalSet = Map.prototype.set;
   const restore = () => {
@@ -221,10 +221,10 @@ function install() {
   };
   function patchedSet<K, V>(this: Map<K, V>, key: K, value: V): Map<K, V> {
     const result = originalSet.call(this, key, value) as Map<K, V>;
-    if (!g.__skairoFontRegistry && isEntry(key, value) && value.fontFaces[0]) {
+    if (!g.__digidrawFontRegistry && isEntry(key, value) && value.fontFaces[0]) {
       restore();
       const registry = this as unknown as Registry;
-      g.__skairoFontRegistry = registry;
+      g.__digidrawFontRegistry = registry;
       const FaceClass = value.fontFaces[0].constructor as FontFaceClass;
       // Excalidraw is still filling the Map with its own fonts: add ours after.
       queueMicrotask(() => addFonts(registry, FaceClass));

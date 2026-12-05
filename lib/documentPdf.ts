@@ -2,7 +2,7 @@
  * A document as a PDF file (browser only), on A4 with 1-inch margins.
  *
  * - Desktop app: the page is printed to PDF by Electron's own engine
- *   (`window.skairoDesktop.savePdf`), so the text stays real, selectable text
+ *   (`window.digidrawDesktop.savePdf`), so the text stays real, selectable text
  *   and the app asks where to save it.
  * - Browser: there is no print-to-file without the print dialog, so the page is
  *   drawn with html2canvas and placed page by page into a PDF with jsPDF. Page
@@ -23,7 +23,7 @@ const SCALE = 2;
 interface DesktopBridge {
   savePdf?: (html: string, name: string) => Promise<{ saved: boolean; canceled?: boolean; path?: string; error?: string }>;
 }
-const desktop = () => (typeof window !== 'undefined' ? (window as unknown as { skairoDesktop?: DesktopBridge }).skairoDesktop : undefined);
+const desktop = () => (typeof window !== 'undefined' ? (window as unknown as { digidrawDesktop?: DesktopBridge }).digidrawDesktop : undefined);
 
 /** Where a page may end: the bottoms of lines, pictures, rows and blocks (never right after a heading, which stays with its text). */
 const BREAKABLE = 'p, li, tr, img, figure, pre, blockquote, hr, table, ul, ol';

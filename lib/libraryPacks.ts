@@ -9,7 +9,7 @@ import { RECOMMENDED_LIBRARIES, libraryFileUrl } from '@/lib/recommendedLibrarie
 
 /**
  * "Packs" group the items of the (flat) Excalidraw library into categories:
- * one per installed library, plus Skairo's built-in shapes. Items that
+ * one per installed library, plus DigiDraw's built-in shapes. Items that
  * belong to no pack are the user's own ("My shapes").
  *
  * The items themselves live in the Excalidraw library (status "unpublished",
@@ -25,14 +25,16 @@ export interface LibraryPack {
   addedAt: number;
 }
 
-export const SKAIRO_PACK_ID = 'skairo';
-export const LIBRARY_TAB = 'skairo-library';
+// The built-in pack's id and its item ids (`skairo-<kind>`) are saved in the
+// library, so they keep the old name.
+export const BUILTIN_PACK_ID = 'skairo';
+export const LIBRARY_TAB = 'digidraw-library';
 
 const IDB_KEY = 'libraryPacks';
 const LEGACY_INSTALLED_KEY = 'skairo_installed_libraries_v1';
 
 const builtInPack = (): LibraryPack => ({
-  id: SKAIRO_PACK_ID,
+  id: BUILTIN_PACK_ID,
   name: 'DigiDraw shapes',
   author: 'DigiDraw',
   itemIds: NODE_KINDS.map(kind => `skairo-${kind}`),
@@ -88,7 +90,7 @@ export function loadPacks(): Promise<void> {
         // Built-in packs take their current name (older versions saved "Skairo shapes").
         const builtIn = new Map([builtInPack(), nidPack(), explainerPack()].map(p => [p.id, p]));
         const named = stored.map(p => (builtIn.has(p.id) ? { ...p, name: builtIn.get(p.id)!.name, author: builtIn.get(p.id)!.author } : p));
-        packs = named.some(p => p.id === SKAIRO_PACK_ID) ? named : [builtInPack(), ...named];
+        packs = named.some(p => p.id === BUILTIN_PACK_ID) ? named : [builtInPack(), ...named];
         listeners.forEach(fn => fn());
       } else {
         setPacks([builtInPack()]);

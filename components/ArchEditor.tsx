@@ -1039,7 +1039,7 @@ export default function ArchEditor({
 
       <div
         ref={canvasAreaRef}
-        className={`skairo-editor flex-1 min-h-0 relative ${presenting && !controlsShown ? 'ad-controls-hidden' : ''} ${drawing ? 'ad-present-drawing' : ''}`}
+        className={`digidraw-editor flex-1 min-h-0 relative ${presenting && !controlsShown ? 'ad-controls-hidden' : ''} ${drawing ? 'ad-present-drawing' : ''}`}
       >
         <input
           ref={openFileRef}

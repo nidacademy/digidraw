@@ -98,21 +98,21 @@
 
 /* ---------- Documents (components/DocumentEditor.tsx): the page's text ---------- */
 
-.skairo-doc {
+.digidraw-doc {
   --doc-text: var(--color-ink);
   --doc-muted: var(--color-ink-soft);
   --doc-line: var(--color-sand-line);
   --doc-soft: var(--color-cream);
   --doc-mark: #fff3bf;
 }
-.dark .skairo-doc {
+.dark .digidraw-doc {
   --doc-text: #e4e4e7;
   --doc-muted: #a1a1aa;
   --doc-line: var(--color-night-line);
   --doc-soft: var(--color-night-3);
   --doc-mark: color-mix(in srgb, #fcc419 35%, transparent);
 }
-.skairo-doc-content {
+.digidraw-doc-content {
   outline: none;
   color: var(--doc-text);
   font-size: 15.5px;
@@ -125,26 +125,26 @@
  * dir="auto" on the list or item would not work: it skips children that set their own dir.
  * The item matters too: its bullet goes on the side of its own direction.
  */
-.skairo-doc-content :is(ul, ol):has(> li:first-child > p:dir(rtl), > li:first-child > div > p:dir(rtl)),
-.skairo-doc-content li:has(> p:first-child:dir(rtl), > div > p:first-child:dir(rtl)),
-.skairo-doc-content blockquote:has(> p:first-child:dir(rtl)) {
+.digidraw-doc-content :is(ul, ol):has(> li:first-child > p:dir(rtl), > li:first-child > div > p:dir(rtl)),
+.digidraw-doc-content li:has(> p:first-child:dir(rtl), > div > p:first-child:dir(rtl)),
+.digidraw-doc-content blockquote:has(> p:first-child:dir(rtl)) {
   direction: rtl;
 }
 
 /* Drawings (components/DocumentDrawing.tsx) */
-.skairo-doc-content .skairo-drawing-view {
+.digidraw-doc-content .digidraw-drawing-view {
   margin: 1em 0;
 }
-.skairo-doc-content .skairo-drawing-view.ProseMirror-selectednode {
+.digidraw-doc-content .digidraw-drawing-view.ProseMirror-selectednode {
   outline: none;
 }
 
 /* Where one A4 page ends and the next begins (the number is the next page's). */
-.skairo-doc-break {
+.digidraw-doc-break {
   height: 0;
   border-top: 1px dashed var(--doc-line);
 }
-.skairo-doc-break span {
+.digidraw-doc-break span {
   position: absolute;
   right: 10px;
   top: 4px;
@@ -152,39 +152,39 @@
   color: var(--doc-muted);
   opacity: 0.8;
 }
-.skairo-doc-content > * + * { margin-top: 0.55em; }
-.skairo-doc-content h1 { font-size: 2em; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; margin-top: 0.9em; }
-.skairo-doc-content h2 { font-size: 1.45em; line-height: 1.3; font-weight: 650; margin-top: 1.2em; }
-.skairo-doc-content h3 { font-size: 1.15em; line-height: 1.4; font-weight: 650; margin-top: 1.1em; }
-.skairo-doc-content > :first-child { margin-top: 0; }
-.skairo-doc-content ul { list-style: disc; padding-inline-start: 1.5em; }
-.skairo-doc-content ol { list-style: decimal; padding-inline-start: 1.6em; }
-.skairo-doc-content li > p { margin: 0; }
-.skairo-doc-content li + li { margin-top: 0.15em; }
-.skairo-doc-content ul[data-type='taskList'] { list-style: none; padding-inline-start: 0.2em; }
-.skairo-doc-content ul[data-type='taskList'] li { display: flex; align-items: flex-start; gap: 0.55em; }
-.skairo-doc-content ul[data-type='taskList'] li > label { flex: none; margin-top: 0.3em; }
-.skairo-doc-content ul[data-type='taskList'] li > label input { width: 1em; height: 1em; accent-color: var(--color-brand-500); cursor: pointer; }
-.skairo-doc-content ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
-.skairo-doc-content ul[data-type='taskList'] li[data-checked='true'] > div { color: var(--doc-muted); text-decoration: line-through; }
-.skairo-doc-content blockquote { border-inline-start: 3px solid var(--color-brand-500); padding: 0.1em 1em; color: var(--doc-muted); }
-.skairo-doc-content code { font-family: var(--font-mono); font-size: 0.88em; background: var(--doc-soft); padding: 0.12em 0.35em; border-radius: 4px; }
-.skairo-doc-content pre { background: var(--doc-soft); padding: 0.8em 1em; border-radius: 8px; overflow-x: auto; direction: ltr; }
-.skairo-doc-content pre code { background: none; padding: 0; font-size: 0.85em; }
-.skairo-doc-content mark { background: var(--doc-mark); color: inherit; padding: 0 0.1em; border-radius: 2px; }
-.skairo-doc-content a { color: var(--color-brand-500); text-decoration: underline; text-underline-offset: 2px; cursor: text; }
-.skairo-doc-content hr { border: none; border-top: 1px solid var(--doc-line); margin: 1.5em 0; }
-.skairo-doc-content img { max-width: 100%; height: auto; border-radius: 6px; }
-.skairo-doc-content img.ProseMirror-selectednode { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
-.skairo-doc-content .tableWrapper { overflow-x: auto; }
-.skairo-doc-content table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 0.4em 0; }
-.skairo-doc-content th,
-.skairo-doc-content td { border: 1px solid var(--doc-line); padding: 0.4em 0.6em; vertical-align: top; text-align: start; position: relative; }
-.skairo-doc-content th { background: var(--doc-soft); font-weight: 600; }
-.skairo-doc-content th > p,
-.skairo-doc-content td > p { margin: 0; }
-.skairo-doc-content .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-brand-500) 14%, transparent); pointer-events: none; }
-.skairo-doc-content p.is-editor-empty:first-child::before {
+.digidraw-doc-content > * + * { margin-top: 0.55em; }
+.digidraw-doc-content h1 { font-size: 2em; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; margin-top: 0.9em; }
+.digidraw-doc-content h2 { font-size: 1.45em; line-height: 1.3; font-weight: 650; margin-top: 1.2em; }
+.digidraw-doc-content h3 { font-size: 1.15em; line-height: 1.4; font-weight: 650; margin-top: 1.1em; }
+.digidraw-doc-content > :first-child { margin-top: 0; }
+.digidraw-doc-content ul { list-style: disc; padding-inline-start: 1.5em; }
+.digidraw-doc-content ol { list-style: decimal; padding-inline-start: 1.6em; }
+.digidraw-doc-content li > p { margin: 0; }
+.digidraw-doc-content li + li { margin-top: 0.15em; }
+.digidraw-doc-content ul[data-type='taskList'] { list-style: none; padding-inline-start: 0.2em; }
+.digidraw-doc-content ul[data-type='taskList'] li { display: flex; align-items: flex-start; gap: 0.55em; }
+.digidraw-doc-content ul[data-type='taskList'] li > label { flex: none; margin-top: 0.3em; }
+.digidraw-doc-content ul[data-type='taskList'] li > label input { width: 1em; height: 1em; accent-color: var(--color-brand-500); cursor: pointer; }
+.digidraw-doc-content ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
+.digidraw-doc-content ul[data-type='taskList'] li[data-checked='true'] > div { color: var(--doc-muted); text-decoration: line-through; }
+.digidraw-doc-content blockquote { border-inline-start: 3px solid var(--color-brand-500); padding: 0.1em 1em; color: var(--doc-muted); }
+.digidraw-doc-content code { font-family: var(--font-mono); font-size: 0.88em; background: var(--doc-soft); padding: 0.12em 0.35em; border-radius: 4px; }
+.digidraw-doc-content pre { background: var(--doc-soft); padding: 0.8em 1em; border-radius: 8px; overflow-x: auto; direction: ltr; }
+.digidraw-doc-content pre code { background: none; padding: 0; font-size: 0.85em; }
+.digidraw-doc-content mark { background: var(--doc-mark); color: inherit; padding: 0 0.1em; border-radius: 2px; }
+.digidraw-doc-content a { color: var(--color-brand-500); text-decoration: underline; text-underline-offset: 2px; cursor: text; }
+.digidraw-doc-content hr { border: none; border-top: 1px solid var(--doc-line); margin: 1.5em 0; }
+.digidraw-doc-content img { max-width: 100%; height: auto; border-radius: 6px; }
+.digidraw-doc-content img.ProseMirror-selectednode { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
+.digidraw-doc-content .tableWrapper { overflow-x: auto; }
+.digidraw-doc-content table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 0.4em 0; }
+.digidraw-doc-content th,
+.digidraw-doc-content td { border: 1px solid var(--doc-line); padding: 0.4em 0.6em; vertical-align: top; text-align: start; position: relative; }
+.digidraw-doc-content th { background: var(--doc-soft); font-weight: 600; }
+.digidraw-doc-content th > p,
+.digidraw-doc-content td > p { margin: 0; }
+.digidraw-doc-content .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-brand-500) 14%, transparent); pointer-events: none; }
+.digidraw-doc-content p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   color: var(--doc-muted);
   opacity: 0.7;

@@ -18,7 +18,7 @@ const { startUpdater } = require('./updater.cjs');
 
 const PORT = 38917;
 const HOST = '127.0.0.1';
-const DEV_URL = process.env.SKAIRO_URL;
+const DEV_URL = process.env.DIGIDRAW_URL;
 const APP_URL = DEV_URL || `http://${HOST}:${PORT}`;
 const APP_ORIGIN = new URL(APP_URL).origin;
 /** Excalidraw's library catalog, opened inside the app so "Add to Excalidraw" comes back here. */
@@ -263,7 +263,7 @@ function buildMenu() {
 }
 
 // The page reports its theme so the window buttons match the title bar.
-ipcMain.on('skairo:titlebar-theme', (event, dark) => {
+ipcMain.on('digidraw:titlebar-theme', (event, dark) => {
   if (!isWindows || !mainWindow || event.sender !== mainWindow.webContents) return;
   mainWindow.setTitleBarOverlay({ ...titleBarColours(!!dark), height: TITLE_BAR_HEIGHT });
 });
@@ -271,7 +271,7 @@ ipcMain.on('skairo:titlebar-theme', (event, dark) => {
 // Presenting fills the screen with no window chrome: full screen, and on the Mac no
 // traffic lights either. Leaving restores the window as it was.
 let fullScreenBeforePresenting = null;
-ipcMain.on('skairo:presenting', (event, on) => {
+ipcMain.on('digidraw:presenting', (event, on) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) return;
   if (on) {
     if (fullScreenBeforePresenting === null) fullScreenBeforePresenting = mainWindow.isFullScreen();
@@ -287,7 +287,7 @@ ipcMain.on('skairo:presenting', (event, on) => {
 
 // Documents → PDF: ask where to save, then print the document's own print page
 // (A4, 1-inch margins from its CSS) in a hidden window with scripts off.
-ipcMain.handle('skairo:save-pdf', async (event, html, name) => {
+ipcMain.handle('digidraw:save-pdf', async (event, html, name) => {
   if (!mainWindow || event.sender !== mainWindow.webContents) return { saved: false };
   if (typeof html !== 'string' || !html || html.length > 300 * 1024 * 1024) return { saved: false, error: 'Nothing to save.' };
   const safe = String(name || 'document').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 80) || 'document';
@@ -296,7 +296,7 @@ ipcMain.handle('skairo:save-pdf', async (event, html, name) => {
     filters: [{ name: 'PDF', extensions: ['pdf'] }],
   });
   if (canceled || !filePath) return { saved: false, canceled: true };
-  const tmp = path.join(app.getPath('temp'), `skairo-export-${Date.now()}.html`);
+  const tmp = path.join(app.getPath('temp'), `digidraw-export-${Date.now()}.html`);
   const win = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true } });
   try {
     await fs.promises.writeFile(tmp, html, 'utf8');

@@ -6,7 +6,7 @@ import type { ExcalidrawImperativeAPI, LibraryItem } from '@excalidraw/excalidra
 import { ChevronDown, ChevronRight, FileUp, Search, Trash2, X } from 'lucide-react';
 import { getLibraryItems, subscribeLibrary } from '@/lib/libraryStore';
 import {
-  SKAIRO_PACK_ID,
+  BUILTIN_PACK_ID,
   addPack,
   getPacks,
   loadPacks,
@@ -19,8 +19,8 @@ import {
 import { insertLibraryItem } from '@/lib/libraryInsert';
 import { NID_PACK_ID } from '@/lib/nidStyle';
 
-/** Built-in packs first (Nid Academy, then Skairo shapes), then installed ones by date. */
-const packRank = (p: LibraryPack) => (p.id === NID_PACK_ID ? 0 : p.id === SKAIRO_PACK_ID ? 1 : 2);
+/** Built-in packs first (Nid Academy, then DigiDraw shapes), then installed ones by date. */
+const packRank = (p: LibraryPack) => (p.id === NID_PACK_ID ? 0 : p.id === BUILTIN_PACK_ID ? 1 : 2);
 
 const COLLAPSED_KEY = 'skairo_library_collapsed_v1';
 const MY_SHAPES = 'my-shapes';
@@ -261,7 +261,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
       <div className="flex-1 overflow-y-auto px-3 pb-6 space-y-2">
         {sections.map(section => {
           const isCollapsed = collapsed.has(section.id) && !query;
-          const removable = section.pack && section.pack.id !== SKAIRO_PACK_ID;
+          const removable = section.pack && section.pack.id !== BUILTIN_PACK_ID;
           return (
             <section
               key={section.id}
@@ -301,7 +301,7 @@ export default function ArchLibrary({ api, isDarkMode }: { api: ExcalidrawImpera
 
               {!isCollapsed && (
                 <div className="px-2.5 pb-2.5">
-                  {section.subtitle && section.pack?.id !== SKAIRO_PACK_ID && (
+                  {section.subtitle && section.pack?.id !== BUILTIN_PACK_ID && (
                     <div className={`text-[10px] -mt-1 mb-2 pl-6 ${muted}`}>by {section.subtitle}</div>
                   )}
                   {section.items.length ? (

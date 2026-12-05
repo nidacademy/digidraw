@@ -231,7 +231,7 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
     ],
     content: initialContent,
     editorProps: {
-      attributes: { class: 'skairo-doc-content', spellcheck: 'true' },
+      attributes: { class: 'digidraw-doc-content', spellcheck: 'true' },
       // ⌘J / Ctrl+J opens the AI panel.
       handleKeyDown: (view, event) => {
         if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'j') {
@@ -589,7 +589,7 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
         <div
           ref={sheetRef}
           style={{ width: `min(${A4_W}px, calc(100% - 32px))`, height: pages * A4_H }}
-          className={`skairo-doc relative mx-auto my-6 sm:my-10 border px-6 py-10 sm:p-24 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.18)] ${
+          className={`digidraw-doc relative mx-auto my-6 sm:my-10 border px-6 py-10 sm:p-24 shadow-[0_1px_3px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.18)] ${
             isDarkMode ? 'bg-night-2 border-night-line' : 'bg-white border-sand-line'
           }`}
           onMouseDown={e => {
@@ -600,7 +600,7 @@ export default function DocumentEditor({ meta, initialContent, isDarkMode, onTog
           }}
         >
           {Array.from({ length: pages - 1 }, (_, i) => (
-            <div key={i} aria-hidden className="skairo-doc-break pointer-events-none absolute inset-x-0" style={{ top: (i + 1) * A4_H }}>
+            <div key={i} aria-hidden className="digidraw-doc-break pointer-events-none absolute inset-x-0" style={{ top: (i + 1) * A4_H }}>
               <span>{i + 2}</span>
             </div>
           ))}

@@ -7,7 +7,7 @@ import { useAppearance } from '@/lib/appearance';
 declare global {
   interface Window {
     /** Set by electron/preload.cjs in the desktop app. */
-    skairoDesktop?: {
+    digidrawDesktop?: {
       platform: string;
       setTitleBarTheme: (dark: boolean) => void;
       /** Missing in builds from before 0.6.1. */
@@ -16,7 +16,7 @@ declare global {
   }
 }
 
-const platform = typeof window !== 'undefined' ? window.skairoDesktop?.platform : undefined;
+const platform = typeof window !== 'undefined' ? window.digidrawDesktop?.platform : undefined;
 
 /**
  * The desktop app has no system title bar (`titleBarStyle: 'hidden'` in
@@ -32,7 +32,7 @@ export default function DesktopTitleBar({ isDarkMode }: { isDarkMode: boolean })
   const appearance = useAppearance();
 
   useEffect(() => {
-    window.skairoDesktop?.setTitleBarTheme(isDarkMode);
+    window.digidrawDesktop?.setTitleBarTheme(isDarkMode);
   }, [isDarkMode]);
 
   return (

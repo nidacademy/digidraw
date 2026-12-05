@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- The GitHub repository is now `nidacademy/digidraw` (the old address redirects), and the code no longer uses the old Skairo name. Saved boards, documents and settings are untouched.
+
 ## [0.10.0] - 2026-12-04
 
 ### Added
@@ -173,15 +176,15 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/skairo/compare/v0.10.0...HEAD
-[0.10.0]: https://github.com/nidacademy/skairo/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/nidacademy/skairo/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/nidacademy/skairo/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/nidacademy/skairo/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/nidacademy/skairo/compare/v0.5.2...v0.6.0
-[0.5.2]: https://github.com/nidacademy/skairo/compare/v0.5.1...v0.5.2
-[0.5.1]: https://github.com/nidacademy/skairo/compare/v0.5.0...v0.5.1
-[0.5.0]: https://github.com/nidacademy/skairo/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/nidacademy/skairo/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/nidacademy/skairo/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/nidacademy/skairo/releases/tag/v0.2.0
+[Unreleased]: https://github.com/nidacademy/digidraw/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/nidacademy/digidraw/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/nidacademy/digidraw/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/nidacademy/digidraw/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/nidacademy/digidraw/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/nidacademy/digidraw/compare/v0.5.2...v0.6.0
+[0.5.2]: https://github.com/nidacademy/digidraw/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/nidacademy/digidraw/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/nidacademy/digidraw/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/nidacademy/digidraw/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/nidacademy/digidraw/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/nidacademy/digidraw/releases/tag/v0.2.0
