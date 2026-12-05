@@ -1,6 +1,6 @@
 # Architecture
 
-DigiDraw is a client-only Next.js app around the Excalidraw editor, plus three server routes for AI. This page is the overview; [CLAUDE.md](../CLAUDE.md) has the detailed notes per module.
+DigiDraw is a client-only Next.js app around the Excalidraw editor, plus three server routes for AI. This page is the overview; the detailed notes per area are in [editor.md](editor.md), [templates.md](templates.md), [ai-generation.md](ai-generation.md), [documents.md](documents.md), [storage.md](storage.md) and [desktop-app.md](desktop-app.md).
 
 ## Overview
 
