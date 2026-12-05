@@ -1,12 +1,13 @@
 Copyright (c) 2026 Nid Academy. All rights reserved.
 
-This software and its source code ("DigiDraw") are proprietary and
-confidential. No part of it may be copied, modified, distributed, sublicensed,
-sold or used to create derivative works, in whole or in part, without the prior
-written permission of Nid Academy.
+DigiDraw ("the software") is proprietary software. Its source code is published
+so that it can be read and reviewed; it is not open source.
 
-Access to this repository does not grant any license to the software, except
-where Nid Academy has given written permission.
+You may view the source code and download the official releases published by
+Nid Academy to use DigiDraw for yourself. Without the prior written permission
+of Nid Academy, you may not copy, modify, distribute, sublicense, sell, rebrand
+or create derivative works of the software, in whole or in part, nor remove or
+change its name, logo or the "Developed by Nid Academy" credit.
 
 Third-party components included in or used by this software are licensed
 under their own terms. See THIRD_PARTY_NOTICES.md.
