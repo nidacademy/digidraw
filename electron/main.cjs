@@ -15,6 +15,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
 const { startUpdater } = require('./updater.cjs');
+const { createMcpServer } = require('./mcp/server.cjs');
 
 const PORT = 38917;
 const HOST = '127.0.0.1';
@@ -68,6 +69,8 @@ function useDataFolder() {
 
 let mainWindow = null;
 let server = null;
+/** Claude's access to the app (electron/mcp/server.cjs): started once the app is ready. */
+let mcp = null;
 
 /* ------------------------------ local server ------------------------------ */
 
@@ -227,10 +230,17 @@ function createWindow() {
     if (/^https?:/i.test(url)) shell.openExternal(url);
   });
 
+  // Claude's calls wait for the page's handler again after a reload or close.
+  const contentsId = mainWindow.webContents.id;
+  mainWindow.webContents.on('did-start-navigation', details => {
+    if (details.isMainFrame && !details.isSameDocument) mcp?.pageGone(contentsId);
+  });
   mainWindow.on('closed', () => {
+    mcp?.pageGone(contentsId);
     mainWindow = null;
   });
   mainWindow.loadURL(APP_URL);
+  return mainWindow;
 }
 
 /* ---------------------------------- menu --------------------------------- */
@@ -336,6 +346,8 @@ if (!app.requestSingleInstanceLock()) {
       }
       await waitForServer(APP_URL);
       createWindow();
+      mcp = createMcpServer({ openWindow: createWindow, getWindow: () => mainWindow });
+      mcp.start();
       // Updates from GitHub Releases: only in the installed app, not on `npm run dev`.
       startUpdater({ enabled: app.isPackaged && !DEV_URL });
     } catch (error) {
@@ -356,5 +368,6 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     app.isQuitting = true;
     server?.kill();
+    mcp?.stop();
   });
 }

@@ -92,6 +92,7 @@ import { syncLists } from '@/lib/textLists';
 import { DEFAULT_FORMAT } from '@/lib/textStyles';
 import { watchBrandText } from '@/lib/brandText';
 import { BOARD_ACCEPT, downloadScene } from '@/lib/boardExport';
+import { registerEditor } from '@/lib/mcp/editorHandle';
 
 export interface SavePayload {
   elements: ExcalidrawElement[];
@@ -462,14 +463,15 @@ export default function ArchEditor({
 
   /* ----------------------------- AI insert ----------------------------- */
 
+  /** Adds elements beside the board content (`place: false` keeps their coordinates); returns them as added. */
   const insertElements = useCallback(
-    (created: ExcalidrawElement[], files?: BinaryFileData[]) => {
-      if (!api || !created.length) return;
+    (created: ExcalidrawElement[], files?: BinaryFileData[], options?: { place?: boolean }): ExcalidrawElement[] => {
+      if (!api || !created.length) return [];
       // Pictures first, so the image elements find their data when drawn (saved to IndexedDB by onChange).
       if (files?.length) api.addFiles(files);
       const existing = api.getSceneElements();
       let placed = created;
-      if (existing.length) {
+      if (existing.length && options?.place !== false) {
         // Place the new content to the right of the board, vertically centred on it.
         const [, minY, maxX, maxY] = getCommonBounds(existing);
         const [cMinX, cMinY, , cMaxY] = getCommonBounds(created);
@@ -491,9 +493,16 @@ export default function ArchEditor({
         captureUpdate: CaptureUpdateAction.IMMEDIATELY, // undoable
       });
       api.scrollToContent(placed, { fitToViewport: true, viewportZoomFactor: 0.8, animate: true });
+      return placed;
     },
     [api],
   );
+
+  // Claude (MCP) edits the board on screen through this editor; drawings inside documents are left out.
+  useEffect(() => {
+    if (!api || isEmbedded) return;
+    return registerEditor({ boardId: project.id, api, insert: insertElements });
+  }, [api, isEmbedded, project.id, insertElements]);
 
   /** ▶ Walkthrough: the selected diagram as numbered step slides, added beside the board. */
   const makeWalkthroughFrom = useCallback(

@@ -13,6 +13,7 @@ import { saveFiles } from '@/lib/storage';
 import { exportBackup } from '@/lib/boardExport';
 import { normalizeDocuments, replaceAllDocuments, useDocuments } from '@/lib/documents';
 import AiIntegrationSection from '@/components/screens/AiIntegrationSection';
+import ClaudeSection from '@/components/screens/ClaudeSection';
 import { UpdateCheckRow } from '@/components/UpdateNotice';
 
 interface SettingsScreenProps {
@@ -116,6 +117,8 @@ export default function SettingsScreen({ isDarkMode, onToggleDarkMode, projects,
       <CustomizationSection isDarkMode={isDarkMode} />
 
       <AiIntegrationSection isDarkMode={isDarkMode} />
+
+      <ClaudeSection isDarkMode={isDarkMode} />
 
       <Panel
         isDarkMode={isDarkMode}

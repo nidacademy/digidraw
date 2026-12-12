@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is an AI-powered whiteboard and visual workspace: diagrams, workflows, mind maps, lessons and presentations, with AI generation and a presentation mode. Stack: Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18), credited in `THIRD_PARTY_NOTICES.md` (keep that file: the licence requires the notice). DigiDraw supplies the app around it: dashboard, boards, templates, the shape library, AI generation, documents and presenting. The current version and what changed are in `CHANGELOG.md`.
+DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is an AI-powered whiteboard and visual workspace: diagrams, workflows, mind maps, lessons and presentations, with AI generation and a presentation mode. Stack: Next.js 15 App Router, React 19, Tailwind v4, TypeScript strict. The drawing engine is the MIT-licensed `@excalidraw/excalidraw` package (v0.18), credited in `THIRD_PARTY_NOTICES.md` (keep that file: the licence requires the notice). DigiDraw supplies the app around it: dashboard, boards, templates, the shape library, AI generation, documents and presenting. The current version and what changed are in `CHANGELOG.md`. The version was renumbered on purpose: the release first published as 0.11.0 became 0.0.1, the first public version number, so `CHANGELOG.md` lists 0.0.1 above 0.10.0. Don't "fix" it.
 
 **Old name.** It was called Skairo up to 0.8; code, CSS classes, update channels, environment variables and the GitHub repo (`nidacademy/digidraw`) now say DigiDraw. Names saved in users' data keep `skairo`: don't rename them, or saved boards and settings are lost. They are the localStorage keys (`skairo_*`), the IndexedDB database `skairo-files`, the element tags in `customData` (`skairoDeck`, `skairoList`, `skairoHighlightFor`), the built-in library pack id `skairo` and its item ids `skairo-<kind>`, the visual template id `skairo` (saved in the AI and Visualize preferences), and the Windows `appId` `app.skairo.desktop` (changing it makes the next update install a second copy). Data from builds before Skairo is moved over once by `lib/legacyData.ts`; the desktop data folder `<appData>/Skairo` is copied to `<appData>/DigiDraw` once by `useDataFolder` in `electron/main.cjs`; built-in library-pack names are renamed on load (`loadPacks`).
 
@@ -23,7 +23,7 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 - `npm run typecheck`: `tsc --noEmit`. `tsconfig.json` includes `.next/types` and `desktop-next/types`, so after deleting an `app/api/...` route its stale generated types fail `typecheck` and `desktop:build` until those folders are deleted.
 - `npm run desktop:build`: the desktop installer for the platform it runs on (`dist-desktop/DigiDraw-<version>-arm64.dmg`, `-Setup-x64.exe` or `-x86_64.AppImage`); each must be built on its own platform. `npm run desktop:app` makes only the app folder; `npm run desktop:dev` opens an Electron window on a running `npm run dev`.
 
-**Testing.** CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `typecheck` and `build`. There is no test suite. The pure layout code (`lib/diagramLayouts.ts`) runs directly in Node (22.18+ strips the types; older 22.x needs `--experimental-strip-types`); most other `lib/` code imports the engine and needs a browser. To check UI changes, run the app and drive it in a browser, in light and dark mode. `localhost:3000` holds the user's real boards: save and restore `skairo_current_board_id_v3` / `skairo_current_screen_v3` around tests and remove test boards. `127.0.0.1:3000` is a separate origin with empty storage: use it to see a fresh install. Check AI changes with one left-to-right and one Arabic description.
+**Testing.** CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `typecheck` and `build`. There is no test suite. The pure layout code (`lib/diagramLayouts.ts`) runs directly in Node: write a small script that imports it and run `node script.ts` (22.18+ strips the types; older 22.x needs `node --experimental-strip-types script.ts`); most other `lib/` code imports the engine and needs a browser. To check UI changes, run the app and drive it in a browser, in light and dark mode. `localhost:3000` holds the user's real boards: save and restore `skairo_current_board_id_v3` / `skairo_current_screen_v3` around tests and remove test boards. `127.0.0.1:3000` is a separate origin with empty storage: use it to see a fresh install. Check AI changes with one left-to-right and one Arabic description.
 
 **Conventions** (from `CONTRIBUTING.md`): branch from `master` as `feature/…`, `fix/…` or `docs/…` (`release/X.Y.Z` for releases); short imperative commit subjects; add a line under **Unreleased** in `CHANGELOG.md` for anything a user would notice. Use the `@/*` path alias for imports from the repo root. Releases: see "Releases" in [docs/desktop-app.md](docs/desktop-app.md).
 
@@ -38,6 +38,7 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 - No `responseSchema` for Gemini Flash-Lite: with one it loops on Arabic text until the token limit. The JSON shape goes in the prompt.
 - The desktop server stays on `127.0.0.1:38917`; another port starts the app with empty storage. Don't change the installers' `artifactName`: the in-app updater finds its asset by it.
 - The moved toolbar and properties panel, the Library tab swap and the font registry hook rely on Excalidraw internals (class names, a private Map): re-check them after upgrading the package.
+- MCP: keep port `38918` and `<userData>/mcp.json` (Claude's saved configs and the bridge use them), keep Electron's `RunAsNode` fuse on (the bridge runs on it; nothing sets fuses now, so it is on by Electron's default: if you add a fuses config, leave `RunAsNode` enabled), and keep `bridge.cjs`/`protocol.cjs` in `extraResources`.
 - Board font ids in `lib/boardFonts.tsx` (200+) are saved in boards: never renumber or reuse them.
 - Text created outside the editor is measured before the engine's fonts load; the font-load effect in `ArchEditor` re-measures it (and `realignNidRows` re-spaces multi-colour rows). Keep that effect, or labels are clipped.
 
@@ -52,6 +53,7 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 **AI** (details in [docs/ai-generation.md](docs/ai-generation.md) and [docs/ai-providers.md](docs/ai-providers.md)):
 - Diagrams: `AiDiagramModal` → `/api/ai/diagram` → `sanitizeComposition` (`lib/composition.ts`) → `composeDiagram` (`lib/composer.ts`, layouts in `lib/diagramLayouts.ts`) → `insertElements`. The *visual template* (`lib/visualTemplates.ts`; adding one there needs no other code) sets only the look; the model picks the structure. Library templates instead go through `/api/ai/adapt` (`lib/templateAdapt.ts`) or slot filling (`/api/ai/fill`), course templates through `/api/ai/course`.
 - AI Pen (`components/AiPen.tsx` → `/api/ai/write` → `lib/penLayout.ts`) writes text into a place on the board; Visualize (`lib/visualize.ts`) redraws one reading of a text as many diagram kinds.
+- Pictures: with a picture provider set, `lib/aiImages.ts` asks `/api/ai/image` for each `visual` box (at most 6 per diagram) and draws the picture inside it. `/api/ai/test` checks a provider key and lists its models.
 - Providers (`lib/aiProviders.ts`, keys in localStorage `skairo_ai_settings_v1`, never in backups): the client sends an ordered provider chain; `askChain` / `generateImageChain` in `lib/aiServer.ts` move down it on failure. Arabic sets `rtl`, which mirrors layouts and right-aligns text.
 
 **Documents** (`components/DocumentEditor.tsx`, Tiptap 3, stored in IndexedDB `kv`): a word processor with AI writing, drawings, PDF/Word/HTML export and import to a board. See [docs/documents.md](docs/documents.md).
@@ -59,6 +61,8 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 **Storage** ([docs/storage.md](docs/storage.md)): boards in localStorage `skairo_boards_v4` (elements + a small `appState`); images, the shape library (`kv` key `library`, grouped into packs by `libraryPacks`) and documents in IndexedDB `skairo-files`. One board downloads as a `.digidraw` file; backups are `{ version: 2, projects, files }`.
 
 **Desktop app** (`electron/main.cjs`): runs the Next.js standalone server in Electron on the fixed port, with its own title bar, updater and release workflow. See [docs/desktop-app.md](docs/desktop-app.md).
+
+**Claude (MCP)** (desktop only, [docs/mcp.md](docs/mcp.md)): `electron/mcp/server.cjs` serves MCP on `127.0.0.1:38918` (switch and token in `<userData>/mcp.json`); `electron/mcp/bridge.cjs` is the stdio entry Claude starts as the app's executable with `ELECTRON_RUN_AS_NODE=1`. Tool calls go over IPC to the page (`lib/mcp/tools.ts`), which edits through the open editor (`registerEditor` in `ArchEditor`). A tool needs both its schema in `electron/mcp/protocol.cjs` and its handler in `tools.ts`.
 
 **Typings caveat.** The engine's `index.d.ts` re-exports from `@excalidraw/utils/*`, which does not resolve, so `exportToSvg` and similar are typed `any`: annotate their results. Deep type imports work through the package's `./*` export map (`@excalidraw/excalidraw/element/types`, `/types`, `/data/transform`).
 
@@ -77,5 +81,6 @@ DigiDraw AI Whiteboard ("Think it. Prompt it. Draw it.", https://digidraw.si) is
 | Documents | `docs/documents.md` |
 | Storage, shape library, legacy data | `docs/storage.md` |
 | Desktop app, releases, updates | `docs/desktop-app.md` |
+| Claude (MCP) server and tools | `docs/mcp.md` |
 
-When you change a feature, update its doc in the same commit.
+When you change a feature, update its doc in the same commit. When you change something listed under "Don't break these", or add, rename or remove a doc, update that list or the table above in the same commit too.

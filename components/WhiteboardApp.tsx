@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 // Adds the extra board fonts to Excalidraw; must run before it first renders.
 import '@/lib/boardFonts';
 import {
@@ -29,6 +29,7 @@ import DesktopTitleBar, { hasDesktopTitleBar } from '@/components/DesktopTitleBa
 import WelcomeScreen, { WELCOME_SEEN_KEY } from '@/components/WelcomeScreen';
 import { AlertTriangle } from 'lucide-react';
 import { applyAppearance, useAppearance } from '@/lib/appearance';
+import { useMcpBridge } from '@/lib/mcp/useMcpBridge';
 
 const DARK_MODE_KEY = 'skairo_dark_mode_v1';
 const FOCUS_MODE_KEY = 'skairo_focus_mode_v1';
@@ -215,6 +216,42 @@ export default function WhiteboardApp() {
       ...prev,
     ]);
   };
+
+  // Claude (MCP, desktop app): its tools read the boards and drive the screens through these.
+  const projectsRef = useRef(projects);
+  useEffect(() => {
+    projectsRef.current = projects;
+  }, [projects]);
+  // Not while presenting (autosave is off then): Claude's edits open the editor first, which ends the presentation.
+  const onScreenBoard = currentScreen === 'editor' && !showWelcome ? (currentProject?.id ?? null) : null;
+  const leaveWelcome = () => {
+    if (!showWelcome) return;
+    writeBool(WELCOME_SEEN_KEY, true);
+    setShowWelcome(false);
+  };
+  useMcpBridge({
+    projects: () => projectsRef.current,
+    openBoardId: () => onScreenBoard,
+    openBoard: id => {
+      leaveWelcome();
+      handleOpenBoard(id);
+    },
+    createBoard: title => {
+      const now = Date.now();
+      const proj: WhiteboardProject = { id: newProjectId(), title, createdAt: now, updatedAt: now, category: 'Whiteboard', elements: [] };
+      projectsRef.current = [proj, ...projectsRef.current];
+      leaveWelcome();
+      addAndOpen(proj);
+      return proj.id;
+    },
+    renameBoard,
+    openDocumentId: () => (currentScreen === 'documents' ? docId : ''),
+    openDocument: id => {
+      leaveWelcome();
+      openDoc(id);
+      if (id) handleNavigate('documents');
+    },
+  });
 
   // With no board to open (e.g. the last one was deleted), show My whiteboards instead of an empty editor.
   const screen: ScreenType =

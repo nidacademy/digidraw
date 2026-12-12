@@ -1,6 +1,6 @@
 {
   "name": "digidraw",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -60,6 +60,14 @@
       "!node_modules/**/*"
     ],
     "extraResources": [
+      {
+        "from": "electron/mcp",
+        "to": "mcp",
+        "filter": [
+          "bridge.cjs",
+          "protocol.cjs"
+        ]
+      },
       {
         "from": "desktop-next/standalone",
         "to": "app-server",
