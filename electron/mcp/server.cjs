@@ -254,9 +254,11 @@ function createMcpServer({ openWindow, getWindow }) {
   const sendJson = (res, status, value) => send(res, status, JSON.stringify(value), { 'Content-Type': 'application/json' });
 
   const tokenOk = header => {
-    const m = /^Bearer\s+(.+)$/i.exec(header || '');
-    if (!m) return false;
-    const a = Buffer.from(m[1].trim());
+    // String checks, not a regex: `\s+(.+)` backtracks on long runs of spaces.
+    const value = String(header || '');
+    if (value.slice(0, 7).toLowerCase() !== 'bearer ') return false;
+    const a = Buffer.from(value.slice(7).trim());
+    if (!a.length) return false;
     const b = Buffer.from(settings.token);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   };
