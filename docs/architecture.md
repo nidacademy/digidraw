@@ -14,6 +14,7 @@ DigiDraw is a client-only Next.js app around the Excalidraw editor, plus three s
 | AI (server) | `app/api/ai/*`, `lib/aiServer.ts` | Calls the chosen provider, retries, parses JSON. |
 | Storage | `lib/storage.ts`, `lib/boardExport.ts` | localStorage for boards, IndexedDB for files and the library, export and restore. |
 | Mac app | `electron/main.cjs` | Runs the standalone Next.js server inside Electron. See [desktop-app.md](desktop-app.md). |
+| Claude (MCP) | `electron/mcp/*`, `lib/mcp/*` | Desktop app only: an MCP server whose tools run in the page (boards, composer, courses, documents). See [mcp.md](mcp.md). |
 
 ## Editing and saving
 

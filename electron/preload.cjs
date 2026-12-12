@@ -2,7 +2,8 @@
  * The only bridge between the page and Electron: the page draws its own title
  * bar (Windows and Mac), tells the app which colours Windows' window buttons
  * need, when a presentation starts or ends (the window goes full screen), and
- * asks it to save a document as a PDF, and drives updates (electron/updater.cjs).
+ * asks it to save a document as a PDF, drives updates (electron/updater.cjs),
+ * and runs Claude's tool calls (electron/mcp/server.cjs → lib/mcp/bridge.ts).
  */
 const { contextBridge, ipcRenderer } = require('electron');
 
@@ -24,5 +25,20 @@ contextBridge.exposeInMainWorld('digidrawDesktop', {
       ipcRenderer.on('digidraw:update-state', listener);
       return () => ipcRenderer.removeListener('digidraw:update-state', listener);
     },
+  },
+  // Claude (MCP): the app forwards each tool call here; the page answers with its result.
+  mcp: {
+    onCall: handler => {
+      const listener = (_event, call) => handler(call);
+      ipcRenderer.on('digidraw:mcp-call', listener);
+      ipcRenderer.send('digidraw:mcp-ready');
+      return () => ipcRenderer.removeListener('digidraw:mcp-call', listener);
+    },
+    reply: (callId, result) => ipcRenderer.send('digidraw:mcp-result', { callId, ...result }),
+    getState: () => ipcRenderer.invoke('digidraw:mcp-state'),
+    setEnabled: on => ipcRenderer.invoke('digidraw:mcp-set-enabled', !!on),
+    newToken: () => ipcRenderer.invoke('digidraw:mcp-new-token'),
+    connectClaudeDesktop: () => ipcRenderer.invoke('digidraw:mcp-connect-desktop'),
+    copyCommand: which => ipcRenderer.invoke('digidraw:mcp-copy', which === 'http' ? 'http' : 'stdio'),
   },
 });

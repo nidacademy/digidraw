@@ -95,6 +95,11 @@ async function allDocs(): Promise<DocMeta[]> {
   return docs ?? [];
 }
 
+/** The documents, newest first, read from IndexedDB (for Claude's tools, outside React). */
+export async function listDocuments(): Promise<DocMeta[]> {
+  return sortDocs(await allDocs());
+}
+
 /* ------------------------------ one document ----------------------------- */
 
 export async function loadDocumentContent(id: string): Promise<JSONContent> {

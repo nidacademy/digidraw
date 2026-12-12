@@ -92,6 +92,7 @@ npm run desktop:dev    # Electron window on http://localhost:3000
 | Links | Outside links open in the default browser. (The library catalog's app window and its `#addLibrary` hand-off remain in `main.cjs`, though the app no longer links to the catalog.) |
 | Keys | `.env` files are not bundled; enter keys in Settings → AI integration. |
 | Updates | From GitHub Releases, see Updates above (`electron/updater.cjs`). |
+| Claude (MCP) | Settings → Claude (MCP) lets Claude Desktop and Claude Code use DigiDraw's tools through `127.0.0.1:38918`. See [mcp.md](mcp.md). |
 | Icon | `build-resources/icon.png` (1024 px, padded, transparent). |
 
 ## Moving boards between the browser and the app
@@ -101,6 +102,7 @@ They have separate storage. In the browser: **Settings → Export backup**. In t
 ## Troubleshooting
 
 - **"Port 38917 is already used by another program"**: another program (or a stuck copy) holds the port. Quit it, or check with `lsof -i :38917` (Mac) or `netstat -ano | findstr 38917` (Windows).
+- **"Port 38918 is used by another program"** (Settings → Claude (MCP)): Claude cannot reach DigiDraw until that program is closed; the rest of the app works.
 - **"The app server stopped"**: restart the app. To see the server log, run it from Terminal: `"/Applications/DigiDraw.app/Contents/MacOS/DigiDraw"` on the Mac, or `"%LOCALAPPDATA%\Programs\DigiDraw\DigiDraw.exe"` from a Command Prompt on Windows (or wherever you installed it).
 
 ## Implementation notes
@@ -118,4 +120,5 @@ They have separate storage. In the browser: **Settings → Export backup**. In t
 - Links to other sites open in the default browser. The library catalog's app window and `#addLibrary=…` hand-off (`deliverLibraryHash`) remain, but the app no longer links to the catalog.
 - The Mac app is ad-hoc signed (`mac.identity: "-"`, `hardenedRuntime: false` so the server's unsigned native modules load). With `identity: null` the after-pack copy breaks the linker signature and a downloaded copy is reported as "damaged".
 - The icon is `build-resources/icon.png` (padded, transparent, 1024 px).
+- **Claude (MCP)** (`electron/mcp/`): an HTTP MCP server on `127.0.0.1:38918` in the main process, and a stdio bridge that Claude starts with this app's executable in Node mode (`ELECTRON_RUN_AS_NODE`, so the `RunAsNode` fuse must stay on). `bridge.cjs` and `protocol.cjs` are copied to `Resources/mcp/` (extraResources), which leaves them out of `app.asar`. See [mcp.md](mcp.md).
 - **Updates** (`electron/updater.cjs`, `components/UpdateNotice.tsx`, `lib/desktopUpdate.ts`): the installed app reads `releases/latest` of `nidacademy/digidraw` (8 s after launch, then every 4 h), and a newer tag with an installer for this platform shows "Update available" above Settings in the sidebar and in Settings → About. Download with progress, checked against the asset's GitHub SHA-256 `digest`; Windows runs the NSIS installer with `--updated /S --force-run`, the Mac opens the `.dmg` and quits (ad-hoc signed apps can't replace themselves), an AppImage swaps its file. No `electron-updater`: the bundle has no `node_modules`. The installer file names are how the app finds its asset, so don't change `artifactName`. While the repo is private GitHub answers 404, which counts as no update. Test with `DIGIDRAW_UPDATE_FEED` / `DIGIDRAW_UPDATE_VERSION` on `desktop:dev` (ignored when packaged); the release process is in `docs/desktop-app.md`. Release notes come from the version's `CHANGELOG.md` section (the Release workflow), and they are what the update panel shows.

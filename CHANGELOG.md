@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Claude (MCP)** in the desktop app: Claude Desktop and Claude Code can now create and edit your boards, diagrams, presentations, courses and documents. Turn it on in Settings → Claude (MCP); one click connects Claude Desktop. Claude writes the content and DigiDraw designs it with its own templates, live in the window, and every change can be undone. No AI key is needed.
+
 ### Security
 
 - Updated libraries with known vulnerabilities (cross-spawn, DOMPurify, PostCSS, nanoid, lodash-es, KaTeX, tar, minimatch).
