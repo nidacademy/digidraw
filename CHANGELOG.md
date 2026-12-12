@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
 ### Added
 
 - **Claude (MCP)** in the desktop app: Claude Desktop and Claude Code can now create and edit your boards, diagrams, presentations, courses and documents. Turn it on in Settings → Claude (MCP); one click connects Claude Desktop. Claude writes the content and DigiDraw designs it with its own templates, live in the window, and every change can be undone. No AI key is needed.
@@ -188,7 +190,8 @@ First internal build.
 - **Backups**: single board as `.excalidraw`, all boards with images as a Skairo backup.
 - **Mac app** (Apple Silicon, unsigned) built with Electron, running the Next.js server inside the app.
 
-[Unreleased]: https://github.com/nidacademy/digidraw/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/nidacademy/digidraw/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nidacademy/digidraw/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/nidacademy/digidraw/compare/v0.10.0...v0.0.1
 [0.10.0]: https://github.com/nidacademy/digidraw/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/nidacademy/digidraw/compare/v0.8.0...v0.9.0
